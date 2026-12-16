@@ -243,44 +243,56 @@ button, input, select, textarea {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
+  flex-shrink: 0;
 }
 
 .brand-wordmark {
   font-family: var(--font-serif);
-  font-size: 23px;
+  font-size: 22px;
   font-weight: 500;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--dark-ink);
+  white-space: nowrap;
 }
 
 .brand-divider {
   width: 1px;
-  height: 16px;
+  height: 14px;
   background: var(--dark-line-strong);
 }
 
 .brand-meta {
   font-size: 9.5px;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--dark-muted);
+  white-space: nowrap;
 }
 
 .main-nav {
   display: flex;
   align-items: center;
-  gap: 32px;
+  gap: 22px;
+  flex-shrink: 0;
 }
 
 .main-nav a {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 500;
-  letter-spacing: 0.19em;
+  letter-spacing: 0.17em;
   text-transform: uppercase;
   color: rgba(243, 238, 230, 0.76);
   transition: color 0.18s ease;
+  white-space: nowrap;
+}
+
+@media (max-width: 1320px) {
+  .brand-divider,
+  .brand-meta {
+    display: none;
+  }
 }
 
 .main-nav a:hover {
@@ -323,16 +335,18 @@ button, input, select, textarea {
 .header-spec-btn {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 9px 16px;
+  gap: 8px;
+  padding: 9px 14px;
   border: 1px solid var(--dark-line-strong);
   background: transparent;
   color: var(--dark-ink);
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: all 0.2s ease;
 }
 
