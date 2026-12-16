@@ -6,7 +6,7 @@ const TO_EMAIL = "jayce@impastocanvas.com";
 const TO_NAME = "Jayce Liang";
 const FIXED_SUBJECT_PREFIX = "[Impasto Canvas Web Inquiry]";
 const ORIGIN_PUBLIC_BASE = "https://raw.githubusercontent.com/rollingoil/impasto-canvas-site/main/public";
-const CACHE_VERSION = "v2";
+const CACHE_VERSION = "v3";
 
 const STATIC_ROUTES = {
   "/": { file: "/index.html", contentType: "text/html; charset=utf-8", ttl: 300 },
@@ -77,9 +77,14 @@ async function serveFromOrigin(request, originPath, contentType, ttl, immutable,
     return new Response("Not Found", { status: 404 });
   }
 
+  const isHtml = contentType.startsWith("text/html");
   const headers = new Headers({
     "Content-Type": contentType,
-    "Cache-Control": immutable ? `public, max-age=${ttl}, immutable` : `public, max-age=${ttl}, stale-while-revalidate=600`,
+    "Cache-Control": immutable
+      ? `public, max-age=${ttl}, immutable`
+      : isHtml
+        ? "public, max-age=0, must-revalidate"
+        : `public, max-age=${ttl}, stale-while-revalidate=600`,
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "strict-origin-when-cross-origin",
   });

@@ -123,7 +123,17 @@
     }
   }, { passive: true });
 
-  // Scroll Reveal Observer
+  // Scroll Reveal Observer (generous margin + instant catchup on jumps)
+  function revealVisibleNow() {
+    const vh = window.innerHeight || 900;
+    document.querySelectorAll(".reveal:not(.in-view)").forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.top < vh + 140) {
+        el.classList.add("in-view");
+      }
+    });
+  }
+
   const revealObs = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (entry.isIntersecting) {
@@ -131,9 +141,12 @@
         revealObs.unobserve(entry.target);
       }
     });
-  }, { threshold: 0.08 });
+  }, { threshold: 0.01, rootMargin: "140px 0px 140px 0px" });
 
   document.querySelectorAll(".reveal").forEach((el) => revealObs.observe(el));
+  window.addEventListener("scroll", revealVisibleNow, { passive: true });
+  window.addEventListener("hashchange", revealVisibleNow);
+  revealVisibleNow();
 
   // 3D Tilt + Raking Light on Series Plinths
   document.querySelectorAll(".series-plinth").forEach((plinth) => {
