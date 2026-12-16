@@ -20,6 +20,81 @@
     { key: "60x30", w: 60, h: 30 },
   ];
 
+  // Proportional scale ladders per artwork shape so switching sizes scales cleanly with zero crop/distortion
+  const PROPORTIONAL_SIZES = {
+    portrait: [
+      { key: "8x10", w: 8, h: 10 },
+      { key: "11x14", w: 11, h: 14 },
+      { key: "12x16", w: 12, h: 16 },
+      { key: "16x24", w: 16, h: 24 },
+      { key: "20x24", w: 20, h: 24 },
+      { key: "24x36", w: 24, h: 36 },
+      { key: "28x40", w: 28, h: 40 },
+      { key: "36x54", w: 36, h: 54 },
+    ],
+    "slim-vertical": [
+      { key: "12x24", w: 12, h: 24 },
+      { key: "16x32", w: 16, h: 32 },
+      { key: "20x40", w: 20, h: 40 },
+      { key: "24x48", w: 24, h: 48 },
+      { key: "29x58", w: 29, h: 58 },
+    ],
+    square: [
+      { key: "12x12", w: 12, h: 12 },
+      { key: "16x16", w: 16, h: 16 },
+      { key: "20x20", w: 20, h: 20 },
+      { key: "24x24", w: 24, h: 24 },
+      { key: "30x30", w: 30, h: 30 },
+      { key: "36x36", w: 36, h: 36 },
+      { key: "40x40", w: 40, h: 40 },
+      { key: "48x48", w: 48, h: 48 },
+    ],
+    landscape: [
+      { key: "10x8", w: 10, h: 8 },
+      { key: "14x11", w: 14, h: 11 },
+      { key: "16x12", w: 16, h: 12 },
+      { key: "24x20", w: 24, h: 20 },
+      { key: "30x24", w: 30, h: 24 },
+      { key: "36x28", w: 36, h: 28 },
+      { key: "40x32", w: 40, h: 32 },
+      { key: "48x36", w: 48, h: 36 },
+    ],
+    panoramic: [
+      { key: "24x12", w: 24, h: 12 },
+      { key: "32x16", w: 32, h: 16 },
+      { key: "40x20", w: 40, h: 20 },
+      { key: "48x24", w: 48, h: 24 },
+      { key: "58x29", w: 58, h: 29 },
+      { key: "60x30", w: 60, h: 30 },
+    ],
+  };
+
+  function getArtworkRatioGroup(item) {
+    if (!item || !item.width || !item.height) return "portrait";
+    const ratio = item.width / item.height;
+    if (ratio >= 0.9 && ratio <= 1.12) return "square";
+    if (ratio < 0.6) return "slim-vertical";
+    if (ratio > 1.55) return "panoramic";
+    if (ratio > 1.12) return "landscape";
+    return "portrait";
+  }
+
+  function getDefaultSizeForGroup(group) {
+    if (group === "square") return "30x30";
+    if (group === "panoramic") return "48x24";
+    if (group === "slim-vertical") return "24x48";
+    if (group === "landscape") return "30x24";
+    return "24x36";
+  }
+
+  function getPreviewSkuForStandardSize(sizeKey) {
+    if (sizeKey === "60x30") return "PA-L08";
+    if (sizeKey === "20x20") return "PA-A03";
+    if (sizeKey === "16x12") return "PA-F06";
+    if (sizeKey === "20x40" || sizeKey === "24x48" || sizeKey === "29x58") return "PA-A08";
+    return "PA-A04";
+  }
+
   const ROOM_SCENES = {
     living: {
       id: "living",
@@ -74,6 +149,7 @@
   let activeFilter = "all";
   let currentExhibitSku = null;
   let exhibitMode = "loupe"; // "loupe" | "room"
+  let sizeListMode = "matched"; // "matched" | "all14"
   let chosenSizeKey = "24x36";
   let chosenMount = "gallery-wrap";
   let chosenMountLabel = "Gallery Wrap (Standard)";
@@ -125,6 +201,9 @@
   const roomDimY = document.getElementById("room-dim-y");
   const roomScaleCaption = document.getElementById("room-scale-caption");
   const exhibitSizesEl = document.getElementById("exhibit-sizes");
+  const sizePanelLabelEl = document.getElementById("size-panel-label");
+  const sizeModeToggleBtn = document.getElementById("size-mode-toggle");
+  const sizeScaleHintEl = document.getElementById("size-scale-hint");
   const exhibitAddBtn = document.getElementById("exhibit-add-spec");
   const exhibitWaLink = document.getElementById("exhibit-wa-link");
   const exhibitPrevBtn = document.getElementById("exhibit-prev");
@@ -233,10 +312,45 @@
     `).join("");
   }
 
-  // Render Exhibit Size Chips
+  function getActiveSizeOptions(item) {
+    if (sizeListMode === "all14") return STANDARD_SIZES;
+    const group = getArtworkRatioGroup(item);
+    return PROPORTIONAL_SIZES[group] || PROPORTIONAL_SIZES.portrait;
+  }
+
+  function findSizeObject(sizeKey, item) {
+    const active = getActiveSizeOptions(item);
+    return (
+      active.find((s) => s.key === sizeKey) ||
+      STANDARD_SIZES.find((s) => s.key === sizeKey) ||
+      Object.values(PROPORTIONAL_SIZES).flat().find((s) => s.key === sizeKey) ||
+      active[Math.min(4, active.length - 1)] ||
+      STANDARD_SIZES[8]
+    );
+  }
+
+  // Render Exhibit Size Chips (Proportional True-Scale by default, toggleable to All 14 Std Sizes)
   function renderExhibitSizes() {
     if (!exhibitSizesEl) return;
-    exhibitSizesEl.innerHTML = STANDARD_SIZES.map((s) => `
+    const item = artworks.find((a) => a.code === currentExhibitSku);
+    const list = getActiveSizeOptions(item);
+
+    if (sizePanelLabelEl) {
+      sizePanelLabelEl.textContent =
+        sizeListMode === "matched" ? "Scale Dimension (Matched Ratio)" : "All 14 Standard Sizes";
+    }
+    if (sizeModeToggleBtn) {
+      sizeModeToggleBtn.textContent =
+        sizeListMode === "matched" ? "All 14 Std Sizes" : "Matched Ratio Only";
+    }
+    if (sizeScaleHintEl) {
+      sizeScaleHintEl.textContent =
+        sizeListMode === "matched"
+          ? "Full artwork scales proportionally — never cropped."
+          : "Custom ratios are recomposed by hand by our artists (never cropped).";
+    }
+
+    exhibitSizesEl.innerHTML = list.map((s) => `
       <button class="opt-btn ${s.key === chosenSizeKey ? "active" : ""}" type="button" data-size-key="${s.key}">
         ${s.w}&times;${s.h}&Prime;
       </button>
@@ -247,7 +361,7 @@
   function updateRoomPreview() {
     if (!roomAnchor || !roomStage || !roomFrame || !roomViewport || !roomSceneFrame) return;
     const item = artworks.find((a) => a.code === currentExhibitSku);
-    const sz = STANDARD_SIZES.find((s) => s.key === chosenSizeKey) || STANDARD_SIZES[8];
+    const sz = findSizeObject(chosenSizeKey, item);
     const scene = ROOM_SCENES[chosenRoom] || ROOM_SCENES.living;
 
     // Fit exact 3:2 photo frame inside viewport without distortion or cropping
@@ -264,13 +378,17 @@
       roomBgPhoto.alt = scene.alt;
     }
 
-    // Orient width/height naturally to match the artwork's aspect (except explicit 60x30 / 16x12)
+    // In matched mode, PROPORTIONAL_SIZES already carry the exact true orientation & ratio.
+    // In all14 mode, orient rectangular sizes cleanly toward the artwork's aspect (except explicit 60x30 / 16x12).
     let dispW = sz.w;
     let dispH = sz.h;
-    if (item && item.aspect === "landscape" && dispH > dispW) {
-      [dispW, dispH] = [dispH, dispW];
-    } else if (item && item.aspect === "portrait" && dispW > dispH && sz.key !== "60x30") {
-      [dispW, dispH] = [dispH, dispW];
+    if (sizeListMode === "all14" && item) {
+      const group = getArtworkRatioGroup(item);
+      if ((group === "landscape" || group === "panoramic") && dispH > dispW) {
+        [dispW, dispH] = [dispH, dispW];
+      } else if ((group === "portrait" || group === "slim-vertical") && dispW > dispH && sz.key !== "60x30" && sz.key !== "16x12") {
+        [dispW, dispH] = [dispH, dispW];
+      }
     }
 
     const pxPerInch = (fitW * scene.refWidthFrac) / scene.refInches;
@@ -475,10 +593,17 @@
     const item = artworks.find((a) => a.code === sku) || artworks[0];
     if (!item || !exhibitEl) return;
     currentExhibitSku = item.code;
-    if (presetSize) chosenSizeKey = presetSize;
-    else if (item.aspect === "landscape" && item.width / item.height > 1.7) chosenSizeKey = "60x30";
-    else if (item.aspect === "square") chosenSizeKey = "20x20";
-    else chosenSizeKey = "24x36";
+    const group = getArtworkRatioGroup(item);
+    const matchedList = PROPORTIONAL_SIZES[group] || PROPORTIONAL_SIZES.portrait;
+
+    if (presetSize) {
+      const inMatched = matchedList.some((s) => s.key === presetSize);
+      sizeListMode = inMatched ? "matched" : "all14";
+      chosenSizeKey = presetSize;
+    } else {
+      sizeListMode = "matched";
+      chosenSizeKey = getDefaultSizeForGroup(group);
+    }
 
     exhibitSkuEl.textContent = item.code;
     exhibitSeriesEl.textContent = item.collectionLabel;
@@ -540,7 +665,8 @@
 
     const previewSize = e.target.closest("[data-preview-size]");
     if (previewSize) {
-      openExhibit("PA-A06", "room", previewSize.dataset.previewSize);
+      const szKey = previewSize.dataset.previewSize;
+      openExhibit(getPreviewSkuForStandardSize(szKey), "room", szKey);
       return;
     }
 
@@ -557,7 +683,7 @@
             sku: item.code,
             name: item.name,
             image: item.image,
-            size: item.aspect === "square" ? "20x20" : "24x36",
+            size: getDefaultSizeForGroup(getArtworkRatioGroup(item)),
             mountLabel: "Gallery Wrap (Standard)",
           });
         }
@@ -629,6 +755,20 @@
   // Exhibit controls
   modeLoupeBtn?.addEventListener("click", () => setExhibitMode("loupe"));
   modeRoomBtn?.addEventListener("click", () => setExhibitMode("room"));
+  sizeModeToggleBtn?.addEventListener("click", () => {
+    const item = artworks.find((a) => a.code === currentExhibitSku);
+    sizeListMode = sizeListMode === "matched" ? "all14" : "matched";
+    const activeList = getActiveSizeOptions(item);
+    if (!activeList.some((s) => s.key === chosenSizeKey)) {
+      chosenSizeKey =
+        sizeListMode === "matched"
+          ? getDefaultSizeForGroup(getArtworkRatioGroup(item))
+          : activeList[8]?.key || activeList[0]?.key;
+    }
+    renderExhibitSizes();
+    if (exhibitMode !== "room") setExhibitMode("room");
+    else updateRoomPreview();
+  });
   exhibitPrevBtn?.addEventListener("click", () => stepExhibit(-1));
   exhibitNextBtn?.addEventListener("click", () => stepExhibit(1));
   exhibitCloseBtn?.addEventListener("click", closeExhibit);

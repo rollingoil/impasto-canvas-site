@@ -1764,7 +1764,7 @@ button, input, select, textarea {
 .room-art-frame img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: fill;
   display: block;
   user-select: none;
   -webkit-user-drag: none;
@@ -1945,6 +1945,45 @@ button, input, select, textarea {
   text-transform: uppercase;
   color: var(--brass);
   margin-bottom: 10px;
+}
+
+.panel-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.panel-label-row .panel-label {
+  margin-bottom: 0;
+}
+
+.size-mode-toggle {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--dark-line-strong);
+  color: var(--dark-muted);
+  padding: 0 0 2px;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.16s ease, border-color 0.16s ease;
+  white-space: nowrap;
+}
+
+.size-mode-toggle:hover {
+  color: var(--brass);
+  border-bottom-color: var(--brass);
+}
+
+.size-scale-hint {
+  margin: 8px 0 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--dark-muted);
 }
 
 .chip-grid {

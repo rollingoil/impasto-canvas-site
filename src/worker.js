@@ -6,7 +6,7 @@ const TO_EMAIL = "jayce@impastocanvas.com";
 const TO_NAME = "Jayce Liang";
 const FIXED_SUBJECT_PREFIX = "[Impasto Canvas Web Inquiry]";
 const ORIGIN_PUBLIC_BASE = "https://raw.githubusercontent.com/rollingoil/impasto-canvas-site/main/public";
-const CACHE_VERSION = "v5";
+const CACHE_VERSION = "v6";
 
 const STATIC_ROUTES = {
   "/": { file: "/index.html", contentType: "text/html; charset=utf-8", ttl: 300 },
