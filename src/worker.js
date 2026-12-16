@@ -5,7 +5,18 @@ const FROM_NAME = "Impasto Canvas Website";
 const TO_EMAIL = "jayce@impastocanvas.com";
 const TO_NAME = "Jayce Liang";
 const FIXED_SUBJECT_PREFIX = "[Impasto Canvas Web Inquiry]";
-const IMAGE_ORIGIN_BASE = "https://raw.githubusercontent.com/rollingoil/impasto-canvas-site/main/public/images/";
+const ORIGIN_PUBLIC_BASE = "https://raw.githubusercontent.com/rollingoil/impasto-canvas-site/main/public";
+
+const STATIC_ROUTES = {
+  "/": { file: "/index.html", contentType: "text/html; charset=utf-8", ttl: 300 },
+  "/index.html": { file: "/index.html", contentType: "text/html; charset=utf-8", ttl: 300 },
+  "/styles.css": { file: "/styles.css", contentType: "text/css; charset=utf-8", ttl: 300 },
+  "/app.js": { file: "/app.js", contentType: "application/javascript; charset=utf-8", ttl: 300 },
+  "/catalog.json": { file: "/catalog.json", contentType: "application/json; charset=utf-8", ttl: 300 },
+  "/favicon.svg": { file: "/favicon.svg", contentType: "image/svg+xml; charset=utf-8", ttl: 86400 },
+  "/robots.txt": { file: "/robots.txt", contentType: "text/plain; charset=utf-8", ttl: 3600 },
+  "/sitemap.xml": { file: "/sitemap.xml", contentType: "application/xml; charset=utf-8", ttl: 3600 },
+};
 
 function jsonResp(body, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -13,6 +24,7 @@ function jsonResp(body, status = 200) {
     headers: {
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
     },
   });
 }
@@ -46,41 +58,40 @@ function isValidEmail(email) {
   return /^[^\s@<>(),;:"[\]\\]+@[^\s@<>(),;:"[\]\\]+\.[^\s@<>(),;:"[\]\\]{2,}$/.test(email) && email.length <= 160;
 }
 
-async function handleImageProxy(request, url, ctx) {
-  const filename = url.pathname.slice("/images/".length);
-  if (!/^[A-Za-z0-9_-]+\.(webp|jpg|jpeg|png)$/.test(filename)) {
-    return new Response("Not Found", { status: 404 });
+async function serveFromOrigin(request, originPath, contentType, ttl, immutable, ctx) {
+  const cache = caches.default;
+  const cacheUrl = new URL(request.url);
+  cacheUrl.search = "";
+  const cacheKey = new Request(cacheUrl.toString(), { method: "GET" });
+
+  const cached = await cache.match(cacheKey);
+  if (cached) {
+    return request.method === "HEAD" ? new Response(null, { status: cached.status, headers: cached.headers }) : cached;
   }
 
-  const cache = caches.default;
-  const cacheKey = new Request(url.toString(), { method: "GET" });
-  const cached = await cache.match(cacheKey);
-  if (cached) return cached;
-
-  const upstream = await fetch(`${IMAGE_ORIGIN_BASE}${filename}`, {
-    cf: { cacheEverything: true, cacheTtl: 31536000 },
+  const upstream = await fetch(`${ORIGIN_PUBLIC_BASE}${originPath}`, {
+    cf: { cacheEverything: true, cacheTtl: ttl },
   });
   if (!upstream.ok) {
     return new Response("Not Found", { status: 404 });
   }
 
-  const contentType = filename.endsWith(".webp")
-    ? "image/webp"
-    : filename.endsWith(".png")
-      ? "image/png"
-      : "image/jpeg";
-
-  const resp = new Response(upstream.body, {
-    status: 200,
-    headers: {
-      "Content-Type": contentType,
-      "Cache-Control": "public, max-age=31536000, immutable",
-      "X-Content-Type-Options": "nosniff",
-    },
+  const headers = new Headers({
+    "Content-Type": contentType,
+    "Cache-Control": immutable ? `public, max-age=${ttl}, immutable` : `public, max-age=${ttl}, stale-while-revalidate=600`,
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
   });
 
+  if (contentType.startsWith("text/html")) {
+    headers.set("X-Frame-Options", "SAMEORIGIN");
+  }
+
+  const bodyBuf = await upstream.arrayBuffer();
+  const resp = new Response(bodyBuf, { status: 200, headers });
   ctx.waitUntil(cache.put(cacheKey, resp.clone()));
-  return resp;
+
+  return request.method === "HEAD" ? new Response(null, { status: 200, headers }) : resp;
 }
 
 async function verifyTurnstile(token, clientIp, secret) {
@@ -132,7 +143,6 @@ async function handleInquiry(request, env) {
     return jsonResp({ ok: false, error: "Invalid request payload" }, 400);
   }
 
-  // Honeypot silent drop check
   if (typeof body.website_hp === "string" && body.website_hp.trim().length > 0) {
     return jsonResp({ ok: false, error: "Forbidden" }, 403);
   }
@@ -152,7 +162,6 @@ async function handleInquiry(request, env) {
     return jsonResp({ ok: false, error: "Please fill in all required fields with a valid work email address." }, 400);
   }
 
-  // Canonical server-side Turnstile siteverify (fail closed)
   const clientIp = request.headers.get("CF-Connecting-IP") || "";
   const cfCountry = request.cf?.country || "unknown";
   const check = await verifyTurnstile(token, clientIp, env.TURNSTILE_SECRET);
@@ -167,7 +176,7 @@ async function handleInquiry(request, env) {
   const textBody = [
     "NEW WEBSITE TRADE INQUIRY — IMPASTO CANVAS",
     "==========================================",
-    `Source Channel: website_form`,
+    "Source Channel: website_form",
     `Source URL: ${sourceUrl}`,
     `Submitted At (UTC): ${submittedAt}`,
     `Visitor CF Country: ${cfCountry}`,
@@ -188,8 +197,7 @@ async function handleInquiry(request, env) {
     "Note: Replying directly to this email will send to the buyer's Reply-To address.",
   ].join("\n");
 
-  const htmlBody = `
-<!doctype html>
+  const htmlBody = `<!doctype html>
 <html>
 <body style="margin:0;padding:24px;background:#FAF8F4;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#1C1917;">
   <div style="max-width:640px;margin:0 auto;background:#FFFFFF;border:1px solid #E5DED2;border-radius:10px;overflow:hidden;">
@@ -214,7 +222,7 @@ async function handleInquiry(request, env) {
     </div>
   </div>
 </body>
-</html>`.trim();
+</html>`;
 
   try {
     const sendResult = await env.EMAIL.send({
@@ -238,8 +246,7 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
-    // Redirect www -> apex for canonical SEO (keep POST /api/inquiry working on both)
-    if (url.hostname === "www.impastocanvas.com" && request.method === "GET") {
+    if (url.hostname === "www.impastocanvas.com" && (request.method === "GET" || request.method === "HEAD")) {
       url.hostname = "impastocanvas.com";
       return Response.redirect(url.toString(), 301);
     }
@@ -252,10 +259,28 @@ export default {
       return handleInquiry(request, env);
     }
 
-    if (url.pathname.startsWith("/images/") && (request.method === "GET" || request.method === "HEAD")) {
-      return handleImageProxy(request, url, ctx);
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      return new Response("Method Not Allowed", { status: 405 });
     }
 
-    return env.ASSETS.fetch(request);
+    const staticHit = STATIC_ROUTES[url.pathname];
+    if (staticHit) {
+      return serveFromOrigin(request, staticHit.file, staticHit.contentType, staticHit.ttl, false, ctx);
+    }
+
+    if (url.pathname.startsWith("/images/")) {
+      const filename = url.pathname.slice("/images/".length);
+      if (!/^[A-Za-z0-9_-]+\.(webp|jpg|jpeg|png)$/.test(filename)) {
+        return new Response("Not Found", { status: 404 });
+      }
+      const ct = filename.endsWith(".webp")
+        ? "image/webp"
+        : filename.endsWith(".png")
+          ? "image/png"
+          : "image/jpeg";
+      return serveFromOrigin(request, `/images/${filename}`, ct, 31536000, true, ctx);
+    }
+
+    return new Response("Not Found", { status: 404 });
   },
 };
