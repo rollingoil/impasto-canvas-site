@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=4" />
+  <link rel="stylesheet" href="/styles.css?v=5" />
 
   <script type="application/ld+json">
   {
@@ -210,7 +210,7 @@
             <h2 class="chapter-title">Twenty-Four <em>Ready References.</em></h2>
           </div>
           <p class="chapter-note">
-            Every work below is painted to order in your chosen dimension. Click any canvas to inspect brushwork at 2.6× or test scale above an 86&Prime; sofa.
+            Every work below is painted to order in your chosen dimension. Click any canvas to inspect brushwork at 2.6× or preview real scale across 3 furnished interior rooms.
           </p>
         </div>
 
@@ -322,7 +322,7 @@
             <h2 class="chapter-title">Built for <em>Trade Margins.</em></h2>
           </div>
           <p class="chapter-note">
-            Confidential wholesale pricing is never published online. Click any of the 14 standard sizes below to preview its real scale above a sofa.
+            Confidential wholesale pricing is never published online. Click any of the 14 standard sizes below to preview its real scale in furnished interior rooms.
           </p>
         </div>
 
@@ -626,34 +626,29 @@
         </div>
         <div class="stage-hint" id="loupe-hint">Hover over canvas for 2.6× impasto brushstroke loupe</div>
 
-        <!-- Mode 2: Architectural Wall & Scale Preview -->
-        <div class="room-stage" id="room-stage" data-wall="plaster">
-          <div class="room-wall-area">
-            <div class="room-art-anchor" id="room-art-anchor">
-              <div class="room-dim-x" id="room-dim-x">24 in / 61 cm</div>
-              <div class="room-dim-y" id="room-dim-y">36 in / 91 cm</div>
-              <div class="room-art-frame" id="room-art-frame" data-mount="gallery-wrap">
-                <img id="room-img" src="" alt="" />
+        <!-- Mode 2: Photorealistic Multi-Room Architectural Staging -->
+        <div class="room-stage" id="room-stage" data-room="living" data-light="daylight">
+          <div class="room-viewport" id="room-viewport">
+            <div class="room-scene-frame" id="room-scene-frame">
+              <img class="room-bg-photo" id="room-bg-photo" src="/images/rooms/room-living.webp" alt="Sunlit European living room with 86-inch linen sofa" width="1248" height="832" />
+              <div class="room-spotlight-overlay" aria-hidden="true"></div>
+              <div class="room-art-anchor" id="room-art-anchor">
+                <div class="room-dim-x" id="room-dim-x">24 in / 61 cm</div>
+                <div class="room-dim-y" id="room-dim-y">36 in / 91 cm</div>
+                <div class="room-art-frame" id="room-art-frame" data-mount="gallery-wrap">
+                  <img id="room-img" src="" alt="" />
+                </div>
               </div>
             </div>
           </div>
-          <div class="room-furniture">
-            <div class="room-baseboard" aria-hidden="true"></div>
-            <!-- Architectural low-profile 86-inch linen sofa elevation -->
-            <svg class="room-sofa-svg" viewBox="0 0 600 132" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <rect x="34" y="18" width="532" height="58" fill="#D5CEC3" stroke="#9C9387" stroke-width="1"/>
-              <rect x="44" y="24" width="166" height="46" fill="#DDD7CD" stroke="#ADA59A" stroke-width="0.9"/>
-              <rect x="217" y="24" width="166" height="46" fill="#DDD7CD" stroke="#ADA59A" stroke-width="0.9"/>
-              <rect x="390" y="24" width="166" height="46" fill="#DDD7CD" stroke="#ADA59A" stroke-width="0.9"/>
-              <rect x="14" y="42" width="32" height="68" fill="#CFC7BB" stroke="#9C9387" stroke-width="1"/>
-              <rect x="554" y="42" width="32" height="68" fill="#CFC7BB" stroke="#9C9387" stroke-width="1"/>
-              <rect x="46" y="70" width="252" height="24" fill="#E3DDD4" stroke="#A79F94" stroke-width="0.9"/>
-              <rect x="302" y="70" width="252" height="24" fill="#E3DDD4" stroke="#A79F94" stroke-width="0.9"/>
-              <rect x="14" y="94" width="572" height="20" fill="#C9C0B3" stroke="#968D81" stroke-width="1"/>
-              <rect x="42" y="114" width="10" height="14" fill="#463E36"/>
-              <rect x="548" y="114" width="10" height="14" fill="#463E36"/>
-            </svg>
-            <div class="room-scale-caption">Architectural Elevation · Sofa Reference Width: 86&Prime; (218 cm)</div>
+
+          <div class="room-hud-bar">
+            <div class="room-quick-tabs" role="tablist" aria-label="Switch interior room">
+              <button class="room-quick-btn active" type="button" data-room-scene="living">01 · Living Room</button>
+              <button class="room-quick-btn" type="button" data-room-scene="console">02 · Console Salon</button>
+              <button class="room-quick-btn" type="button" data-room-scene="suite">03 · Hotel Suite</button>
+            </div>
+            <div class="room-scale-caption" id="room-scale-caption">Sofa Ref: 86&Prime; (218 cm) · Art: 24&times;36&Prime; (61&times;91 cm)</div>
           </div>
         </div>
       </div>
@@ -696,12 +691,28 @@
           </div>
         </div>
 
-        <div class="panel-block" id="wall-tone-block">
-          <div class="panel-label">Wall Finish (Room Preview)</div>
-          <div class="wall-row">
-            <button class="opt-btn active" type="button" data-wall-tone="plaster">Plaster</button>
-            <button class="opt-btn" type="button" data-wall-tone="white">Gallery White</button>
-            <button class="opt-btn" type="button" data-wall-tone="charcoal">Charcoal</button>
+        <div class="panel-block" id="room-scene-block">
+          <div class="panel-label">Interior Room Setting</div>
+          <div class="room-scene-grid">
+            <button class="room-opt-btn active" type="button" data-room-scene="living">
+              <span>Living Room</span>
+              <small>86&Prime; Sofa</small>
+            </button>
+            <button class="room-opt-btn" type="button" data-room-scene="console">
+              <span>Console Salon</span>
+              <small>72&Prime; Credenza</small>
+            </button>
+            <button class="room-opt-btn" type="button" data-room-scene="suite">
+              <span>Hotel Suite</span>
+              <small>78&Prime; King Bed</small>
+            </button>
+          </div>
+          <div class="lighting-row">
+            <span class="micro" style="color:var(--dark-muted);font-size:9.5px;">Lighting</span>
+            <div class="lighting-btns">
+              <button class="opt-btn active" type="button" data-room-light="daylight">Daylight</button>
+              <button class="opt-btn" type="button" data-room-light="spotlight">Gallery Spot</button>
+            </div>
           </div>
         </div>
 
@@ -733,7 +744,7 @@
     </div>
   </aside>
 
-  <script src="/app.js?v=3" defer></script>
+  <script src="/app.js?v=5" defer></script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad" async defer></script>
 </body>
 </html>

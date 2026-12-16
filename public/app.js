@@ -20,6 +20,56 @@
     { key: "60x30", w: 60, h: 30 },
   ];
 
+  const ROOM_SCENES = {
+    living: {
+      id: "living",
+      label: "Living Room",
+      image: "/images/rooms/room-living.webp",
+      alt: "Sunlit European living room with 86-inch linen sofa, travertine coffee table, brass floor lamp, and potted olive tree",
+      refLabel: 'Sofa Ref: 86" (218 cm)',
+      refInches: 86,
+      refWidthFrac: 0.58,
+      centerX: 0.50,
+      ceilingFrac: 0.035,
+      furnitureTopFrac: 0.635,
+      eyeCenterFrac: 0.34,
+      defaultGapIn: 8.5,
+      maxBottomFrac: 0.59,
+    },
+    console: {
+      id: "console",
+      label: "Console Salon",
+      image: "/images/rooms/room-console.webp",
+      alt: "Contemporary dining foyer with 72-inch fluted walnut credenza, travertine dome lamp, boucle chair, and potted ficus",
+      refLabel: 'Credenza Ref: 72" (183 cm)',
+      refInches: 72,
+      refWidthFrac: 0.447,
+      centerX: 0.50,
+      ceilingFrac: 0.04,
+      furnitureTopFrac: 0.65,
+      eyeCenterFrac: 0.315,
+      defaultGapIn: 12.5,
+      wideBottomFrac: 0.465,
+      narrowBottomFrac: 0.525,
+      maxBottomFrac: 0.56,
+    },
+    suite: {
+      id: "suite",
+      label: "Hotel Suite",
+      image: "/images/rooms/room-suite.webp",
+      alt: "Boutique hotel bedroom suite with 78-inch upholstered king headboard, dark walnut nightstands, bedside lamps, and charcoal plaster wall",
+      refLabel: 'King Bed Ref: 78" (198 cm)',
+      refInches: 78,
+      refWidthFrac: 0.368,
+      centerX: 0.50,
+      ceilingFrac: 0.075,
+      furnitureTopFrac: 0.54,
+      eyeCenterFrac: 0.305,
+      defaultGapIn: 8.5,
+      maxBottomFrac: 0.505,
+    },
+  };
+
   let artworks = [];
   let activeFilter = "all";
   let currentExhibitSku = null;
@@ -27,7 +77,8 @@
   let chosenSizeKey = "24x36";
   let chosenMount = "gallery-wrap";
   let chosenMountLabel = "Gallery Wrap (Standard)";
-  let chosenWall = "plaster";
+  let chosenRoom = "living";
+  let chosenLight = "daylight";
 
   // Map<sku, { sku, name, image, size, mountLabel }>
   const specMap = new Map();
@@ -65,10 +116,14 @@
   const loupeHint = document.getElementById("loupe-hint");
   const loupeLens = document.getElementById("loupe-lens");
   const roomStage = document.getElementById("room-stage");
+  const roomViewport = document.getElementById("room-viewport");
+  const roomSceneFrame = document.getElementById("room-scene-frame");
+  const roomBgPhoto = document.getElementById("room-bg-photo");
   const roomAnchor = document.getElementById("room-art-anchor");
   const roomFrame = document.getElementById("room-art-frame");
   const roomDimX = document.getElementById("room-dim-x");
   const roomDimY = document.getElementById("room-dim-y");
+  const roomScaleCaption = document.getElementById("room-scale-caption");
   const exhibitSizesEl = document.getElementById("exhibit-sizes");
   const exhibitAddBtn = document.getElementById("exhibit-add-spec");
   const exhibitWaLink = document.getElementById("exhibit-wa-link");
@@ -188,11 +243,26 @@
     `).join("");
   }
 
-  // Compute Exact Mathematical Scale Above an 86-inch Sofa
+  // Compute Exact Mathematical Scale Calibrated to Each Real 3:2 Interior Photo
   function updateRoomPreview() {
-    if (!roomAnchor || !roomStage || !roomFrame) return;
+    if (!roomAnchor || !roomStage || !roomFrame || !roomViewport || !roomSceneFrame) return;
     const item = artworks.find((a) => a.code === currentExhibitSku);
     const sz = STANDARD_SIZES.find((s) => s.key === chosenSizeKey) || STANDARD_SIZES[8];
+    const scene = ROOM_SCENES[chosenRoom] || ROOM_SCENES.living;
+
+    // Fit exact 3:2 photo frame inside viewport without distortion or cropping
+    const vpW = Math.max(280, roomViewport.clientWidth - 4);
+    const vpH = Math.max(190, roomViewport.clientHeight - 4);
+    const fitW = Math.min(vpW, vpH * 1.5);
+    const fitH = fitW / 1.5;
+    roomSceneFrame.style.width = `${Math.floor(fitW)}px`;
+    roomSceneFrame.style.height = `${Math.floor(fitH)}px`;
+
+    // Update room photograph if switched
+    if (roomBgPhoto && !roomBgPhoto.getAttribute("src")?.endsWith(scene.image)) {
+      roomBgPhoto.src = scene.image;
+      roomBgPhoto.alt = scene.alt;
+    }
 
     // Orient width/height naturally to match the artwork's aspect (except explicit 60x30 / 16x12)
     let dispW = sz.w;
@@ -203,32 +273,72 @@
       [dispW, dispH] = [dispH, dispW];
     }
 
-    const sofaEl = roomStage.querySelector(".room-sofa-svg");
-    const sofaPx = sofaEl ? Math.max(240, sofaEl.getBoundingClientRect().width) : 460;
-    const pxPerInch = sofaPx / 86;
-
-    const maxWallH = Math.max(180, (roomStage.clientHeight || 560) * 0.56);
+    const pxPerInch = (fitW * scene.refWidthFrac) / scene.refInches;
     let artW = dispW * pxPerInch;
     let artH = dispH * pxPerInch;
 
-    if (artH > maxWallH) {
-      const k = maxWallH / artH;
+    // Wall hanging boundaries (leaves space at top for dimension pill & clears ceiling line)
+    const minTop = Math.max(fitH * scene.ceilingFrac, 28);
+    const maxBottom = fitH * scene.maxBottomFrac;
+    const maxAvailH = Math.max(60, maxBottom - minTop);
+
+    if (artH > maxAvailH) {
+      const k = maxAvailH / artH;
       artW *= k;
       artH *= k;
     }
 
+    // Place at gallery eye-level while staying cleanly above furniture / console props
+    let idealBottom;
+    if (scene.id === "console") {
+      idealBottom = fitH * (dispW >= 34 ? scene.wideBottomFrac : scene.narrowBottomFrac);
+    } else {
+      idealBottom = fitH * scene.furnitureTopFrac - scene.defaultGapIn * pxPerInch;
+    }
+
+    const eyeBottom = fitH * scene.eyeCenterFrac + artH / 2;
+    let bottomPx = Math.min(idealBottom, eyeBottom);
+    let topPx = bottomPx - artH;
+
+    if (topPx < minTop) {
+      topPx = minTop;
+      bottomPx = topPx + artH;
+      if (bottomPx > maxBottom) {
+        topPx = Math.max(minTop, maxBottom - artH);
+      }
+    }
+
     roomAnchor.style.width = `${Math.round(artW)}px`;
     roomAnchor.style.height = `${Math.round(artH)}px`;
-    roomDimX.textContent = `${dispW} in / ${inchToCm(dispW)} cm`;
-    roomDimY.textContent = `${dispH} in / ${inchToCm(dispH)} cm`;
+    roomAnchor.style.left = `${(scene.centerX * 100).toFixed(2)}%`;
+    roomAnchor.style.top = `${Math.round(topPx)}px`;
+
+    roomDimX.textContent = `${dispW}" / ${inchToCm(dispW)} cm`;
+    roomDimY.textContent = `${dispH}" / ${inchToCm(dispH)} cm`;
     roomFrame.dataset.mount = chosenMount;
-    roomStage.dataset.wall = chosenWall;
+    roomStage.dataset.room = scene.id;
+    roomStage.dataset.light = chosenLight;
+
+    if (roomScaleCaption) {
+      const widthPct = Math.round((dispW / scene.refInches) * 100);
+      roomScaleCaption.textContent = `${scene.refLabel} · Art: ${dispW}×${dispH}" (${inchToCm(dispW)}×${inchToCm(dispH)} cm · ${widthPct}% ref width)`;
+    }
 
     if (item && exhibitWaLink) {
       exhibitWaLink.href = buildWhatsAppUrl(
         `Hi Jayce, I visited impastocanvas.com and would like wholesale pricing & paid sample details for ${item.code} (${item.name}) — Size: ${dispW}x${dispH}", Mounting: ${chosenMountLabel}.`
       );
     }
+  }
+
+  let roomsPreloaded = false;
+  function preloadRoomScenes() {
+    if (roomsPreloaded) return;
+    roomsPreloaded = true;
+    Object.values(ROOM_SCENES).forEach((s) => {
+      const img = new Image();
+      img.src = s.image;
+    });
   }
 
   function setExhibitMode(mode) {
@@ -241,6 +351,7 @@
     if (loupeLens) loupeLens.style.display = "none";
     roomStage?.classList.toggle("active", isRoom);
     if (isRoom) {
+      preloadRoomScenes();
       requestAnimationFrame(updateRoomPreview);
     }
   }
@@ -352,7 +463,7 @@
             <p class="work-note">${escapeHtml(item.note)}</p>
           </div>
           <div class="work-foot">
-            <button class="work-action" type="button" data-open-sku="${escapeHtml(item.code)}">Inspect / Room</button>
+            <button class="work-action" type="button" data-open-room-sku="${escapeHtml(item.code)}">View in Room</button>
             <button class="work-action ${inSpec ? "active-spec" : ""}" type="button" data-toggle-spec="${escapeHtml(item.code)}">${inSpec ? "✓ In Spec Sheet" : "+ Spec Sheet"}</button>
           </div>
         </article>
@@ -481,12 +592,31 @@
       return;
     }
 
-    const wallBtn = e.target.closest("[data-wall-tone]");
-    if (wallBtn) {
-      chosenWall = wallBtn.dataset.wallTone;
-      document.querySelectorAll("[data-wall-tone]").forEach((b) => b.classList.toggle("active", b === wallBtn));
+    const roomSceneBtn = e.target.closest("[data-room-scene]");
+    if (roomSceneBtn) {
+      chosenRoom = roomSceneBtn.dataset.roomScene;
+      document.querySelectorAll("[data-room-scene]").forEach((b) =>
+        b.classList.toggle("active", b.dataset.roomScene === chosenRoom)
+      );
       if (exhibitMode !== "room") setExhibitMode("room");
       else updateRoomPreview();
+      return;
+    }
+
+    const lightBtn = e.target.closest("[data-room-light]");
+    if (lightBtn) {
+      chosenLight = lightBtn.dataset.roomLight;
+      document.querySelectorAll("[data-room-light]").forEach((b) =>
+        b.classList.toggle("active", b.dataset.roomLight === chosenLight)
+      );
+      if (exhibitMode !== "room") setExhibitMode("room");
+      else updateRoomPreview();
+      return;
+    }
+
+    const openRoomTrigger = e.target.closest("[data-open-room-sku]");
+    if (openRoomTrigger) {
+      openExhibit(openRoomTrigger.dataset.openRoomSku, "room");
       return;
     }
 

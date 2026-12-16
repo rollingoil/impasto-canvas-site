@@ -6,7 +6,7 @@ const TO_EMAIL = "jayce@impastocanvas.com";
 const TO_NAME = "Jayce Liang";
 const FIXED_SUBJECT_PREFIX = "[Impasto Canvas Web Inquiry]";
 const ORIGIN_PUBLIC_BASE = "https://raw.githubusercontent.com/rollingoil/impasto-canvas-site/main/public";
-const CACHE_VERSION = "v4";
+const CACHE_VERSION = "v5";
 
 const STATIC_ROUTES = {
   "/": { file: "/index.html", contentType: "text/html; charset=utf-8", ttl: 300 },
@@ -70,7 +70,10 @@ async function serveFromOrigin(request, originPath, contentType, ttl, immutable,
     return request.method === "HEAD" ? new Response(null, { status: cached.status, headers: cached.headers }) : cached;
   }
 
-  const upstream = await fetch(`${ORIGIN_PUBLIC_BASE}${originPath}`, {
+  const upstreamUrl = immutable
+    ? `${ORIGIN_PUBLIC_BASE}${originPath}`
+    : `${ORIGIN_PUBLIC_BASE}${originPath}?_cv=${CACHE_VERSION}`;
+  const upstream = await fetch(upstreamUrl, {
     cf: { cacheEverything: true, cacheTtl: ttl },
   });
   if (!upstream.ok) {
@@ -279,7 +282,7 @@ export default {
 
     if (url.pathname.startsWith("/images/")) {
       const filename = url.pathname.slice("/images/".length);
-      if (!/^[A-Za-z0-9_-]+\.(webp|jpg|jpeg|png)$/.test(filename)) {
+      if (!/^(rooms\/)?[A-Za-z0-9_-]+\.(webp|jpg|jpeg|png)$/.test(filename)) {
         return new Response("Not Found", { status: 404 });
       }
       const ct = filename.endsWith(".webp")

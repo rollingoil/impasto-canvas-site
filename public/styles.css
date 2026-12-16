@@ -1586,7 +1586,7 @@ button, input, select, textarea {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 36px;
+  padding: 24px;
   overflow: hidden;
   background: radial-gradient(ellipse at 50% 42%, #241F1B 0%, #14110F 74%);
 }
@@ -1658,7 +1658,7 @@ button, input, select, textarea {
   white-space: nowrap;
 }
 
-/* Mode 2: Architectural Room Scale & Frame Preview */
+/* Mode 2: Photorealistic Multi-Room Architectural Staging */
 .room-stage {
   position: relative;
   width: 100%;
@@ -1666,53 +1666,76 @@ button, input, select, textarea {
   display: none;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
+  gap: 12px;
   overflow: hidden;
-  transition: background-color 0.35s ease;
 }
 
 .room-stage.active {
   display: flex;
 }
 
-.room-stage[data-wall="plaster"] {
-  background:
-    radial-gradient(ellipse 68% 58% at 50% 18%, rgba(255, 252, 245, 0.65) 0%, rgba(235, 229, 218, 0) 70%),
-    linear-gradient(180deg, #E7E1D6 0%, #DDD5C7 76%, #CFC6B7 100%);
-  color: #3E372F;
-}
-
-.room-stage[data-wall="white"] {
-  background:
-    radial-gradient(ellipse 68% 58% at 50% 18%, rgba(255, 255, 255, 0.92) 0%, rgba(242, 240, 236, 0) 70%),
-    linear-gradient(180deg, #F6F5F2 0%, #ECEAE5 78%, #E1DED7 100%);
-  color: #3A3631;
-}
-
-.room-stage[data-wall="charcoal"] {
-  background:
-    radial-gradient(ellipse 66% 58% at 50% 18%, rgba(255, 244, 224, 0.14) 0%, rgba(30, 27, 25, 0) 70%),
-    linear-gradient(180deg, #272320 0%, #1E1B18 78%, #161311 100%);
-  color: #CFC7BC;
-}
-
-.room-wall-area {
+.room-viewport {
   flex: 1;
+  min-height: 0;
   width: 100%;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 28px 24px 12px;
+  overflow: hidden;
+}
+
+.room-scene-frame {
   position: relative;
+  aspect-ratio: 3 / 2;
+  width: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  background: #1C1916;
+  border: 1px solid rgba(243, 238, 230, 0.14);
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.56);
+}
+
+.room-bg-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  transition: filter 0.35s ease;
+}
+
+.room-stage[data-light="spotlight"] .room-bg-photo {
+  filter: brightness(0.84) contrast(1.06);
+}
+
+.room-spotlight-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 46% 52% at 50% 30%, rgba(255, 245, 224, 0.24) 0%, rgba(255, 242, 214, 0.06) 48%, rgba(12, 10, 8, 0.38) 100%);
+  transition: opacity 0.35s ease;
+}
+
+.room-stage[data-light="spotlight"] .room-spotlight-overlay {
+  opacity: 1;
 }
 
 .room-art-anchor {
-  position: relative;
+  position: absolute;
+  z-index: 4;
+  transform: translateX(-50%);
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: width 0.3s ease, height 0.3s ease;
+  transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1), height 0.3s cubic-bezier(0.22, 1, 0.36, 1), top 0.3s cubic-bezier(0.22, 1, 0.36, 1), left 0.3s ease;
 }
 
 .room-art-frame {
@@ -1722,7 +1745,20 @@ button, input, select, textarea {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.25s ease;
+  transition: padding 0.25s ease, border-width 0.25s ease, border-color 0.25s ease, box-shadow 0.3s ease;
+}
+
+/* Subtle natural daylight directional sheen across mounted canvas */
+.room-art-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(122deg, rgba(255, 250, 240, 0.11) 0%, rgba(255, 255, 255, 0) 42%, rgba(16, 12, 9, 0.09) 100%);
+}
+
+.room-stage[data-light="spotlight"] .room-art-frame::after {
+  background: radial-gradient(ellipse 90% 80% at 50% 18%, rgba(255, 248, 232, 0.16) 0%, rgba(0, 0, 0, 0) 64%, rgba(12, 10, 8, 0.14) 100%);
 }
 
 .room-art-frame img {
@@ -1730,105 +1766,146 @@ button, input, select, textarea {
   height: 100%;
   object-fit: cover;
   display: block;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
-/* Mounting styles inside room preview */
+/* Realistic mounting styles matching left-to-right room daylight */
 .room-art-frame[data-mount="gallery-wrap"] {
   padding: 0;
   box-shadow:
-    -3px 4px 0 rgba(40, 34, 28, 0.24),
-    0 18px 34px rgba(15, 12, 9, 0.32),
-    0 4px 10px rgba(15, 12, 9, 0.18);
+    inset 1px 1px 0 rgba(255, 252, 244, 0.28),
+    2px 2px 0 rgba(48, 41, 34, 0.42),
+    4px 6px 10px rgba(15, 11, 8, 0.34),
+    12px 18px 30px rgba(15, 11, 8, 0.28),
+    0 3px 12px rgba(15, 11, 8, 0.16);
 }
 
 .room-art-frame[data-mount="rolled"] {
   padding: 0;
-  outline: 1px dashed rgba(120, 110, 98, 0.55);
-  box-shadow: 0 6px 14px rgba(15, 12, 9, 0.14);
+  outline: 1px dashed rgba(130, 118, 104, 0.65);
+  box-shadow:
+    2px 4px 10px rgba(15, 11, 8, 0.22),
+    6px 10px 18px rgba(15, 11, 8, 0.14);
 }
 
 .room-art-frame[data-mount="float-black"] {
-  padding: 5px;
-  background: #131110;
-  border: 5px solid #1C1917;
-  box-shadow: 0 20px 38px rgba(15, 12, 9, 0.36);
+  padding: 4px;
+  background: #12100E;
+  border: 4px solid #1E1B18;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    3px 4px 8px rgba(12, 9, 7, 0.42),
+    12px 18px 34px rgba(12, 9, 7, 0.34);
 }
 
 .room-art-frame[data-mount="float-champagne"] {
-  padding: 5px;
-  background: #1B1815;
-  border: 5px solid #C5A776;
-  box-shadow: 0 20px 38px rgba(15, 12, 9, 0.34);
+  padding: 4px;
+  background: #191613;
+  border: 4px solid #C6A876;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 248, 232, 0.22),
+    3px 4px 8px rgba(15, 11, 8, 0.38),
+    12px 18px 32px rgba(15, 11, 8, 0.3);
 }
 
 .room-art-frame[data-mount="float-oak"] {
-  padding: 5px;
-  background: #1F1B17;
-  border: 5px solid #A8845A;
-  box-shadow: 0 20px 38px rgba(15, 12, 9, 0.34);
+  padding: 4px;
+  background: #1D1915;
+  border: 4px solid #A8845A;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 245, 228, 0.16),
+    3px 4px 8px rgba(15, 11, 8, 0.38),
+    12px 18px 32px rgba(15, 11, 8, 0.3);
+}
+
+.room-dim-x,
+.room-dim-y {
+  position: absolute;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  padding: 2px 7px;
+  background: rgba(246, 243, 236, 0.84);
+  color: #2A241E;
+  border: 1px solid rgba(42, 36, 30, 0.18);
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+}
+
+.room-stage[data-room="suite"] .room-dim-x,
+.room-stage[data-room="suite"] .room-dim-y,
+.room-stage[data-light="spotlight"] .room-dim-x,
+.room-stage[data-light="spotlight"] .room-dim-y {
+  background: rgba(20, 17, 15, 0.78);
+  color: #EFEAE0;
+  border-color: rgba(243, 238, 230, 0.22);
 }
 
 .room-dim-x {
-  position: absolute;
-  top: -24px;
-  left: 0;
-  right: 0;
-  text-align: center;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  opacity: 0.78;
+  top: -25px;
+  left: 50%;
+  transform: translateX(-50%);
 }
 
 .room-dim-y {
-  position: absolute;
-  left: calc(100% + 14px);
+  left: calc(100% + 10px);
   top: 50%;
   transform: translateY(-50%);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  opacity: 0.8;
 }
 
-/* Architectural Sofa Elevation (exact 86-inch width scale anchor) */
-.room-furniture {
+.room-hud-bar {
   width: 100%;
-  padding-top: 8px;
+  flex-shrink: 0;
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: center;
-  position: relative;
+  justify-content: space-between;
+  gap: 10px 18px;
+  padding: 8px 14px;
+  border: 1px solid var(--dark-line);
+  background: rgba(20, 17, 15, 0.72);
 }
 
-.room-baseboard {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 24px;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.16;
+.room-quick-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
-.room-sofa-svg {
-  width: min(560px, 76%);
-  height: auto;
-  position: relative;
-  z-index: 2;
-  filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.22));
+.room-quick-btn {
+  background: transparent;
+  border: 1px solid var(--dark-line);
+  color: var(--dark-muted);
+  padding: 5px 11px;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  white-space: nowrap;
+}
+
+.room-quick-btn:hover {
+  border-color: var(--dark-line-strong);
+  color: var(--dark-ink);
+}
+
+.room-quick-btn.active {
+  background: var(--dark-ink);
+  color: var(--dark);
+  border-color: var(--dark-ink);
 }
 
 .room-scale-caption {
   font-size: 9.5px;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  opacity: 0.62;
-  padding: 6px 0 12px;
+  color: var(--brass);
+  white-space: nowrap;
 }
 
 /* Exhibit Sidebar */
@@ -1936,10 +2013,63 @@ button, input, select, textarea {
   color: var(--brass);
 }
 
-.wall-row {
+.room-scene-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
+}
+
+.room-opt-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  background: transparent;
+  border: 1px solid var(--dark-line);
+  color: rgba(243, 238, 230, 0.82);
+  padding: 8px 6px;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  text-align: center;
+}
+
+.room-opt-btn small {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dark-muted);
+}
+
+.room-opt-btn:hover {
+  border-color: var(--dark-line-strong);
+  color: var(--dark-ink);
+}
+
+.room-opt-btn.active {
+  border-color: var(--brass);
+  background: rgba(198, 164, 106, 0.14);
+  color: var(--dark-ink);
+}
+
+.room-opt-btn.active small {
+  color: var(--brass);
+}
+
+.lighting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.lighting-btns {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  flex: 1;
 }
 
 .exhibit-cta-stack {
@@ -2161,6 +2291,16 @@ button, input, select, textarea {
     height: auto;
     padding-top: 10px;
     padding-bottom: 10px;
+  }
+  .room-scale-caption {
+    white-space: normal;
+  }
+  .room-dim-y {
+    left: auto;
+    right: 6px;
+    top: auto;
+    bottom: 6px;
+    transform: none;
   }
   .wa-bar span {
     display: none;
