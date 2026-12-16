@@ -6,6 +6,7 @@ const TO_EMAIL = "jayce@impastocanvas.com";
 const TO_NAME = "Jayce Liang";
 const FIXED_SUBJECT_PREFIX = "[Impasto Canvas Web Inquiry]";
 const ORIGIN_PUBLIC_BASE = "https://raw.githubusercontent.com/rollingoil/impasto-canvas-site/main/public";
+const CACHE_VERSION = "v2";
 
 const STATIC_ROUTES = {
   "/": { file: "/index.html", contentType: "text/html; charset=utf-8", ttl: 300 },
@@ -61,7 +62,7 @@ function isValidEmail(email) {
 async function serveFromOrigin(request, originPath, contentType, ttl, immutable, ctx) {
   const cache = caches.default;
   const cacheUrl = new URL(request.url);
-  cacheUrl.search = "";
+  cacheUrl.search = immutable ? "" : `?_cv=${CACHE_VERSION}`;
   const cacheKey = new Request(cacheUrl.toString(), { method: "GET" });
 
   const cached = await cache.match(cacheKey);
@@ -153,6 +154,7 @@ async function handleInquiry(request, env) {
   const buyerType = sanitizeLine(body.buyerType, 100);
   const country = sanitizeLine(body.country, 80);
   const quantity = sanitizeLine(body.quantity, 80);
+  const mounting = sanitizeLine(body.mounting, 120) || "Gallery-Wrapped Stretched Canvas (Standard)";
   const skus = sanitizeLine(body.skus, 300) || "General Catalog / Not Specified";
   const message = sanitizeMultiline(body.message, 2500);
   const sourceUrl = sanitizeLine(body.sourceUrl || "https://impastocanvas.com/", 240);
@@ -187,6 +189,7 @@ async function handleInquiry(request, env) {
     `Business Type: ${buyerType}`,
     `Destination Market: ${country}`,
     `Estimated Order Volume: ${quantity}`,
+    `Preferred Mounting: ${mounting}`,
     `Selected Artworks / SKUs: ${skus}`,
     "",
     "Inquiry Message:",
@@ -213,6 +216,7 @@ async function handleInquiry(request, env) {
         <tr><td style="padding:7px 0;color:#57534E;">Business Type</td><td style="padding:7px 0;">${escapeHtml(buyerType)}</td></tr>
         <tr><td style="padding:7px 0;color:#57534E;">Destination Market</td><td style="padding:7px 0;">${escapeHtml(country)}</td></tr>
         <tr><td style="padding:7px 0;color:#57534E;">Estimated Volume</td><td style="padding:7px 0;">${escapeHtml(quantity)}</td></tr>
+        <tr><td style="padding:7px 0;color:#57534E;">Preferred Mounting</td><td style="padding:7px 0;">${escapeHtml(mounting)}</td></tr>
         <tr><td style="padding:7px 0;color:#57534E;">Selected SKUs</td><td style="padding:7px 0;">${escapeHtml(skus)}</td></tr>
       </table>
       <div style="margin-top:18px;padding:16px;background:#FAF8F4;border:1px solid #E5DED2;border-radius:6px;white-space:pre-wrap;font-size:14px;line-height:1.6;">${escapeHtml(message)}</div>

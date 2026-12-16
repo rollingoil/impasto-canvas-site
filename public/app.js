@@ -3,82 +3,92 @@
   const TURNSTILE_SITEKEY = "0x4AAAAAAGyc4NYDfTjtm958";
   const TURNSTILE_ACTION = "trade_inquiry";
 
+  const STANDARD_SIZES = [
+    { key: "8x10", w: 8, h: 10 },
+    { key: "11x14", w: 11, h: 14 },
+    { key: "12x16", w: 12, h: 16 },
+    { key: "16x12", w: 16, h: 12 },
+    { key: "16x24", w: 16, h: 24 },
+    { key: "20x20", w: 20, h: 20 },
+    { key: "20x24", w: 20, h: 24 },
+    { key: "20x40", w: 20, h: 40 },
+    { key: "24x36", w: 24, h: 36 },
+    { key: "24x48", w: 24, h: 48 },
+    { key: "28x40", w: 28, h: 40 },
+    { key: "29x58", w: 29, h: 58 },
+    { key: "36x54", w: 36, h: 54 },
+    { key: "60x30", w: 60, h: 30 },
+  ];
+
   let artworks = [];
   let activeFilter = "all";
-  let activeModalSku = null;
-  const selectedSkus = new Set();
+  let currentExhibitSku = null;
+  let exhibitMode = "loupe"; // "loupe" | "room"
+  let chosenSizeKey = "24x36";
+  let chosenMount = "gallery-wrap";
+  let chosenMountLabel = "Gallery Wrap (Standard)";
+  let chosenWall = "plaster";
+
+  // Map<sku, { sku, name, image, size, mountLabel }>
+  const specMap = new Map();
 
   let turnstileWidgetId = null;
   let turnstileToken = "";
 
-  const gridEl = document.getElementById("catalog-grid");
-  const filterBtns = document.querySelectorAll(".filter-pill");
-  const skuInput = document.getElementById("f-skus");
-  const trayEl = document.getElementById("selection-tray");
-  const traySummaryEl = document.getElementById("tray-summary");
-  const trayInquireBtn = document.getElementById("tray-inquire");
-  const trayWaBtn = document.getElementById("tray-wa");
-  const trayClearBtn = document.getElementById("tray-clear");
+  const headerEl = document.getElementById("site-header");
+  const heroBgEl = document.getElementById("hero-parallax");
+  const gridEl = document.getElementById("archive-grid");
+  const sizeMatrixEl = document.getElementById("size-matrix");
+  const filterBtns = document.querySelectorAll(".tab-btn");
 
-  const modalEl = document.getElementById("artwork-modal");
-  const modalCloseBtn = document.getElementById("modal-close");
-  const modalImg = document.getElementById("modal-img");
-  const modalSeries = document.getElementById("modal-series");
-  const modalTitle = document.getElementById("modal-title");
-  const modalNote = document.getElementById("modal-note");
-  const modalSku = document.getElementById("modal-sku");
-  const modalSelectBtn = document.getElementById("modal-select-btn");
-  const modalWaBtn = document.getElementById("modal-wa-btn");
-  const modalGotoFormBtn = document.getElementById("modal-goto-form");
+  // Header & Drawer
+  const openDrawerBtn = document.getElementById("open-drawer-btn");
+  const headerSpecCount = document.getElementById("header-spec-count");
+  const drawerBackdrop = document.getElementById("drawer-backdrop");
+  const specDrawer = document.getElementById("spec-drawer");
+  const closeDrawerBtn = document.getElementById("close-drawer-btn");
+  const drawerBody = document.getElementById("drawer-body");
+  const drawerToFormBtn = document.getElementById("drawer-to-form");
+  const drawerToWaLink = document.getElementById("drawer-to-wa");
 
+  // Exhibit Overlay
+  const exhibitEl = document.getElementById("exhibit-overlay");
+  const exhibitSkuEl = document.getElementById("exhibit-sku");
+  const exhibitSeriesEl = document.getElementById("exhibit-series");
+  const exhibitTitleEl = document.getElementById("exhibit-title");
+  const exhibitNoteEl = document.getElementById("exhibit-note");
+  const exhibitImgEl = document.getElementById("exhibit-img");
+  const roomImgEl = document.getElementById("room-img");
+  const modeLoupeBtn = document.getElementById("mode-loupe-btn");
+  const modeRoomBtn = document.getElementById("mode-room-btn");
+  const loupeWrap = document.getElementById("loupe-wrap");
+  const loupeHint = document.getElementById("loupe-hint");
+  const loupeLens = document.getElementById("loupe-lens");
+  const roomStage = document.getElementById("room-stage");
+  const roomAnchor = document.getElementById("room-art-anchor");
+  const roomFrame = document.getElementById("room-art-frame");
+  const roomDimX = document.getElementById("room-dim-x");
+  const roomDimY = document.getElementById("room-dim-y");
+  const exhibitSizesEl = document.getElementById("exhibit-sizes");
+  const exhibitAddBtn = document.getElementById("exhibit-add-spec");
+  const exhibitWaLink = document.getElementById("exhibit-wa-link");
+  const exhibitPrevBtn = document.getElementById("exhibit-prev");
+  const exhibitNextBtn = document.getElementById("exhibit-next");
+  const exhibitCloseBtn = document.getElementById("exhibit-close");
+
+  // Craft Stage
+  const craftFrame = document.getElementById("craft-canvas-frame");
+  const craftImg = document.getElementById("craft-img");
+  const craftStageLabel = document.getElementById("craft-stage-label");
+  const craftCaption = document.getElementById("craft-caption");
+  const rakingSlider = document.getElementById("raking-slider");
+  const rakingControl = document.getElementById("raking-control");
+
+  // Inquiry Form
   const formEl = document.getElementById("trade-inquiry-form");
+  const skuInput = document.getElementById("f-skus");
   const submitBtn = document.getElementById("submit-btn");
   const statusEl = document.getElementById("form-status");
-
-  function buildWhatsAppUrl(text) {
-    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
-  }
-
-  function syncSelectedUI() {
-    const list = Array.from(selectedSkus);
-    if (skuInput) {
-      skuInput.value = list
-        .map((code) => {
-          const item = artworks.find((a) => a.code === code);
-          return item ? `${item.code} (${item.name})` : code;
-        })
-        .join(", ");
-    }
-
-    document.querySelectorAll(".art-card").forEach((card) => {
-      const code = card.dataset.sku;
-      const isSel = selectedSkus.has(code);
-      card.classList.toggle("selected", isSel);
-      const btn = card.querySelector(".btn-select");
-      if (btn) {
-        btn.classList.toggle("is-selected", isSel);
-        btn.textContent = isSel ? "✓ Selected" : "+ Add to Quote";
-      }
-    });
-
-    if (activeModalSku && modalSelectBtn) {
-      const isSel = selectedSkus.has(activeModalSku);
-      modalSelectBtn.textContent = isSel ? "✓ Added to Trade Inquiry" : "+ Add to Trade Inquiry";
-      modalSelectBtn.classList.toggle("btn-accent", isSel);
-      modalSelectBtn.classList.toggle("btn-primary", !isSel);
-    }
-
-    if (trayEl) {
-      trayEl.classList.toggle("visible", list.length > 0);
-      if (list.length > 0) {
-        const preview = list.slice(0, 3).join(", ") + (list.length > 3 ? ` +${list.length - 3} more` : "");
-        traySummaryEl.innerHTML = `<strong>${list.length}</strong> selected · ${escapeHtml(preview)}`;
-        trayWaBtn.href = buildWhatsAppUrl(
-          `Hi Jayce, I visited impastocanvas.com and would like wholesale pricing & sample details for these artworks: ${list.join(", ")}.`
-        );
-      }
-    }
-  }
 
   function escapeHtml(str) {
     return String(str)
@@ -89,137 +99,480 @@
       .replace(/'/g, "&#39;");
   }
 
-  function toggleSku(code) {
-    if (selectedSkus.has(code)) {
-      selectedSkus.delete(code);
-    } else {
-      selectedSkus.add(code);
-    }
-    syncSelectedUI();
+  function buildWhatsAppUrl(text) {
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
   }
 
-  function renderCatalog() {
+  function inchToCm(n) {
+    return Math.round(n * 2.54);
+  }
+
+  // Subtle Scroll Parallax + Sticky Header
+  let scrollTicking = false;
+  window.addEventListener("scroll", () => {
+    if (!scrollTicking) {
+      window.requestAnimationFrame(() => {
+        const y = window.scrollY;
+        headerEl?.classList.toggle("scrolled", y > 40);
+        if (heroBgEl && y < window.innerHeight * 1.2) {
+          heroBgEl.style.transform = `translate3d(0, ${y * 0.16}px, 0)`;
+        }
+        scrollTicking = false;
+      });
+      scrollTicking = true;
+    }
+  }, { passive: true });
+
+  // Scroll Reveal Observer
+  const revealObs = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("in-view");
+        revealObs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08 });
+
+  document.querySelectorAll(".reveal").forEach((el) => revealObs.observe(el));
+
+  // 3D Tilt + Raking Light on Series Plinths
+  document.querySelectorAll(".series-plinth").forEach((plinth) => {
+    const canvas3d = plinth.querySelector("[data-tilt]");
+    if (!canvas3d) return;
+    plinth.addEventListener("mousemove", (e) => {
+      const rect = plinth.getBoundingClientRect();
+      const px = (e.clientX - rect.left) / rect.width;
+      const py = (e.clientY - rect.top) / rect.height;
+      const rx = (0.5 - py) * 11;
+      const ry = (px - 0.5) * 14;
+      canvas3d.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateZ(8px)`;
+      canvas3d.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+      canvas3d.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+    });
+    plinth.addEventListener("mouseleave", () => {
+      canvas3d.style.transform = "rotateX(0deg) rotateY(0deg) translateZ(0)";
+    });
+  });
+
+  // Render 14-Size Ledger
+  function renderSizeMatrix() {
+    if (!sizeMatrixEl) return;
+    sizeMatrixEl.innerHTML = STANDARD_SIZES.map((s) => `
+      <button class="size-cell" type="button" data-preview-size="${s.key}">
+        <span class="sz-in">${s.w} &times; ${s.h}&Prime;</span>
+        <span class="sz-cm">${inchToCm(s.w)} &times; ${inchToCm(s.h)} cm &rarr;</span>
+      </button>
+    `).join("");
+  }
+
+  // Render Exhibit Size Chips
+  function renderExhibitSizes() {
+    if (!exhibitSizesEl) return;
+    exhibitSizesEl.innerHTML = STANDARD_SIZES.map((s) => `
+      <button class="opt-btn ${s.key === chosenSizeKey ? "active" : ""}" type="button" data-size-key="${s.key}">
+        ${s.w}&times;${s.h}&Prime;
+      </button>
+    `).join("");
+  }
+
+  // Compute Exact Mathematical Scale Above an 86-inch Sofa
+  function updateRoomPreview() {
+    if (!roomAnchor || !roomStage || !roomFrame) return;
+    const item = artworks.find((a) => a.code === currentExhibitSku);
+    const sz = STANDARD_SIZES.find((s) => s.key === chosenSizeKey) || STANDARD_SIZES[8];
+
+    // Orient width/height naturally to match the artwork's aspect (except explicit 60x30 / 16x12)
+    let dispW = sz.w;
+    let dispH = sz.h;
+    if (item && item.aspect === "landscape" && dispH > dispW) {
+      [dispW, dispH] = [dispH, dispW];
+    } else if (item && item.aspect === "portrait" && dispW > dispH && sz.key !== "60x30") {
+      [dispW, dispH] = [dispH, dispW];
+    }
+
+    const sofaEl = roomStage.querySelector(".room-sofa-svg");
+    const sofaPx = sofaEl ? Math.max(240, sofaEl.getBoundingClientRect().width) : 460;
+    const pxPerInch = sofaPx / 86;
+
+    const maxWallH = Math.max(180, (roomStage.clientHeight || 560) * 0.56);
+    let artW = dispW * pxPerInch;
+    let artH = dispH * pxPerInch;
+
+    if (artH > maxWallH) {
+      const k = maxWallH / artH;
+      artW *= k;
+      artH *= k;
+    }
+
+    roomAnchor.style.width = `${Math.round(artW)}px`;
+    roomAnchor.style.height = `${Math.round(artH)}px`;
+    roomDimX.textContent = `${dispW} in / ${inchToCm(dispW)} cm`;
+    roomDimY.textContent = `${dispH} in / ${inchToCm(dispH)} cm`;
+    roomFrame.dataset.mount = chosenMount;
+    roomStage.dataset.wall = chosenWall;
+
+    if (item && exhibitWaLink) {
+      exhibitWaLink.href = buildWhatsAppUrl(
+        `Hi Jayce, I visited impastocanvas.com and would like wholesale pricing & paid sample details for ${item.code} (${item.name}) — Size: ${dispW}x${dispH}", Mounting: ${chosenMountLabel}.`
+      );
+    }
+  }
+
+  function setExhibitMode(mode) {
+    exhibitMode = mode;
+    const isRoom = mode === "room";
+    modeLoupeBtn?.classList.toggle("active", !isRoom);
+    modeRoomBtn?.classList.toggle("active", isRoom);
+    if (loupeWrap) loupeWrap.style.display = isRoom ? "none" : "flex";
+    if (loupeHint) loupeHint.style.display = isRoom ? "none" : "block";
+    if (loupeLens) loupeLens.style.display = "none";
+    roomStage?.classList.toggle("active", isRoom);
+    if (isRoom) {
+      requestAnimationFrame(updateRoomPreview);
+    }
+  }
+
+  // 2.6x Impasto Brushstroke Magnifier Loupe
+  const LOUPE_ZOOM = 2.6;
+  loupeWrap?.addEventListener("mousemove", (e) => {
+    if (exhibitMode !== "loupe" || !exhibitImgEl || !loupeLens) return;
+    const rect = exhibitImgEl.getBoundingClientRect();
+    if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) {
+      loupeLens.style.display = "none";
+      return;
+    }
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const lensSize = 210;
+    loupeLens.style.display = "block";
+    loupeLens.style.left = `${e.clientX - lensSize / 2}px`;
+    loupeLens.style.top = `${e.clientY - lensSize / 2}px`;
+    loupeLens.style.backgroundImage = `url("${exhibitImgEl.src}")`;
+    loupeLens.style.backgroundSize = `${rect.width * LOUPE_ZOOM}px ${rect.height * LOUPE_ZOOM}px`;
+    loupeLens.style.backgroundPosition = `${-(x * LOUPE_ZOOM - lensSize / 2)}px ${-(y * LOUPE_ZOOM - lensSize / 2)}px`;
+  });
+
+  loupeWrap?.addEventListener("mouseleave", () => {
+    if (loupeLens) loupeLens.style.display = "none";
+  });
+
+  function syncSpecUI() {
+    const count = specMap.size;
+    if (headerSpecCount) headerSpecCount.textContent = String(count);
+    openDrawerBtn?.classList.toggle("has-items", count > 0);
+
+    // Sync archive buttons
+    document.querySelectorAll(".work-cell").forEach((cell) => {
+      const code = cell.dataset.sku;
+      const inSpec = specMap.has(code);
+      cell.classList.toggle("in-spec", inSpec);
+      const btn = cell.querySelector("[data-toggle-spec]");
+      if (btn) {
+        btn.classList.toggle("active-spec", inSpec);
+        btn.textContent = inSpec ? "✓ In Spec Sheet" : "+ Spec Sheet";
+      }
+    });
+
+    // Sync exhibit add button
+    if (currentExhibitSku && exhibitAddBtn) {
+      const inSpec = specMap.has(currentExhibitSku);
+      exhibitAddBtn.textContent = inSpec ? "✓ Update in Spec Sheet" : "+ Add to Spec Sheet";
+    }
+
+    // Sync form SKU field
+    const entries = Array.from(specMap.values());
+    if (skuInput) {
+      skuInput.value = entries
+        .map((e) => `${e.sku} (${e.name} · ${e.size}" · ${e.mountLabel})`)
+        .join("; ");
+    }
+
+    // Render Drawer Body
+    if (drawerBody) {
+      if (entries.length === 0) {
+        drawerBody.innerHTML = `<div class="drawer-empty">Your Trade Spec Sheet is currently empty.<br /><br />Browse the 24 studio works, preview sizes &amp; mounting, and add pieces here to request a consolidated FOB wholesale quote.</div>`;
+      } else {
+        drawerBody.innerHTML = entries.map((e) => `
+          <div class="spec-item">
+            <img src="${escapeHtml(e.image)}" alt="${escapeHtml(e.sku)}" />
+            <div>
+              <div class="micro" style="color:var(--brass);font-size:9.5px;">${escapeHtml(e.sku)}</div>
+              <div class="spec-item-title">${escapeHtml(e.name)}</div>
+              <div class="spec-item-sub">${escapeHtml(e.size)}&Prime; &middot; ${escapeHtml(e.mountLabel)}</div>
+            </div>
+            <button class="spec-remove" type="button" data-remove-spec="${escapeHtml(e.sku)}" aria-label="Remove ${escapeHtml(e.sku)}">&times;</button>
+          </div>
+        `).join("");
+      }
+    }
+
+    if (drawerToWaLink) {
+      const summary = entries.length
+        ? entries.map((e) => `${e.sku} (${e.name}, ${e.size}", ${e.mountLabel})`).join(" | ")
+        : "General Wholesale Catalog";
+      drawerToWaLink.href = buildWhatsAppUrl(
+        `Hi Jayce, I visited impastocanvas.com and compiled a Trade Spec Sheet for wholesale pricing & paid sample details: ${summary}.`
+      );
+    }
+  }
+
+  function renderArchive() {
     if (!gridEl) return;
     const filtered = activeFilter === "all"
       ? artworks
       : artworks.filter((a) => a.collection === activeFilter);
 
-    gridEl.innerHTML = filtered
-      .map((item) => {
-        const isSel = selectedSkus.has(item.code);
-        return `
-          <article class="art-card ${isSel ? "selected" : ""}" data-sku="${escapeHtml(item.code)}">
-            <div class="art-mat" data-open-sku="${escapeHtml(item.code)}" role="button" tabindex="0" aria-label="Inspect ${escapeHtml(item.code)} ${escapeHtml(item.name)}">
-              <span class="sku-tag">${escapeHtml(item.code)}</span>
-              <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.code)} ${escapeHtml(item.name)} — ${escapeHtml(item.note)}" width="${item.width}" height="${item.height}" loading="lazy" decoding="async" />
-              <span class="zoom-hint">Inspect Texture</span>
+    gridEl.innerHTML = filtered.map((item) => {
+      const inSpec = specMap.has(item.code);
+      return `
+        <article class="work-cell ${inSpec ? "in-spec" : ""}" data-sku="${escapeHtml(item.code)}">
+          <div class="work-stage" data-open-sku="${escapeHtml(item.code)}" role="button" tabindex="0" aria-label="Inspect ${escapeHtml(item.code)} ${escapeHtml(item.name)}">
+            <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.code)} ${escapeHtml(item.name)} — ${escapeHtml(item.note)}" width="${item.width}" height="${item.height}" loading="lazy" decoding="async" />
+            <span class="work-hover-tag">Loupe &amp; Room Scale</span>
+          </div>
+          <div class="work-info">
+            <div class="work-meta-row">
+              <span class="work-sku">${escapeHtml(item.code)}</span>
+              <span>${escapeHtml(item.collectionLabel)}</span>
             </div>
-            <div class="art-body">
-              <div class="art-meta-top">
-                <span>${escapeHtml(item.collectionLabel)}</span>
-                <span>Framed · Ready to Hang</span>
-              </div>
-              <h3 class="art-title">${escapeHtml(item.name)}</h3>
-              <p class="art-note">${escapeHtml(item.note)}</p>
-              <div class="art-actions">
-                <button class="btn btn-outline btn-sm" type="button" data-open-sku="${escapeHtml(item.code)}">View Details</button>
-                <button class="btn btn-outline btn-sm btn-select ${isSel ? "is-selected" : ""}" type="button" data-select-sku="${escapeHtml(item.code)}">${isSel ? "✓ Selected" : "+ Add to Quote"}</button>
-              </div>
-            </div>
-          </article>
-        `;
-      })
-      .join("");
+            <h3 class="work-name">${escapeHtml(item.name)}</h3>
+            <p class="work-note">${escapeHtml(item.note)}</p>
+          </div>
+          <div class="work-foot">
+            <button class="work-action" type="button" data-open-sku="${escapeHtml(item.code)}">Inspect / Room</button>
+            <button class="work-action ${inSpec ? "active-spec" : ""}" type="button" data-toggle-spec="${escapeHtml(item.code)}">${inSpec ? "✓ In Spec Sheet" : "+ Spec Sheet"}</button>
+          </div>
+        </article>
+      `;
+    }).join("");
   }
 
-  function openModal(code) {
-    const item = artworks.find((a) => a.code === code);
-    if (!item || !modalEl) return;
-    activeModalSku = item.code;
-    modalImg.src = item.image;
-    modalImg.alt = `${item.code} ${item.name} — ${item.note}`;
-    modalSeries.textContent = item.collectionLabel;
-    modalTitle.textContent = item.name;
-    modalNote.textContent = item.note;
-    modalSku.textContent = item.code;
-    modalWaBtn.href = buildWhatsAppUrl(
-      `Hi Jayce, I found Impasto Canvas via impastocanvas.com and would like wholesale pricing & sample info for ${item.code} (${item.name}).`
-    );
-    syncSelectedUI();
-    modalEl.classList.add("open");
-    modalEl.setAttribute("aria-hidden", "false");
+  function openExhibit(sku, initialMode = "loupe", presetSize = null) {
+    const item = artworks.find((a) => a.code === sku) || artworks[0];
+    if (!item || !exhibitEl) return;
+    currentExhibitSku = item.code;
+    if (presetSize) chosenSizeKey = presetSize;
+    else if (item.aspect === "landscape" && item.width / item.height > 1.7) chosenSizeKey = "60x30";
+    else if (item.aspect === "square") chosenSizeKey = "20x20";
+    else chosenSizeKey = "24x36";
+
+    exhibitSkuEl.textContent = item.code;
+    exhibitSeriesEl.textContent = item.collectionLabel;
+    exhibitTitleEl.textContent = item.name;
+    exhibitNoteEl.textContent = item.note;
+    exhibitImgEl.src = item.image;
+    exhibitImgEl.alt = `${item.code} ${item.name} — ${item.note}`;
+    roomImgEl.src = item.image;
+    roomImgEl.alt = `${item.code} ${item.name}`;
+
+    renderExhibitSizes();
+    syncSpecUI();
+    exhibitEl.classList.add("open");
+    exhibitEl.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
+    setExhibitMode(initialMode);
+    updateRoomPreview();
   }
 
-  function closeModal() {
-    if (!modalEl) return;
-    modalEl.classList.remove("open");
-    modalEl.setAttribute("aria-hidden", "true");
+  function closeExhibit() {
+    if (!exhibitEl) return;
+    exhibitEl.classList.remove("open");
+    exhibitEl.setAttribute("aria-hidden", "true");
+    if (loupeLens) loupeLens.style.display = "none";
     document.body.style.overflow = "";
-    activeModalSku = null;
   }
 
-  // Event delegation for gallery & hero cards
+  function stepExhibit(dir) {
+    if (!artworks.length || !currentExhibitSku) return;
+    const idx = artworks.findIndex((a) => a.code === currentExhibitSku);
+    const nextIdx = (idx + dir + artworks.length) % artworks.length;
+    openExhibit(artworks[nextIdx].code, exhibitMode);
+  }
+
+  function openDrawer() {
+    drawerBackdrop?.classList.add("open");
+    specDrawer?.classList.add("open");
+    specDrawer?.setAttribute("aria-hidden", "false");
+  }
+
+  function closeDrawer() {
+    drawerBackdrop?.classList.remove("open");
+    specDrawer?.classList.remove("open");
+    specDrawer?.setAttribute("aria-hidden", "true");
+  }
+
+  // Global Delegated Clicks
   document.addEventListener("click", (e) => {
-    const selBtn = e.target.closest("[data-select-sku]");
-    if (selBtn) {
+    const filterJump = e.target.closest("[data-filter-jump]");
+    if (filterJump) {
       e.stopPropagation();
-      toggleSku(selBtn.dataset.selectSku);
+      const targetFilter = filterJump.dataset.filterJump;
+      activeFilter = targetFilter;
+      filterBtns.forEach((b) => b.classList.toggle("active", b.dataset.filter === targetFilter));
+      renderArchive();
+      document.getElementById("archive")?.scrollIntoView({ behavior: "smooth" });
       return;
     }
+
+    const previewSize = e.target.closest("[data-preview-size]");
+    if (previewSize) {
+      openExhibit("PA-A06", "room", previewSize.dataset.previewSize);
+      return;
+    }
+
+    const toggleBtn = e.target.closest("[data-toggle-spec]");
+    if (toggleBtn) {
+      e.stopPropagation();
+      const code = toggleBtn.dataset.toggleSpec;
+      if (specMap.has(code)) {
+        specMap.delete(code);
+      } else {
+        const item = artworks.find((a) => a.code === code);
+        if (item) {
+          specMap.set(code, {
+            sku: item.code,
+            name: item.name,
+            image: item.image,
+            size: item.aspect === "square" ? "20x20" : "24x36",
+            mountLabel: "Gallery Wrap (Standard)",
+          });
+        }
+      }
+      syncSpecUI();
+      return;
+    }
+
+    const removeBtn = e.target.closest("[data-remove-spec]");
+    if (removeBtn) {
+      specMap.delete(removeBtn.dataset.removeSpec);
+      syncSpecUI();
+      return;
+    }
+
+    const sizeBtn = e.target.closest("[data-size-key]");
+    if (sizeBtn) {
+      chosenSizeKey = sizeBtn.dataset.sizeKey;
+      renderExhibitSizes();
+      if (exhibitMode !== "room") setExhibitMode("room");
+      else updateRoomPreview();
+      return;
+    }
+
+    const mountBtn = e.target.closest("[data-mount]");
+    if (mountBtn && mountBtn.closest("#exhibit-mounts")) {
+      chosenMount = mountBtn.dataset.mount;
+      chosenMountLabel = mountBtn.dataset.mountLabel;
+      document.querySelectorAll("#exhibit-mounts .mount-btn").forEach((b) => b.classList.toggle("active", b === mountBtn));
+      if (exhibitMode !== "room") setExhibitMode("room");
+      else updateRoomPreview();
+      return;
+    }
+
+    const wallBtn = e.target.closest("[data-wall-tone]");
+    if (wallBtn) {
+      chosenWall = wallBtn.dataset.wallTone;
+      document.querySelectorAll("[data-wall-tone]").forEach((b) => b.classList.toggle("active", b === wallBtn));
+      if (exhibitMode !== "room") setExhibitMode("room");
+      else updateRoomPreview();
+      return;
+    }
+
     const openTrigger = e.target.closest("[data-open-sku]");
     if (openTrigger) {
-      openModal(openTrigger.dataset.openSku);
+      openExhibit(openTrigger.dataset.openSku, "loupe");
     }
   });
 
+  // Exhibit controls
+  modeLoupeBtn?.addEventListener("click", () => setExhibitMode("loupe"));
+  modeRoomBtn?.addEventListener("click", () => setExhibitMode("room"));
+  exhibitPrevBtn?.addEventListener("click", () => stepExhibit(-1));
+  exhibitNextBtn?.addEventListener("click", () => stepExhibit(1));
+  exhibitCloseBtn?.addEventListener("click", closeExhibit);
+
+  exhibitAddBtn?.addEventListener("click", () => {
+    const item = artworks.find((a) => a.code === currentExhibitSku);
+    if (!item) return;
+    specMap.set(item.code, {
+      sku: item.code,
+      name: item.name,
+      image: item.image,
+      size: chosenSizeKey,
+      mountLabel: chosenMountLabel,
+    });
+    syncSpecUI();
+    exhibitAddBtn.textContent = "✓ Saved to Spec Sheet";
+    setTimeout(() => {
+      if (exhibitAddBtn) exhibitAddBtn.textContent = "✓ Update in Spec Sheet";
+    }, 1100);
+  });
+
+  // Keyboard shortcuts
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && modalEl?.classList.contains("open")) {
-      closeModal();
-    }
-    if ((e.key === "Enter" || e.key === " ") && document.activeElement?.dataset?.openSku) {
-      e.preventDefault();
-      openModal(document.activeElement.dataset.openSku);
+    if (exhibitEl?.classList.contains("open")) {
+      if (e.key === "Escape") closeExhibit();
+      else if (e.key === "ArrowRight") stepExhibit(1);
+      else if (e.key === "ArrowLeft") stepExhibit(-1);
+    } else if (specDrawer?.classList.contains("open") && e.key === "Escape") {
+      closeDrawer();
     }
   });
 
+  window.addEventListener("resize", () => {
+    if (exhibitEl?.classList.contains("open") && exhibitMode === "room") {
+      updateRoomPreview();
+    }
+  });
+
+  // Drawer controls
+  openDrawerBtn?.addEventListener("click", openDrawer);
+  closeDrawerBtn?.addEventListener("click", closeDrawer);
+  drawerBackdrop?.addEventListener("click", closeDrawer);
+  drawerToFormBtn?.addEventListener("click", () => {
+    closeDrawer();
+    document.getElementById("inquiry")?.scrollIntoView({ behavior: "smooth" });
+  });
+
+  // Archive filter tabs
   filterBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
       filterBtns.forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       activeFilter = btn.dataset.filter;
-      renderCatalog();
+      renderArchive();
     });
   });
 
-  modalCloseBtn?.addEventListener("click", closeModal);
-  modalEl?.addEventListener("click", (e) => {
-    if (e.target === modalEl) closeModal();
+  // Studio 3-Step Interactive Craft Choreography
+  const stageLabels = {
+    "1": "Stage 01 · Charcoal Proportion & Study",
+    "2": "Stage 02 · Tonal Underpainting Wash",
+    "3": "Stage 03 · Heavy Palette-Knife Impasto",
+  };
+
+  document.querySelectorAll("[data-craft-step]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const step = btn.dataset.craftStep;
+      document.querySelectorAll("[data-craft-step]").forEach((b) => b.classList.toggle("active", b === btn));
+      if (craftFrame) craftFrame.dataset.stage = step;
+      if (craftStageLabel) craftStageLabel.textContent = stageLabels[step] || "";
+      if (rakingControl) rakingControl.style.opacity = step === "3" ? "1" : "0.35";
+    });
   });
 
-  modalSelectBtn?.addEventListener("click", () => {
-    if (activeModalSku) toggleSku(activeModalSku);
+  document.querySelectorAll("[data-craft-src]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-craft-src]").forEach((b) => b.classList.toggle("active", b === btn));
+      if (craftImg) craftImg.src = btn.dataset.craftSrc;
+      if (craftCaption) craftCaption.textContent = `Specimen: ${btn.dataset.craftName} (Real Studio Capture)`;
+    });
   });
 
-  modalGotoFormBtn?.addEventListener("click", () => {
-    if (activeModalSku && !selectedSkus.has(activeModalSku)) {
-      selectedSkus.add(activeModalSku);
-      syncSelectedUI();
-    }
-    closeModal();
-    document.getElementById("inquiry")?.scrollIntoView({ behavior: "smooth" });
+  rakingSlider?.addEventListener("input", (e) => {
+    craftFrame?.style.setProperty("--rake-angle", `${e.target.value}deg`);
   });
 
-  trayInquireBtn?.addEventListener("click", () => {
-    document.getElementById("inquiry")?.scrollIntoView({ behavior: "smooth" });
-  });
-
-  trayClearBtn?.addEventListener("click", () => {
-    selectedSkus.clear();
-    syncSelectedUI();
-  });
-
-  // Explicit Cloudflare Turnstile lifecycle
+  // Explicit Cloudflare Turnstile Lifecycle
   window.onTurnstileLoad = function onTurnstileLoad() {
     const container = document.getElementById("turnstile-widget");
     if (!container || !window.turnstile || turnstileWidgetId !== null) return;
@@ -256,9 +609,7 @@
     e.preventDefault();
     statusEl.className = "form-status";
 
-    if (!formEl.reportValidity()) {
-      return;
-    }
+    if (!formEl.reportValidity()) return;
 
     const tokenInput = formEl.querySelector('input[name="cf-turnstile-response"]');
     const token = turnstileToken || (tokenInput ? tokenInput.value.trim() : "");
@@ -274,6 +625,7 @@
       buyerType: document.getElementById("f-type").value.trim(),
       country: document.getElementById("f-country").value.trim(),
       quantity: document.getElementById("f-qty").value.trim(),
+      mounting: document.getElementById("f-mounting").value.trim(),
       skus: document.getElementById("f-skus").value.trim(),
       message: document.getElementById("f-message").value.trim(),
       website_hp: document.getElementById("f-hp").value,
@@ -292,15 +644,15 @@
       });
       const data = await resp.json().catch(() => ({}));
       if (!resp.ok || !data.ok) {
-        showStatus("error", data.error || "Unable to send inquiry right now. Please try again or reach us directly on WhatsApp.");
+        showStatus("error", data.error || "Unable to send inquiry right now. Please retry or message us on WhatsApp.");
       } else {
-        showStatus("success", "Thank you — your trade inquiry has been received. Jayce will reply to your work email within 1 business day with our confidential FOB price sheet.");
+        showStatus("success", "Inquiry received. Jayce will reply directly to your work email with our private FOB price sheet and studio schedule.");
         formEl.reset();
-        selectedSkus.clear();
-        syncSelectedUI();
+        specMap.clear();
+        syncSpecUI();
       }
     } catch (_) {
-      showStatus("error", "Network error while sending your inquiry. Please retry or message us directly on WhatsApp (+86 13652667352).");
+      showStatus("error", "Network error while sending inquiry. Please retry or message us on WhatsApp (+86 13652667352).");
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = "Send Trade Inquiry";
@@ -308,16 +660,20 @@
     }
   });
 
-  // Load 24 curated artworks
-  fetch("/catalog.json")
+  // Boot
+  renderSizeMatrix();
+  syncSpecUI();
+
+  fetch("/catalog.json?v=2")
     .then((r) => r.json())
     .then((data) => {
       artworks = Array.isArray(data.products) ? data.products : [];
-      renderCatalog();
+      renderArchive();
+      syncSpecUI();
     })
     .catch(() => {
       if (gridEl) {
-        gridEl.innerHTML = `<p style="color:var(--ink-soft);">Catalog preview is temporarily unavailable. Please request our PDF lookbook via the form below or WhatsApp.</p>`;
+        gridEl.innerHTML = `<p style="padding:28px;color:var(--ink-soft);">Catalog preview temporarily unavailable. Please use the Trade Desk form below or WhatsApp to request the full lookbook.</p>`;
       }
     });
 })();
