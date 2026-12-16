@@ -1,0 +1,273 @@
+{
+  "collections": {
+    "abstract": "Abstract & Textured",
+    "floral": "Floral & Botanical",
+    "landscape": "Landscape & City"
+  },
+  "products": [
+    {
+      "code": "PA-A01",
+      "name": "Amber Field",
+      "collection": "abstract",
+      "collectionLabel": "Abstract & Textured",
+      "aspect": "square",
+      "width": 903,
+      "height": 844,
+      "note": "Warm impasto squares",
+      "image": "/images/PA-A01.webp"
+    },
+    {
+      "code": "PA-A02",
+      "name": "Blue Current",
+      "collection": "abstract",
+      "collectionLabel": "Abstract & Textured",
+      "aspect": "portrait",
+      "width": 666,
+      "height": 1000,
+      "note": "Flowing blue & white texture",
+      "image": "/images/PA-A02.webp"
+    },
+    {
+      "code": "PA-A03",
+      "name": "Gilded Mosaic",
+      "collection": "abstract",
+      "collectionLabel": "Abstract & Textured",
+      "aspect": "square",
+      "width": 1000,
+      "height": 930,
+      "note": "Gold leaf geometric texture",
+      "image": "/images/PA-A03.webp"
+    },
+    {
+      "code": "PA-A04",
+      "name": "Textured Bloom",
+      "collection": "abstract",
+      "collectionLabel": "Abstract & Textured",
+      "aspect": "portrait",
+      "width": 665,
+      "height": 1000,
+      "note": "Thick palette-knife colour",
+      "image": "/images/PA-A04.webp"
+    },
+    {
+      "code": "PA-A05",
+      "name": "Forest Mist",
+      "collection": "abstract",
+      "collectionLabel": "Abstract & Textured",
+      "aspect": "portrait",
+      "width": 709,
+      "height": 1000,
+      "note": "Sage green textured canvas",
+      "image": "/images/PA-A05.webp"
+    },
+    {
+      "code": "PA-A06",
+      "name": "Neutral Study",
+      "collection": "abstract",
+      "collectionLabel": "Abstract & Textured",
+      "aspect": "portrait",
+      "width": 729,
+      "height": 1000,
+      "note": "Cream, sand & charcoal",
+      "image": "/images/PA-A06.webp"
+    },
+    {
+      "code": "PA-A07",
+      "name": "Carnival",
+      "collection": "abstract",
+      "collectionLabel": "Abstract & Textured",
+      "aspect": "landscape",
+      "width": 1000,
+      "height": 511,
+      "note": "Bold colour-field mural",
+      "image": "/images/PA-A07.webp"
+    },
+    {
+      "code": "PA-A08",
+      "name": "Botanical Texture",
+      "collection": "abstract",
+      "collectionLabel": "Abstract & Textured",
+      "aspect": "portrait",
+      "width": 511,
+      "height": 1000,
+      "note": "Green plant relief",
+      "image": "/images/PA-A08.webp"
+    },
+    {
+      "code": "PA-F01",
+      "name": "Winter Blossom",
+      "collection": "floral",
+      "collectionLabel": "Floral & Botanical",
+      "aspect": "square",
+      "width": 935,
+      "height": 917,
+      "note": "White blossom tree, silver ground",
+      "image": "/images/PA-F01.webp"
+    },
+    {
+      "code": "PA-F02",
+      "name": "Spring Dance",
+      "collection": "floral",
+      "collectionLabel": "Floral & Botanical",
+      "aspect": "portrait",
+      "width": 596,
+      "height": 845,
+      "note": "Colourful floral impasto",
+      "image": "/images/PA-F02.webp"
+    },
+    {
+      "code": "PA-F03",
+      "name": "Blue Porcelain",
+      "collection": "floral",
+      "collectionLabel": "Floral & Botanical",
+      "aspect": "portrait",
+      "width": 671,
+      "height": 1000,
+      "note": "Blue & white floral, champagne float frame",
+      "image": "/images/PA-F03.webp"
+    },
+    {
+      "code": "PA-F04",
+      "name": "Porcelain Garden",
+      "collection": "floral",
+      "collectionLabel": "Floral & Botanical",
+      "aspect": "portrait",
+      "width": 763,
+      "height": 1000,
+      "note": "Blue & white blooms on white",
+      "image": "/images/PA-F04.webp"
+    },
+    {
+      "code": "PA-F05",
+      "name": "Magnolia",
+      "collection": "floral",
+      "collectionLabel": "Floral & Botanical",
+      "aspect": "square",
+      "width": 1000,
+      "height": 995,
+      "note": "Magnolia branch, textured cream",
+      "image": "/images/PA-F05.webp"
+    },
+    {
+      "code": "PA-F06",
+      "name": "Golden Branch",
+      "collection": "floral",
+      "collectionLabel": "Floral & Botanical",
+      "aspect": "landscape",
+      "width": 1000,
+      "height": 844,
+      "note": "White blossom & gold leaf",
+      "image": "/images/PA-F06.webp"
+    },
+    {
+      "code": "PA-F07",
+      "name": "Wild Garden",
+      "collection": "floral",
+      "collectionLabel": "Floral & Botanical",
+      "aspect": "portrait",
+      "width": 701,
+      "height": 1000,
+      "note": "Floral forest, vivid palette",
+      "image": "/images/PA-F07.webp"
+    },
+    {
+      "code": "PA-F08",
+      "name": "Emerald Bloom",
+      "collection": "floral",
+      "collectionLabel": "Floral & Botanical",
+      "aspect": "portrait",
+      "width": 660,
+      "height": 1000,
+      "note": "3D green petals on dark",
+      "image": "/images/PA-F08.webp"
+    },
+    {
+      "code": "PA-L01",
+      "name": "Lake Reflection",
+      "collection": "landscape",
+      "collectionLabel": "Landscape & City",
+      "aspect": "landscape",
+      "width": 1000,
+      "height": 500,
+      "note": "Colourful forest lake",
+      "image": "/images/PA-L01.webp"
+    },
+    {
+      "code": "PA-L02",
+      "name": "Autumn Lake",
+      "collection": "landscape",
+      "collectionLabel": "Landscape & City",
+      "aspect": "square",
+      "width": 1000,
+      "height": 931,
+      "note": "Thick palette trees & water",
+      "image": "/images/PA-L02.webp"
+    },
+    {
+      "code": "PA-L03",
+      "name": "Forest Path",
+      "collection": "landscape",
+      "collectionLabel": "Landscape & City",
+      "aspect": "portrait",
+      "width": 741,
+      "height": 1000,
+      "note": "Abstract woodland road",
+      "image": "/images/PA-L03.webp"
+    },
+    {
+      "code": "PA-L04",
+      "name": "Tree of Fire",
+      "collection": "landscape",
+      "collectionLabel": "Landscape & City",
+      "aspect": "landscape",
+      "width": 1000,
+      "height": 516,
+      "note": "Heavy impasto autumn tree",
+      "image": "/images/PA-L04.webp"
+    },
+    {
+      "code": "PA-L05",
+      "name": "Blossom Tree",
+      "collection": "landscape",
+      "collectionLabel": "Landscape & City",
+      "aspect": "portrait",
+      "width": 667,
+      "height": 1000,
+      "note": "Tree & flowers, gallery wrap",
+      "image": "/images/PA-L05.webp"
+    },
+    {
+      "code": "PA-L06",
+      "name": "City Lights",
+      "collection": "landscape",
+      "collectionLabel": "Landscape & City",
+      "aspect": "square",
+      "width": 1000,
+      "height": 944,
+      "note": "City reflection, 48x24",
+      "image": "/images/PA-L06.webp"
+    },
+    {
+      "code": "PA-L07",
+      "name": "Night Street",
+      "collection": "landscape",
+      "collectionLabel": "Landscape & City",
+      "aspect": "portrait",
+      "width": 681,
+      "height": 1000,
+      "note": "Vertical night streetscape",
+      "image": "/images/PA-L07.webp"
+    },
+    {
+      "code": "PA-L08",
+      "name": "Sunset Wave",
+      "collection": "landscape",
+      "collectionLabel": "Landscape & City",
+      "aspect": "landscape",
+      "width": 1000,
+      "height": 514,
+      "note": "Framed textured seascape",
+      "image": "/images/PA-L08.webp"
+    }
+  ]
+}
