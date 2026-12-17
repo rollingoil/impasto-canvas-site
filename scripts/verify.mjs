@@ -14,6 +14,8 @@ const artworks = JSON.parse(fs.readFileSync(path.join(CONTENT_DIR, "artworks.jso
 const pages = JSON.parse(fs.readFileSync(path.join(CONTENT_DIR, "pages.json"), "utf8"));
 
 const SITE_URL = business.siteUrl.replace(/\/$/, "");
+const INDEXNOW_KEY = String(business.indexNowKey || "").trim();
+const GA4_ID = String(business.analytics?.ga4MeasurementId || "").trim();
 const errors = [];
 
 function assert(cond, msg) {
@@ -52,10 +54,30 @@ const expectedPaths = [
   pages.faqPage.url,
   ...artworks.map((a) => `/artworks/${a.slug}/`),
 ];
+const expectedPathSet = new Set(expectedPaths);
 
 assert(expectedPaths.length === 32, `Expected 32 canonical pages, got ${expectedPaths.length}`);
 
-// Check unique SKUs, slugs, and actual image pixel dimensions
+// Check self-hosted fonts
+const expectedFonts = [
+  "cormorant-garamond-normal-400-500-latin.woff2",
+  "cormorant-garamond-italic-400-latin.woff2",
+  "plus-jakarta-sans-normal-400-700-latin.woff2",
+];
+for (const fontFile of expectedFonts) {
+  const full = path.join(PUBLIC_DIR, "fonts", fontFile);
+  assert(fs.existsSync(full), `Missing self-hosted font: /fonts/${fontFile}`);
+  if (fs.existsSync(full)) {
+    const magic = fs.readFileSync(full).subarray(0, 4).toString("ascii");
+    assert(magic === "wOF2", `Invalid WOFF2 magic bytes in ${fontFile}: ${magic}`);
+  }
+}
+
+// Check mobile hero variant
+const hero640 = path.join(PUBLIC_DIR, "images", "PA-A03-640.webp");
+assert(fs.existsSync(hero640) && webpSize(fs.readFileSync(hero640))?.w === 640, "Missing or invalid /images/PA-A03-640.webp");
+
+// Check unique SKUs, slugs, actual image pixel dimensions, and thumbnails
 const skuSet = new Set();
 const slugSet = new Set();
 for (const a of artworks) {
@@ -69,16 +91,24 @@ for (const a of artworks) {
     const sz = webpSize(fs.readFileSync(imgFull));
     assert(sz && sz.w === a.width && sz.h === a.height, `Dimension mismatch on ${a.code}: ${JSON.stringify(sz)} vs ${a.width}x${a.height}`);
   }
+  const thumbFull = path.join(PUBLIC_DIR, "images", "thumbs", `${a.code}.webp`);
+  assert(fs.existsSync(thumbFull), `Missing artwork thumbnail: /images/thumbs/${a.code}.webp`);
+  if (fs.existsSync(thumbFull)) {
+    const tsz = webpSize(fs.readFileSync(thumbFull));
+    assert(tsz && tsz.w > 0 && tsz.w <= 560, `Unexpected thumbnail width on ${a.code}: ${JSON.stringify(tsz)}`);
+  }
 }
 
-// 2. Check generated HTML pages, SEO tags, OG dimensions, JSON-LD, links, same-page anchors, copy red lines
+// 2. Check generated HTML pages, SEO tags, OG dimensions, JSON-LD, links, pure <a href> graph, anchors, copy red lines
 const titles = new Map();
 const descriptions = new Map();
 const inboundLinks = new Map(expectedPaths.map((p) => [p, 0]));
+const navGraph = new Map(expectedPaths.map((p) => [p, new Set()]));
 
 const FORBIDDEN_PATTERNS = [
   { re: /jayce@impastocanvas\.com/i, label: "internal inbox email leaked" },
   { re: /inquiry@forms\.impastocanvas\.com/i, label: "internal form sender leaked" },
+  { re: /fonts\.googleapis\.com|fonts\.gstatic\.com/i, label: "external Google Fonts dependency remaining" },
   { re: /500\s*\/\s*mo|500\s+pcs|500\s+framed/i, label: "unapproved 500/month capacity claim" },
   { re: /100%\s+credited|credited\s+(in\s+full|against|on)/i, label: "unapproved sample credit claim" },
   { re: /no freebies/i, label: "informal phrasing 'no freebies'" },
@@ -137,6 +167,18 @@ for (const urlPath of expectedPaths) {
       html.includes('id="turnstile-widget"'),
     `Missing safe POST Turnstile form on ${urlPath}`
   );
+  assert(html.includes("/fonts/cormorant-garamond-normal-400-500-latin.woff2"), `Missing self-hosted serif font on ${urlPath}`);
+  assert(html.includes("/fonts/plus-jakarta-sans-normal-400-700-latin.woff2"), `Missing self-hosted sans font on ${urlPath}`);
+
+  // GA4 Consent Mode v2 invariant check when configured
+  if (GA4_ID) {
+    assert(html.includes(`data-ga4-id="${GA4_ID}"`), `Missing GA4 dataset attribute on ${urlPath}`);
+    assert(html.includes("analytics_storage:'denied'") && html.includes("region:['AT'"), `Missing EEA Consent Mode v2 default on ${urlPath}`);
+    assert(html.includes("page_location:location.origin+location.pathname"), `Missing query-stripped page_location in GA4 config on ${urlPath}`);
+    assert(html.includes('id="consent-bar"'), `Missing consent bar markup on ${urlPath}`);
+  } else {
+    assert(!html.includes("googletagmanager.com"), `Unexpected gtag.js reference while GA4 disabled on ${urlPath}`);
+  }
 
   // Verify OG image width/height match actual WebP file on disk
   if (ogImgMatch && ogWMatch && ogHMatch) {
@@ -176,17 +218,35 @@ for (const urlPath of expectedPaths) {
     }
   }
 
-  // Internal links, images, and same-page anchors
+  // Internal assets/links and same-page anchors
   checkSamePageAnchors(html, urlPath);
   for (const m of html.matchAll(/(?:href|src)="(\/[^"]*)"/g)) {
     const target = m[1];
     if (target.startsWith("/api/")) continue;
     const disk = resolvePublicTarget(target);
     assert(fs.existsSync(disk), `Broken internal reference "${target}" on ${urlPath}`);
-    const norm = target.split("#")[0].split("?")[0];
-    if (inboundLinks.has(norm) && norm !== urlPath) {
+  }
+
+  // Pure <a href> navigation graph strictly for crawlability & BFS from "/"
+  for (const m of html.matchAll(/<a\b[^>]*\bhref="(\/[^"]*)"/g)) {
+    const norm = m[1].split("#")[0].split("?")[0];
+    if (expectedPathSet.has(norm) && norm !== urlPath) {
       inboundLinks.set(norm, inboundLinks.get(norm) + 1);
+      navGraph.get(urlPath).add(norm);
     }
+  }
+
+  // Copy SKU check on artwork detail pages
+  if (urlPath.startsWith("/artworks/")) {
+    assert(html.includes('data-copy-source="detail"'), `Missing Copy SKU button on artwork page ${urlPath}`);
+  }
+
+  // Archive search & ratio filter check on homepage & collection pages
+  if (urlPath === "/" || urlPath.startsWith("/collections/")) {
+    assert(
+      html.includes('id="archive-search"') && html.includes('id="archive-ratio"') && html.includes('id="archive-count"'),
+      `Missing archive filter controls on ${urlPath}`
+    );
   }
 
   for (const pat of FORBIDDEN_PATTERNS) {
@@ -196,26 +256,43 @@ for (const urlPath of expectedPaths) {
   }
 }
 
-// Verify 404.html links & same-page anchors too
+// Verify 404.html links, fonts, and same-page anchors
 const html404 = fs.readFileSync(path.join(PUBLIC_DIR, "404.html"), "utf8");
 checkSamePageAnchors(html404, "/404.html");
+assert(!/fonts\.googleapis\.com|fonts\.gstatic\.com/i.test(html404), "External Google Fonts remaining on /404.html");
 for (const m of html404.matchAll(/(?:href|src)="(\/[^"]*)"/g)) {
   const target = m[1];
   if (target.startsWith("/api/")) continue;
   assert(fs.existsSync(resolvePublicTarget(target)), `Broken internal reference "${target}" on /404.html`);
 }
 
-// Check orphan pages
-for (const [p, count] of inboundLinks.entries()) {
+// Pure <a href> BFS reachability strictly from "/" across all 32 canonical pages
+const visited = new Map([["/", 0]]);
+const queue = ["/"];
+let maxDepth = 0;
+while (queue.length > 0) {
+  const cur = queue.shift();
+  const depth = visited.get(cur);
+  if (depth > maxDepth) maxDepth = depth;
+  for (const next of navGraph.get(cur) || []) {
+    if (!visited.has(next)) {
+      visited.set(next, depth + 1);
+      queue.push(next);
+    }
+  }
+}
+for (const p of expectedPaths) {
+  assert(visited.has(p), `BFS from "/" cannot reach canonical page via <a href>: ${p}`);
   if (p !== "/") {
-    assert(count >= 1, `Orphan page with 0 inbound links: ${p}`);
+    assert(inboundLinks.get(p) >= 1, `Orphan page with 0 <a href> inbound links: ${p}`);
   }
 }
 
-// 3. Homepage static crawlability check
+// 3. Homepage static crawlability & Copy SKU / data-search check
 const homeHtml = fs.readFileSync(path.join(PUBLIC_DIR, "index.html"), "utf8");
 for (const a of artworks) {
   assert(homeHtml.includes(`href="/artworks/${a.slug}/"`), `Homepage raw HTML missing artwork link for ${a.code}`);
+  assert(homeHtml.includes(`data-copy-sku="${a.code}"`), `Homepage raw HTML missing Copy SKU button for ${a.code}`);
 }
 for (const s of business.standardSizes) {
   assert(homeHtml.includes(`data-preview-size="${s.key}"`), `Homepage raw HTML missing standard size ${s.key}`);
@@ -253,39 +330,97 @@ for (const pat of FORBIDDEN_PATTERNS) {
   }
 }
 
-// 7. Unit-test Worker routing, canonical 301s, HEAD, 404, streaming byte limit, and /api/inquiry guards
-const mockEnv = {
-  ASSETS: {
-    async fetch(req) {
-      const u = new URL(req.url);
-      const disk = path.join(PUBLIC_DIR, u.pathname.replace(/^\//, ""));
-      if (!fs.existsSync(disk) || fs.statSync(disk).isDirectory()) {
-        return new Response("Not Found", { status: 404 });
-      }
-      const buf = fs.readFileSync(disk);
-      const ext = path.extname(disk);
-      const ct =
-        ext === ".html"
-          ? "text/html; charset=utf-8"
-          : ext === ".xml"
-            ? "application/xml"
-            : ext === ".json"
-              ? "application/json"
-              : ext === ".txt"
-                ? "text/plain"
-                : "application/octet-stream";
-      return new Response(req.method === "HEAD" ? null : buf, {
-        status: 200,
-        headers: { "Content-Type": ct },
-      });
-    },
+// 7. Verify IndexNow key file, safe _headers caching, and clean app.js sourceUrl
+assert(/^[a-f0-9]{32}$/i.test(INDEXNOW_KEY), `Invalid indexNowKey in content/business.json: ${INDEXNOW_KEY}`);
+const indexNowDisk = path.join(PUBLIC_DIR, `${INDEXNOW_KEY}.txt`);
+assert(fs.existsSync(indexNowDisk), `Missing IndexNow key file: public/${INDEXNOW_KEY}.txt`);
+if (fs.existsSync(indexNowDisk)) {
+  assert(fs.readFileSync(indexNowDisk, "utf8").trim() === INDEXNOW_KEY, "IndexNow key file content mismatch");
+}
+
+const headersTxt = fs.readFileSync(path.join(PUBLIC_DIR, "_headers"), "utf8");
+assert(
+  headersTxt.includes("/images/*\n  Cache-Control: public, max-age=604800, stale-while-revalidate=86400"),
+  "_headers /images/* must use safe 7-day SWR cache (not immutable on fixed filenames)"
+);
+assert(
+  headersTxt.includes("/fonts/*\n  Cache-Control: public, max-age=31536000, immutable"),
+  "_headers /fonts/* should use immutable 1-year cache"
+);
+
+const appJs = fs.readFileSync(path.join(PUBLIC_DIR, "app.js"), "utf8");
+assert(!appJs.includes("sourceUrl: window.location.href"), "app.js must not send raw window.location.href as sourceUrl");
+assert(appJs.includes("sourceUrl: cleanPageUrl()"), "app.js must send query-stripped cleanPageUrl() as sourceUrl");
+
+const compiledCss = fs.readFileSync(path.join(PUBLIC_DIR, "styles.css"), "utf8");
+assert(
+  !/:(not|is|where|has|nth-child|nth-of-type|lang)\s+\(/.test(compiledCss),
+  "Minified CSS corrupted a functional pseudo-class (unexpected space before '(')"
+);
+assert(
+  compiledCss.includes(".ledger-cell:not(:first-child)"),
+  "Minified CSS missing intact .ledger-cell:not(:first-child) selector"
+);
+
+const wranglerCfg = JSON.parse(fs.readFileSync(path.join(ROOT, "wrangler.jsonc"), "utf8"));
+assert(
+  Array.isArray(wranglerCfg.kv_namespaces) &&
+    wranglerCfg.kv_namespaces.some((ns) => ns.binding === "INQUIRY_BACKUPS" && /^[a-f0-9]{32}$/i.test(ns.id || "")),
+  "wrangler.jsonc must bind INQUIRY_BACKUPS to a valid 32-hex Cloudflare KV namespace ID"
+);
+assert(
+  Array.isArray(wranglerCfg.assets?.run_worker_first) && wranglerCfg.assets.run_worker_first.includes("!/fonts/*"),
+  "wrangler.jsonc assets.run_worker_first must exclude !/fonts/*"
+);
+
+// 8. Unit-test Worker routing, IndexNow, region API, safe image headers, KV backup & fallback, and /api/inquiry guards
+const baseAssets = {
+  async fetch(req) {
+    const u = new URL(req.url);
+    const disk = path.join(PUBLIC_DIR, u.pathname.replace(/^\//, ""));
+    if (!fs.existsSync(disk) || fs.statSync(disk).isDirectory()) {
+      return new Response("Not Found", { status: 404 });
+    }
+    const buf = fs.readFileSync(disk);
+    const ext = path.extname(disk);
+    const ct =
+      ext === ".html"
+        ? "text/html; charset=utf-8"
+        : ext === ".xml"
+          ? "application/xml"
+          : ext === ".json"
+            ? "application/json"
+            : ext === ".txt"
+              ? "text/plain"
+              : ext === ".webp"
+                ? "image/webp"
+                : ext === ".woff2"
+                  ? "font/woff2"
+                  : "application/octet-stream";
+    return new Response(req.method === "HEAD" ? null : buf, {
+      status: 200,
+      headers: { "Content-Type": ct },
+    });
   },
 };
+
+const mockEnv = { ASSETS: baseAssets };
 
 async function runWorkerTests() {
   const rHealth = await workerModule.fetch(new Request("https://impastocanvas.com/api/health"), mockEnv);
   assert(rHealth.status === 200, `/api/health expected 200, got ${rHealth.status}`);
 
+  // /api/region EEA vs non-EEA
+  for (const [cc, expEea] of [["DE", true], ["GB", true], ["CH", true], ["US", false], ["AU", false]]) {
+    const req = new Request("https://impastocanvas.com/api/region");
+    Object.defineProperty(req, "cf", { value: { country: cc } });
+    const rReg = await workerModule.fetch(req, mockEnv);
+    const jReg = await rReg.json();
+    assert(rReg.status === 200 && jReg.eea === expEea && jReg.country === cc, `/api/region failed for ${cc}: ${JSON.stringify(jReg)}`);
+    assert(rReg.headers.get("cache-control") === "no-store", "/api/region must return Cache-Control: no-store");
+  }
+
+  // Single-hop 301s
   const rWww = await workerModule.fetch(
     new Request("https://www.impastocanvas.com/wholesale-faq?utm_source=test"),
     mockEnv
@@ -308,6 +443,7 @@ async function runWorkerTests() {
     `No-slash artwork 301 failed`
   );
 
+  // True 404s
   const r404 = await workerModule.fetch(new Request("https://impastocanvas.com/does-not-exist"), mockEnv);
   assert(r404.status === 404, `Nonexistent path expected direct 404, got ${r404.status}`);
 
@@ -316,12 +452,37 @@ async function runWorkerTests() {
   const rHeadersDirect = await workerModule.fetch(new Request("https://impastocanvas.com/_headers"), mockEnv);
   assert(rHeadersDirect.status === 404, `/_headers direct expected 404, got ${rHeadersDirect.status}`);
 
-  for (const p of ["/", "/wholesale-faq/", "/artworks/pa-l01-rainy-boulevard/", "/llms.txt", "/robots.txt", "/sitemap.xml"]) {
+  // GET/HEAD parity including IndexNow key file
+  for (const p of [
+    "/",
+    "/wholesale-faq/",
+    "/artworks/pa-l01-rainy-boulevard/",
+    "/llms.txt",
+    "/robots.txt",
+    "/sitemap.xml",
+    `/${INDEXNOW_KEY}.txt`,
+  ]) {
     const rGet = await workerModule.fetch(new Request(`https://impastocanvas.com${p}`), mockEnv);
     const rHead = await workerModule.fetch(new Request(`https://impastocanvas.com${p}`, { method: "HEAD" }), mockEnv);
     assert(rGet.status === 200 && rHead.status === 200, `GET/HEAD failed for ${p}: ${rGet.status}/${rHead.status}`);
     assert(rGet.headers.get("content-type") === rHead.headers.get("content-type"), `Content-Type mismatch on HEAD for ${p}`);
+    if (p === `/${INDEXNOW_KEY}.txt`) {
+      const txt = (await rGet.text()).trim();
+      assert(txt === INDEXNOW_KEY, `IndexNow route body mismatch: ${txt}`);
+      assert(rGet.headers.get("content-type") === "text/plain; charset=utf-8", "IndexNow Content-Type must be text/plain; charset=utf-8");
+    }
   }
+
+  // Safe image cache vs immutable font cache
+  const rImg = await workerModule.fetch(new Request("https://impastocanvas.com/images/PA-A03.webp"), mockEnv);
+  const imgCc = rImg.headers.get("cache-control") || "";
+  assert(imgCc.includes("max-age=604800") && !imgCc.includes("immutable"), `Unexpected /images/* Cache-Control: ${imgCc}`);
+
+  const rFont = await workerModule.fetch(
+    new Request("https://impastocanvas.com/fonts/plus-jakarta-sans-normal-400-700-latin.woff2"),
+    mockEnv
+  );
+  assert((rFont.headers.get("cache-control") || "").includes("immutable"), "Fonts should be immutable cached");
 
   // Exact byte-limit test: 12,000 Chinese chars = 36,000 UTF-8 bytes (>32KB) with NO Content-Length header
   const bigMultibyte = JSON.stringify({ message: "画".repeat(12_000) });
@@ -353,7 +514,10 @@ async function runWorkerTests() {
   );
   assert(rFormPost.status === 400, `Form-urlencoded no-JS POST expected 400, got ${rFormPost.status}`);
 
-  // Honeypot & incomplete JSON guard
+  // Honeypot & incomplete JSON guard & 405
+  const rGetInq = await workerModule.fetch(new Request("https://impastocanvas.com/api/inquiry"), mockEnv);
+  assert(rGetInq.status === 405, `GET /api/inquiry expected 405, got ${rGetInq.status}`);
+
   const rHp = await workerModule.fetch(
     new Request("https://impastocanvas.com/api/inquiry", {
       method: "POST",
@@ -373,6 +537,141 @@ async function runWorkerTests() {
     mockEnv
   );
   assert(rBad.status === 400, `Incomplete inquiry expected 400, got ${rBad.status}`);
+
+  // KV 90-day backup + email failure fallback tests (mock Turnstile fetch)
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    if (String(url).includes("challenges.cloudflare.com/turnstile/v0/siteverify")) {
+      return new Response(
+        JSON.stringify({ success: true, action: "trade_inquiry", hostname: "impastocanvas.com" }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    }
+    return origFetch(url);
+  };
+
+  try {
+    const validPayload = {
+      name: "Claire Bennett",
+      email: "claire@mercer-studio.example",
+      company: "Mercer Interior Studio",
+      buyerType: "Interior Designer / Home Staging",
+      country: "United States (US)",
+      quantity: "10-25 pcs (Initial Wholesale MOQ)",
+      mounting: "Gallery-Wrapped Stretched Canvas (Standard · Ready to Hang)",
+      skus: "PA-A03 24x36",
+      message: "Need FOB Shenzhen pricing for 12 assorted paintings.",
+      website_hp: "",
+      "cf-turnstile-response": "valid-mock-token",
+      sourceUrl: "https://www.impastocanvas.com/artworks/pa-a03-gilded-mosaic/?utm_source=test&ref=abc#inquiry",
+    };
+
+    const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+    // Scenario 1: Email succeeds + KV backup succeeds (200)
+    const kvStore1 = new Map();
+    let sentMail1 = null;
+    const envSuccess = {
+      ASSETS: baseAssets,
+      TURNSTILE_SECRET: "mock-secret",
+      EMAIL: {
+        async send(msg) {
+          sentMail1 = msg;
+          return { messageId: "mock-msg-1" };
+        },
+      },
+      INQUIRY_BACKUPS: {
+        async put(k, v, opts) {
+          kvStore1.set(k, { value: JSON.parse(v), opts });
+        },
+      },
+    };
+    const rOk = await workerModule.fetch(
+      new Request("https://impastocanvas.com/api/inquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(validPayload),
+      }),
+      envSuccess
+    );
+    const jOk = await rOk.json();
+    assert(rOk.status === 200 && jOk.ok === true && jOk.persisted === true, `Email+KV success failed: ${rOk.status} ${JSON.stringify(jOk)}`);
+    assert(UUID_RE.test(jOk.submissionId), `Invalid UUID4 submissionId: ${jOk.submissionId}`);
+    assert(kvStore1.size === 1, `Expected 1 KV record, got ${kvStore1.size}`);
+    const [kvKey1, kvEntry1] = [...kvStore1.entries()][0] || [];
+    assert(kvKey1 && kvKey1.endsWith(`:${jOk.submissionId}`), `Unexpected KV key format: ${kvKey1}`);
+    assert(kvEntry1?.opts?.expirationTtl === 7_776_000, `Expected 90d TTL (7776000), got ${kvEntry1?.opts?.expirationTtl}`);
+    assert(kvEntry1?.value?.email_sent === true && kvEntry1?.value?.email_error === null, "KV record email_sent mismatch");
+    assert(
+      kvEntry1?.value?.sourceUrl === "https://impastocanvas.com/artworks/pa-a03-gilded-mosaic/",
+      `sourceUrl query/www not stripped: ${kvEntry1?.value?.sourceUrl}`
+    );
+    assert(sentMail1?.text?.includes(`Submission ID: ${jOk.submissionId}`), "Email text missing Submission ID");
+
+    // Scenario 2: Email fails + KV backup succeeds (202 persisted fallback)
+    const kvStore2 = new Map();
+    const envEmailFail = {
+      ASSETS: baseAssets,
+      TURNSTILE_SECRET: "mock-secret",
+      EMAIL: {
+        async send() {
+          throw new Error("SMTP upstream timeout");
+        },
+      },
+      INQUIRY_BACKUPS: {
+        async put(k, v, opts) {
+          kvStore2.set(k, { value: JSON.parse(v), opts });
+        },
+      },
+    };
+    const rFallback = await workerModule.fetch(
+      new Request("https://impastocanvas.com/api/inquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(validPayload),
+      }),
+      envEmailFail
+    );
+    const jFb = await rFallback.json();
+    assert(
+      rFallback.status === 202 && jFb.ok === true && jFb.persisted === true && jFb.emailSent === false,
+      `Email-fail KV-fallback expected 202 persisted: ${rFallback.status} ${JSON.stringify(jFb)}`
+    );
+    assert(UUID_RE.test(jFb.submissionId) && typeof jFb.message === "string" && jFb.message.includes("Ref:"), "Fallback missing ref message");
+    const [, kvEntry2] = [...kvStore2.entries()][0] || [];
+    assert(
+      kvEntry2?.value?.email_sent === false && kvEntry2?.value?.email_error === "SMTP upstream timeout",
+      `KV fallback record error mismatch: ${JSON.stringify(kvEntry2?.value)}`
+    );
+
+    // Scenario 3: Both Email and KV fail (502)
+    const envAllFail = {
+      ASSETS: baseAssets,
+      TURNSTILE_SECRET: "mock-secret",
+      EMAIL: {
+        async send() {
+          throw new Error("SMTP down");
+        },
+      },
+      INQUIRY_BACKUPS: {
+        async put() {
+          throw new Error("KV unavailable");
+        },
+      },
+    };
+    const rFail = await workerModule.fetch(
+      new Request("https://impastocanvas.com/api/inquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(validPayload),
+      }),
+      envAllFail
+    );
+    const jFail = await rFail.json();
+    assert(rFail.status === 502 && jFail.ok === false && jFail.persisted === false, `Total failure expected 502: ${rFail.status} ${JSON.stringify(jFail)}`);
+  } finally {
+    globalThis.fetch = origFetch;
+  }
 }
 
 await runWorkerTests();
@@ -384,5 +683,5 @@ if (errors.length) {
 }
 
 console.log(
-  `PASS: 32 canonical pages + 404.html, OG image dimensions, JSON-LD @graph, 0 broken links/anchors, 0 orphan pages, 0 forbidden copy patterns, exact 1:1 sitemap/llms.txt, and Worker routing/byte-limit/API tests all verified.`
+  `PASS: 32 canonical pages + 404.html, BFS from "/" reached ${visited.size}/32 (maxDepth=${maxDepth}), self-hosted WOFF2 fonts, 24 thumbnails + 640w hero, OG image dims, JSON-LD @graph, 0 broken links/anchors, 0 forbidden copy patterns, exact 1:1 sitemap/llms.txt, IndexNow key, safe image cache, /api/region, and KV backup/fallback Worker tests all verified.`
 );

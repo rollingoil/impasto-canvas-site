@@ -6,6 +6,16 @@ const TO_EMAIL = "jayce@impastocanvas.com";
 const TO_NAME = "Jayce Liang";
 const FIXED_SUBJECT_PREFIX = "[Impasto Canvas Web Inquiry]";
 const MAX_INQUIRY_BYTES = 32_768;
+const KV_BACKUP_TTL_SECONDS = 90 * 24 * 60 * 60; // 90 days (7,776,000s)
+const INDEXNOW_KEY = "b430cb7ac183ca955030bb9affb19def";
+
+// EEA (27 EU + IS, LI, NO) + UK (GB) + Switzerland (CH)
+const EEA_UK_CH_COUNTRIES = new Set([
+  "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR",
+  "DE", "GR", "HU", "IS", "IE", "IT", "LV", "LI", "LT", "LU",
+  "MT", "NL", "NO", "PL", "PT", "RO", "SK", "SI", "ES", "SE",
+  "GB", "CH",
+]);
 
 const EXACT_CONTENT_TYPES = {
   "/llms.txt": "text/plain; charset=utf-8",
@@ -13,6 +23,7 @@ const EXACT_CONTENT_TYPES = {
   "/sitemap.xml": "application/xml; charset=utf-8",
   "/catalog.json": "application/json; charset=utf-8",
   "/favicon.svg": "image/svg+xml; charset=utf-8",
+  [`/${INDEXNOW_KEY}.txt`]: "text/plain; charset=utf-8",
 };
 
 function jsonResp(body, status = 200) {
@@ -40,6 +51,21 @@ function sanitizeMultiline(val, maxLen = 2500) {
     .replace(/\r/g, "\n")
     .trim()
     .slice(0, maxLen);
+}
+
+function sanitizeSourceUrl(raw) {
+  const cleaned = sanitizeLine(raw, 512);
+  if (!cleaned) return "https://impastocanvas.com/";
+  try {
+    const parsed = new URL(cleaned);
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      const host = EXPECTED_HOSTNAMES.has(parsed.hostname) ? "impastocanvas.com" : parsed.hostname;
+      return `https://${host}${parsed.pathname}`.slice(0, 240);
+    }
+  } catch (_) {
+    // Fall back to sanitized path
+  }
+  return cleaned.split("?")[0].split("#")[0].slice(0, 240) || "https://impastocanvas.com/";
 }
 
 function escapeHtml(str) {
@@ -173,7 +199,7 @@ async function handleInquiry(request, env) {
   const mounting = sanitizeLine(body.mounting, 120) || "Gallery-Wrapped Stretched Canvas (Standard)";
   const skus = sanitizeLine(body.skus, 300) || "General Catalog / Not Specified";
   const message = sanitizeMultiline(body.message, 2500);
-  const sourceUrl = sanitizeLine(body.sourceUrl || "https://impastocanvas.com/", 240);
+  const sourceUrl = sanitizeSourceUrl(body.sourceUrl);
   const token = body["cf-turnstile-response"];
 
   if (!name || !isValidEmail(email) || !company || !buyerType || !country || !quantity || !message) {
@@ -194,6 +220,7 @@ async function handleInquiry(request, env) {
     );
   }
 
+  const submissionId = crypto.randomUUID();
   const submittedAt = new Date().toISOString();
   const skuShort = skus.length > 60 ? `${skus.slice(0, 57)}...` : skus;
   const subject = `${FIXED_SUBJECT_PREFIX} ${company} (${country}) — ${skuShort}`;
@@ -201,6 +228,7 @@ async function handleInquiry(request, env) {
   const textBody = [
     "NEW WEBSITE TRADE INQUIRY — IMPASTO CANVAS",
     "==========================================",
+    `Submission ID: ${submissionId}`,
     "Source Channel: website_form",
     `Source URL: ${sourceUrl}`,
     `Submitted At (UTC): ${submittedAt}`,
@@ -233,7 +261,8 @@ async function handleInquiry(request, env) {
     </div>
     <div style="padding:22px 24px;">
       <table style="width:100%;border-collapse:collapse;font-size:14px;">
-        <tr><td style="padding:7px 0;color:#57534E;width:185px;">Buyer Name</td><td style="padding:7px 0;font-weight:600;">${escapeHtml(name)}</td></tr>
+        <tr><td style="padding:7px 0;color:#57534E;width:185px;">Submission ID</td><td style="padding:7px 0;font-family:monospace;font-size:12.5px;">${escapeHtml(submissionId)}</td></tr>
+        <tr><td style="padding:7px 0;color:#57534E;">Buyer Name</td><td style="padding:7px 0;font-weight:600;">${escapeHtml(name)}</td></tr>
         <tr><td style="padding:7px 0;color:#57534E;">Work Email (Reply-To)</td><td style="padding:7px 0;font-weight:600;"><a href="mailto:${escapeHtml(email)}" style="color:#9C7444;">${escapeHtml(email)}</a></td></tr>
         <tr><td style="padding:7px 0;color:#57534E;">Company / Gallery</td><td style="padding:7px 0;">${escapeHtml(company)}</td></tr>
         <tr><td style="padding:7px 0;color:#57534E;">Business Type</td><td style="padding:7px 0;">${escapeHtml(buyerType)}</td></tr>
@@ -251,7 +280,14 @@ async function handleInquiry(request, env) {
 </body>
 </html>`;
 
+  let emailSent = false;
+  let messageId = null;
+  let emailError = null;
+
   try {
+    if (!env.EMAIL || typeof env.EMAIL.send !== "function") {
+      throw new Error("EMAIL binding unavailable");
+    }
     const sendResult = await env.EMAIL.send({
       from: { email: FROM_EMAIL, name: FROM_NAME },
       to: { email: TO_EMAIL, name: TO_NAME },
@@ -260,18 +296,106 @@ async function handleInquiry(request, env) {
       text: textBody,
       html: htmlBody,
     });
-    console.log(JSON.stringify({ event: "inquiry_sent", country, buyerType, sourceUrl }));
-    return jsonResp({ ok: true, messageId: sendResult?.messageId || null }, 200);
-  } catch (_) {
-    console.log(JSON.stringify({ event: "inquiry_send_failed", country, sourceUrl }));
+    emailSent = true;
+    messageId = sendResult?.messageId || null;
+  } catch (err) {
+    emailError = sanitizeLine(err?.message || "email_send_error", 200);
+  }
+
+  let persisted = false;
+  let kvError = null;
+  if (env.INQUIRY_BACKUPS && typeof env.INQUIRY_BACKUPS.put === "function") {
+    const kvKey = `inquiry:${submittedAt.slice(0, 10)}:${submissionId}`;
+    const backupRecord = {
+      submissionId,
+      submittedAt,
+      sourceChannel: "website_form",
+      sourceUrl,
+      cfCountry,
+      status: emailSent ? "delivered" : "queued_email_failed",
+      email_sent: emailSent,
+      email_error: emailError,
+      messageId,
+      buyer: {
+        name,
+        email,
+        company,
+        buyerType,
+        country,
+        quantity,
+        mounting,
+        skus,
+      },
+      message,
+    };
+    try {
+      await env.INQUIRY_BACKUPS.put(kvKey, JSON.stringify(backupRecord), {
+        expirationTtl: KV_BACKUP_TTL_SECONDS,
+      });
+      persisted = true;
+    } catch (err) {
+      kvError = sanitizeLine(err?.message || "kv_put_error", 200);
+    }
+  }
+
+  if (emailSent) {
+    console.log(
+      JSON.stringify({
+        event: "inquiry_sent",
+        submissionId,
+        country,
+        buyerType,
+        sourceUrl,
+        persisted,
+        kvError,
+      })
+    );
+    return jsonResp({ ok: true, submissionId, messageId, persisted }, 200);
+  }
+
+  if (persisted) {
+    console.log(
+      JSON.stringify({
+        event: "inquiry_persisted_email_failed",
+        submissionId,
+        country,
+        buyerType,
+        sourceUrl,
+        emailError,
+      })
+    );
+    const shortRef = submissionId.slice(0, 8).toUpperCase();
     return jsonResp(
       {
-        ok: false,
-        error: "Inquiry delivery temporarily unavailable. Please message us on WhatsApp (+86 13652667352).",
+        ok: true,
+        persisted: true,
+        emailSent: false,
+        submissionId,
+        message: `Your inquiry has been logged safely in our studio archive (Ref: ${shortRef}). Email notification is experiencing a brief delay, so there is no need to resubmit. For urgent timelines, message Jayce on WhatsApp (+86 13652667352).`,
       },
-      502
+      202
     );
   }
+
+  console.log(
+    JSON.stringify({
+      event: "inquiry_send_failed",
+      submissionId,
+      country,
+      sourceUrl,
+      emailError,
+      kvError,
+    })
+  );
+  return jsonResp(
+    {
+      ok: false,
+      persisted: false,
+      submissionId,
+      error: "Inquiry delivery temporarily unavailable. Please message us on WhatsApp (+86 13652667352) or email trade@impastocanvas.com.",
+    },
+    502
+  );
 }
 
 async function render404(env, request, url) {
@@ -309,10 +433,16 @@ function decorateAssetResponse(assetResp, pathname, method) {
   if (ct.startsWith("text/html")) {
     headers.set("X-Frame-Options", "SAMEORIGIN");
     headers.set("Cache-Control", "public, max-age=0, must-revalidate");
-  } else if (pathname.startsWith("/images/")) {
+  } else if (pathname.startsWith("/fonts/")) {
     headers.set("Cache-Control", "public, max-age=31536000, immutable");
+  } else if (pathname.startsWith("/images/")) {
+    headers.set("Cache-Control", "public, max-age=604800, stale-while-revalidate=86400");
+  } else if (pathname === "/styles.css" || pathname === "/app.js") {
+    headers.set("Cache-Control", "public, max-age=604800, stale-while-revalidate=86400");
   } else if (pathname === "/llms.txt" || pathname === "/robots.txt" || pathname === "/sitemap.xml") {
     headers.set("Cache-Control", "public, max-age=1800, stale-while-revalidate=3600");
+  } else if (pathname === `/${INDEXNOW_KEY}.txt`) {
+    headers.set("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
   } else if (!headers.has("Cache-Control")) {
     headers.set("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
   }
@@ -330,6 +460,14 @@ export default {
     // 1. API endpoints (never cached or redirected)
     if (url.pathname === "/api/health") {
       return jsonResp({ ok: true, service: "impasto-canvas" });
+    }
+    if (url.pathname === "/api/region") {
+      if (request.method !== "GET" && request.method !== "HEAD") {
+        return jsonResp({ ok: false, error: "Method not allowed" }, 405);
+      }
+      const country = String(request.cf?.country || "").toUpperCase();
+      const resp = jsonResp({ country: country || "UNKNOWN", eea: EEA_UK_CH_COUNTRIES.has(country) }, 200);
+      return request.method === "HEAD" ? new Response(null, { status: 200, headers: resp.headers }) : resp;
     }
     if (url.pathname === "/api/inquiry") {
       return handleInquiry(request, env);
@@ -393,7 +531,7 @@ export default {
       return render404(env, request, url);
     }
 
-    // 5. Serve exact static files (/llms.txt, /robots.txt, /sitemap.xml, /catalog.json, /styles.css, /app.js, /images/*)
+    // 5. Serve exact static files (/llms.txt, /robots.txt, /sitemap.xml, /<indexnow>.txt, /catalog.json, /styles.css, /app.js, /fonts/*, /images/*)
     const cleanAssetUrl = new URL(url.pathname, url.origin);
     const assetResp = await env.ASSETS.fetch(new Request(cleanAssetUrl, { method: "GET" }));
     if (assetResp.ok) {

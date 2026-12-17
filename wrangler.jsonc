@@ -16,11 +16,18 @@
     "run_worker_first": [
       "/*",
       "!/images/*",
+      "!/fonts/*",
       "!/styles.css",
       "!/app.js",
       "!/favicon.svg"
     ]
   },
+  "kv_namespaces": [
+    {
+      "binding": "INQUIRY_BACKUPS",
+      "id": "7c9c4cf8bea344beb92d6619d514b213"
+    }
+  ],
   "send_email": [
     {
       "name": "EMAIL",

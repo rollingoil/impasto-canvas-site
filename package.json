@@ -1,0 +1,12 @@
+{
+  "name": "impasto-canvas-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "verify": "node scripts/verify.mjs",
+    "check": "node scripts/build.mjs && node scripts/verify.mjs",
+    "indexnow": "node scripts/push-indexnow.mjs",
+    "deploy": "npx wrangler deploy --keep-vars"
+  }
+}

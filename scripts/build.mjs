@@ -8,12 +8,15 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const CONTENT_DIR = path.join(ROOT, "content");
 const PUBLIC_DIR = path.join(ROOT, "public");
+const SRC_DIR = path.join(ROOT, "src");
 
 const business = JSON.parse(fs.readFileSync(path.join(CONTENT_DIR, "business.json"), "utf8"));
 const artworks = JSON.parse(fs.readFileSync(path.join(CONTENT_DIR, "artworks.json"), "utf8"));
 const pages = JSON.parse(fs.readFileSync(path.join(CONTENT_DIR, "pages.json"), "utf8"));
 
 const SITE_URL = business.siteUrl.replace(/\/$/, "");
+const INDEXNOW_KEY = String(business.indexNowKey || "").trim();
+const GA4_ID = String(business.analytics?.ga4MeasurementId || "").trim();
 const BLANK_IMG = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
 function shortHash(filePath) {
@@ -21,8 +24,92 @@ function shortHash(filePath) {
   return crypto.createHash("sha256").update(buf).digest("hex").slice(0, 8);
 }
 
+function webpSize(buf) {
+  const chunk = buf.toString("ascii", 12, 16);
+  if (chunk === "VP8X") {
+    return {
+      w: 1 + (buf[24] | (buf[25] << 8) | (buf[26] << 16)),
+      h: 1 + (buf[27] | (buf[28] << 8) | (buf[29] << 16)),
+    };
+  }
+  if (chunk === "VP8 ") {
+    return {
+      w: buf.readUInt16LE(26) & 0x3fff,
+      h: buf.readUInt16LE(28) & 0x3fff,
+    };
+  }
+  if (chunk === "VP8L") {
+    const bits = buf.readUInt32LE(21);
+    return {
+      w: (bits & 0x3fff) + 1,
+      h: ((bits >> 14) & 0x3fff) + 1,
+    };
+  }
+  return null;
+}
+
+// Lossless, string-safe CSS minifier (preserves quoted data URIs and calc() spaces)
+function minifyCss(css) {
+  const strings = [];
+  const placeholder = (i) => `__CSS_STR_${i}__`;
+  let out = css.replace(/(["'])(?:\\.|(?!\1)[^\\\r\n])*\1/g, (m) => {
+    const idx = strings.length;
+    strings.push(m);
+    return placeholder(idx);
+  });
+  out = out
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/\s+/g, " ")
+    .replace(/\s*([{}:;,>~])\s*/g, "$1")
+    .replace(/;}/g, "}")
+    .trim();
+  return out.replace(/__CSS_STR_(\d+)__/g, (_, i) => strings[Number(i)]);
+}
+
+// Compile src/styles.css -> minified public/styles.css
+const srcCssPath = path.join(SRC_DIR, "styles.css");
+if (fs.existsSync(srcCssPath)) {
+  const rawCss = fs.readFileSync(srcCssPath, "utf8");
+  fs.writeFileSync(path.join(PUBLIC_DIR, "styles.css"), `${minifyCss(rawCss)}\n`, "utf8");
+}
+
 const CSS_VER = shortHash(path.join(PUBLIC_DIR, "styles.css"));
 const JS_VER = shortHash(path.join(PUBLIC_DIR, "app.js"));
+
+// Pre-compute content hashes for all images so HTML/JS references bust browser caches immediately on image update
+const imageHashCache = new Map();
+function imgUrl(relPath) {
+  if (!relPath || !relPath.startsWith("/")) return relPath;
+  const clean = relPath.split("?")[0];
+  if (!imageHashCache.has(clean)) {
+    const disk = path.join(PUBLIC_DIR, clean.replace(/^\//, ""));
+    imageHashCache.set(clean, fs.existsSync(disk) ? shortHash(disk) : "");
+  }
+  const h = imageHashCache.get(clean);
+  return h ? `${clean}?v=${h}` : clean;
+}
+
+const thumbMetaCache = new Map();
+function getThumbMeta(art) {
+  if (thumbMetaCache.has(art.code)) return thumbMetaCache.get(art.code);
+  const relThumb = `/images/thumbs/${art.code}.webp`;
+  const diskThumb = path.join(PUBLIC_DIR, relThumb.replace(/^\//, ""));
+  let meta = { src: imgUrl(art.image), width: art.width, height: art.height };
+  if (fs.existsSync(diskThumb)) {
+    const sz = webpSize(fs.readFileSync(diskThumb));
+    if (sz) {
+      meta = { src: imgUrl(relThumb), width: sz.w, height: sz.h };
+    }
+  }
+  thumbMetaCache.set(art.code, meta);
+  return meta;
+}
+
+const INLINE_FONT_CSS = [
+  "@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:400 500;font-display:swap;src:url(/fonts/cormorant-garamond-normal-400-500-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}",
+  "@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:400;font-display:swap;src:url(/fonts/cormorant-garamond-italic-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}",
+  "@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url(/fonts/plus-jakarta-sans-normal-400-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}",
+].join("");
 
 const artworkBySku = new Map(artworks.map((a) => [a.code, a]));
 const artworkByImage = new Map(artworks.map((a) => [a.image, a]));
@@ -72,8 +159,8 @@ function jsonLdScript(graphNodes) {
     "@context": "https://schema.org",
     "@graph": graphNodes,
   };
-  const safeJson = JSON.stringify(payload, null, 2).replace(/<\//g, "<\\/");
-  return `<script type="application/ld+json">\n${safeJson}\n  </script>`;
+  const safeJson = JSON.stringify(payload).replace(/<\//g, "<\\/");
+  return `<script type="application/ld+json">${safeJson}</script>`;
 }
 
 function orgNode() {
@@ -142,6 +229,12 @@ function faqNode(pageCanonical, faqItems) {
   };
 }
 
+function renderAnalyticsBootstrap() {
+  if (!GA4_ID) return "";
+  const safeId = GA4_ID.replace(/[^A-Za-z0-9_-]/g, "");
+  return `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',region:['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IS','IE','IT','LV','LI','LT','LU','MT','NL','NO','PL','PT','RO','SK','SI','ES','SE','GB','CH'],wait_for_update:500});gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});try{var c=localStorage.getItem('impasto_consent_v1');if(c==='granted'||c==='denied'){gtag('consent','update',{analytics_storage:c,ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});}}catch(e){}gtag('js',new Date());gtag('config','${safeId}',{anonymize_ip:true,page_location:location.origin+location.pathname,page_path:location.pathname});</script>`;
+}
+
 function renderHead({
   title,
   description,
@@ -152,16 +245,22 @@ function renderHead({
   ogHeight = 930,
   ogType = "website",
   preloadImage,
+  preloadImageSrcset,
+  preloadImageSizes,
   jsonLdGraph,
   noindex = false,
 }) {
   const canonical = absUrl(canonicalPath);
   const fullOgImage = absUrl(ogImage || "/images/PA-A03.webp");
-  const fontsHref =
-    "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap";
+  let preloadTag = "";
+  if (preloadImageSrcset) {
+    preloadTag = `<link rel="preload" as="image" href="${esc(imgUrl(preloadImage))}" imagesrcset="${esc(preloadImageSrcset)}" imagesizes="${esc(preloadImageSizes || "100vw")}" fetchpriority="high" />`;
+  } else if (preloadImage) {
+    preloadTag = `<link rel="preload" as="image" href="${esc(imgUrl(preloadImage))}" fetchpriority="high" />`;
+  }
 
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="en"${GA4_ID ? ` data-ga4-id="${esc(GA4_ID)}"` : ""}>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -186,13 +285,12 @@ function renderHead({
   <meta name="twitter:image" content="${esc(fullOgImage)}" />
   <meta name="twitter:image:alt" content="${esc(ogImageAlt || title)}" />
 
-  ${preloadImage ? `<link rel="preload" as="image" href="${esc(preloadImage)}" fetchpriority="high" />` : ""}
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" as="style" href="${fontsHref}" />
-  <link href="${fontsHref}" rel="stylesheet" media="print" onload="this.media='all'" />
-  <noscript><link href="${fontsHref}" rel="stylesheet" /></noscript>
+  ${preloadTag}
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/cormorant-garamond-normal-400-500-latin.woff2" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/plus-jakarta-sans-normal-400-700-latin.woff2" crossorigin />
+  <style>${INLINE_FONT_CSS}</style>
   <link rel="stylesheet" href="/styles.css?v=${CSS_VER}" />
+  ${renderAnalyticsBootstrap()}
   ${jsonLdGraph ? jsonLdScript(jsonLdGraph) : ""}
 </head>`;
 }
@@ -299,14 +397,27 @@ function renderHeader(activePath = "/") {
 
 function renderArtworkCard(item) {
   const url = artworkUrl(item);
-  return `          <article class="work-cell" data-sku="${esc(item.code)}" data-collection="${esc(item.collection)}" data-ratio-group="${esc(item.ratioGroup)}">
+  const thumb = getThumbMeta(item);
+  const searchTokens = [
+    item.code,
+    item.name,
+    item.collectionLabel,
+    item.ratioGroup.replace("-", " "),
+    ...(item.palette || []),
+  ]
+    .join(" ")
+    .toLowerCase();
+  return `          <article class="work-cell" data-sku="${esc(item.code)}" data-collection="${esc(item.collection)}" data-ratio-group="${esc(item.ratioGroup)}" data-search="${esc(searchTokens)}">
             <div class="work-stage" data-open-sku="${esc(item.code)}" role="button" tabindex="0" aria-label="Inspect ${esc(item.code)} ${esc(item.name)} brushwork and room scale">
-              <img src="${esc(item.image)}" alt="${esc(item.imageAlt)}" width="${item.width}" height="${item.height}" loading="lazy" decoding="async" />
+              <img src="${esc(thumb.src)}" alt="${esc(item.imageAlt)}" width="${thumb.width}" height="${thumb.height}" loading="lazy" decoding="async" />
               <span class="work-hover-tag">Loupe &amp; Room Scale</span>
             </div>
             <div class="work-info">
               <div class="work-meta-row">
-                <span class="work-sku">${esc(item.code)}</span>
+                <span class="work-sku-group">
+                  <span class="work-sku">${esc(item.code)}</span>
+                  <button class="sku-copy-btn" type="button" data-copy-sku="${esc(item.code)}" data-copy-source="card" aria-label="Copy SKU ${esc(item.code)}">Copy</button>
+                </span>
                 <span>${esc(item.collectionLabel)}</span>
               </div>
               <h3 class="work-name"><a href="${esc(url)}">${esc(item.name)}</a></h3>
@@ -318,6 +429,28 @@ function renderArtworkCard(item) {
               <button class="work-action" type="button" data-toggle-spec="${esc(item.code)}">+ Spec Sheet</button>
             </div>
           </article>`;
+}
+
+function renderArchiveTools(totalCount) {
+  return `          <div class="archive-tools">
+            <input id="archive-search" class="archive-search-input" type="search" placeholder="Filter by SKU, title, or palette..." aria-label="Filter studio works by SKU, title, or palette" autocomplete="off" />
+            <select id="archive-ratio" class="archive-ratio-select" aria-label="Filter works by canvas ratio">
+              <option value="all">All Ratios</option>
+              <option value="portrait">Portrait</option>
+              <option value="landscape">Landscape</option>
+              <option value="square">Square</option>
+              <option value="slim-vertical">Slim Vertical</option>
+              <option value="panoramic">Panoramic</option>
+            </select>
+            <span class="archive-count" id="archive-count">${totalCount} / ${totalCount} works</span>
+          </div>`;
+}
+
+function renderArchiveEmpty() {
+  return `        <div class="archive-empty" id="archive-empty" hidden>
+          <p>No studio works match your current SKU, keyword, or ratio filter.</p>
+          <button class="btn btn-ghost-light btn-sm" id="archive-reset-btn" type="button">Reset Filters</button>
+        </div>`;
 }
 
 function renderSizeMatrixHtml() {
@@ -528,7 +661,7 @@ ${tradeLinks}
           <a href="mailto:${esc(business.contact.publicEmail)}">${esc(business.contact.publicEmail)}</a>
           <a href="${esc(waUrl(DEFAULT_WA_TEXT))}" target="_blank" rel="noopener noreferrer">WhatsApp: ${esc(business.contact.whatsappDisplay)}</a>
           <p>${esc(business.contact.locationFull)}</p>
-          <a href="/llms.txt">AI Index (llms.txt)</a>
+          <a href="/llms.txt">AI Index (llms.txt)</a>${GA4_ID ? '\n          <button class="footer-consent-btn" id="open-consent-prefs" type="button">Privacy &amp; Analytics</button>' : ""}
         </div>
       </div>
       <div class="footer-bottom">
@@ -690,11 +823,22 @@ function renderInteractiveOverlays() {
   </aside>`;
 }
 
-function renderScripts({ includeTurnstile = true } = {}) {
-  const turnstileTag = includeTurnstile
-    ? `\n  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad" async defer></script>`
-    : "";
-  return `  <script src="/app.js?v=${JS_VER}" defer></script>${turnstileTag}
+function renderConsentBar() {
+  if (!GA4_ID) return "";
+  return `  <div class="consent-bar" id="consent-bar" role="dialog" aria-label="Analytics privacy preference" hidden>
+    <div class="container consent-inner">
+      <p class="consent-copy">We use privacy-focused analytics to understand which collections and sizing guides help European trade buyers most. No advertising or retargeting cookies are used.</p>
+      <div class="consent-actions">
+        <button class="btn btn-sienna btn-sm" id="consent-accept" type="button">Accept Analytics</button>
+        <button class="btn btn-ghost-dark btn-sm" id="consent-decline" type="button">Decline</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderScripts() {
+  return `${renderConsentBar()}
+  <script src="/app.js?v=${JS_VER}" defer></script>
 </body>
 </html>`;
 }
@@ -738,11 +882,12 @@ function buildHomePage() {
     .map((c) => {
       const list = artworksByCollection.get(c.id) || [];
       const cover = artworkBySku.get(c.coverSku) || list[0];
+      const coverThumb = getThumbMeta(cover);
       const skuRange = plinthSkuLabels[c.id] || `${list.length} Works`;
       return `          <article class="series-plinth" data-series-card="${esc(c.id)}">
             <div class="plinth-frame-wrap" data-open-sku="${esc(cover.code)}" role="button" tabindex="0" aria-label="Preview ${esc(cover.code)} ${esc(cover.name)}">
               <div class="canvas-3d" data-tilt>
-                <img src="${esc(cover.image)}" alt="${esc(cover.imageAlt)}" width="${cover.width}" height="${cover.height}" loading="lazy" decoding="async" />
+                <img src="${esc(coverThumb.src)}" alt="${esc(cover.imageAlt)}" width="${coverThumb.width}" height="${coverThumb.height}" loading="lazy" decoding="async" />
                 <div class="raking-sheen"></div>
               </div>
             </div>
@@ -781,6 +926,10 @@ function buildHomePage() {
     )
     .join("\n");
 
+  const hero640 = imgUrl("/images/PA-A03-640.webp");
+  const hero1000 = imgUrl("/images/PA-A03.webp");
+  const heroSrcset = `${hero640} 640w, ${hero1000} 1000w`;
+
   const html = `${renderHead({
     title,
     description,
@@ -790,6 +939,8 @@ function buildHomePage() {
     ogWidth: 1000,
     ogHeight: 930,
     preloadImage: "/images/PA-A03.webp",
+    preloadImageSrcset: heroSrcset,
+    preloadImageSizes: "100vw",
     jsonLdGraph: graph,
   })}
 <body>
@@ -799,7 +950,7 @@ ${renderHeader("/")}
     <!-- CHAPTER 00 · FULL-BLEED DARK EDITORIAL HERO -->
     <section class="hero grain-surface theme-dark">
       <div class="hero-bg" id="hero-parallax">
-        <img class="hero-bg-img" src="/images/PA-A03.webp" alt="Close-up palette-knife impasto paint texture on PA-A03 Gilded Mosaic canvas" width="1000" height="930" fetchpriority="high" decoding="async" />
+        <img class="hero-bg-img" src="${esc(hero1000)}" srcset="${esc(heroSrcset)}" sizes="100vw" alt="Close-up palette-knife impasto paint texture on PA-A03 Gilded Mosaic canvas" width="1000" height="930" fetchpriority="high" />
         <div class="hero-bg-scrim"></div>
       </div>
 
@@ -890,12 +1041,13 @@ ${plinthHtml}
           <div class="tab-nav" role="tablist" aria-label="Filter archive by collection">
             ${filterBtnsHtml}
           </div>
-          <div class="archive-hint">Click artwork for Loupe &amp; Room Scale · Click title for Full Specs</div>
+${renderArchiveTools(artworks.length)}
         </div>
 
         <div class="archive-grid" id="archive-grid" aria-live="polite">
 ${artworks.map(renderArtworkCard).join("\n")}
         </div>
+${renderArchiveEmpty()}
       </div>
     </section>
 
@@ -936,15 +1088,15 @@ ${tradeCardsHtml}
             <div class="craft-stage-top">
               <span class="micro" id="craft-stage-label" style="color:var(--brass);">Stage 03 · Palette-Knife Impasto</span>
               <div class="craft-switcher" aria-label="Choose studio canvas specimen">
-                <button class="craft-work-btn active" type="button" data-craft-src="/images/PA-A04.webp" data-craft-name="PA-A04 · Textured Bloom">PA-A04</button>
-                <button class="craft-work-btn" type="button" data-craft-src="/images/PA-A06.webp" data-craft-name="PA-A06 · Neutral Study">PA-A06</button>
-                <button class="craft-work-btn" type="button" data-craft-src="/images/PA-F06.webp" data-craft-name="PA-F06 · Golden Branch">PA-F06</button>
+                <button class="craft-work-btn active" type="button" data-craft-src="${esc(imgUrl("/images/PA-A04.webp"))}" data-craft-name="PA-A04 · Textured Bloom">PA-A04</button>
+                <button class="craft-work-btn" type="button" data-craft-src="${esc(imgUrl("/images/PA-A06.webp"))}" data-craft-name="PA-A06 · Neutral Study">PA-A06</button>
+                <button class="craft-work-btn" type="button" data-craft-src="${esc(imgUrl("/images/PA-F06.webp"))}" data-craft-name="PA-F06 · Golden Branch">PA-F06</button>
               </div>
             </div>
 
             <div class="craft-canvas-viewport">
               <div class="craft-canvas-frame" id="craft-canvas-frame" data-stage="3">
-                <img id="craft-img" src="/images/PA-A04.webp" alt="Studio craft specimen PA-A04 Textured Bloom showing heavy white palette-knife impasto" width="665" height="1000" loading="lazy" decoding="async" />
+                <img id="craft-img" src="${esc(imgUrl("/images/PA-A04.webp"))}" alt="Studio craft specimen PA-A04 Textured Bloom showing heavy white palette-knife impasto" width="665" height="1000" loading="lazy" decoding="async" />
                 <svg class="craft-grid-svg" viewBox="0 0 400 460" preserveAspectRatio="none" aria-hidden="true">
                   <line x1="133" y1="0" x2="133" y2="460" stroke="#1C1917" stroke-width="0.7" stroke-dasharray="4 6"/>
                   <line x1="266" y1="0" x2="266" y2="460" stroke="#1C1917" stroke-width="0.7" stroke-dasharray="4 6"/>
@@ -1153,7 +1305,6 @@ function buildCollectionPages() {
       ogImageAlt: heroArt?.imageAlt || col.h1,
       ogWidth: heroArt?.width || 1000,
       ogHeight: heroArt?.height || 844,
-      preloadImage: col.heroImage,
       jsonLdGraph: graph,
     })}
 <body>
@@ -1202,9 +1353,15 @@ ${renderHeader(col.url)}
           </p>
         </div>
 
-        <div class="archive-grid">
+        <div class="archive-bar">
+          <div class="archive-hint">Click artwork for 2.6&times; Loupe &amp; Room Scale · Copy SKU for project schedules</div>
+${renderArchiveTools(items.length)}
+        </div>
+
+        <div class="archive-grid" id="archive-grid" aria-live="polite">
 ${items.map(renderArtworkCard).join("\n")}
         </div>
+${renderArchiveEmpty()}
       </div>
     </section>
 
@@ -1355,7 +1512,6 @@ ${tp.sampleSchedule
       ogImageAlt: tpHeroArt?.imageAlt || tp.h1,
       ogWidth: tpHeroArt?.width || 1000,
       ogHeight: tpHeroArt?.height || 930,
-      preloadImage: tp.heroImage,
       jsonLdGraph: graph,
     })}
 <body>
@@ -1533,7 +1689,6 @@ ${g.items
     ogImageAlt: "Impasto Canvas wholesale studio specifications and procurement FAQ",
     ogWidth: 665,
     ogHeight: 1000,
-    preloadImage: fp.heroImage,
     jsonLdGraph: graph,
   })}
 <body>
@@ -1780,7 +1935,7 @@ ${renderHeader(urlPath)}
         <div class="artwork-detail-grid">
           <div class="artwork-visual-col">
             <div class="artwork-frame-stage" data-open-sku="${esc(art.code)}" role="button" tabindex="0" aria-label="Open 2.6x impasto brushstroke loupe for ${esc(art.code)} ${esc(art.name)}">
-              <img src="${esc(art.image)}" alt="${esc(art.imageAlt)}" width="${art.width}" height="${art.height}" fetchpriority="high" decoding="async" />
+              <img src="${esc(imgUrl(art.image))}" alt="${esc(art.imageAlt)}" width="${art.width}" height="${art.height}" fetchpriority="high" />
               <span class="artwork-stage-hint">Click to Inspect 2.6&times; Brushwork Loupe</span>
             </div>
             <div class="artwork-visual-bar">
@@ -1793,6 +1948,7 @@ ${renderHeader(urlPath)}
           <div class="artwork-spec-col">
             <div class="artwork-kicker">
               <span class="artwork-sku-badge">${esc(art.code)}</span>
+              <button class="sku-copy-btn sku-copy-btn-dark" type="button" data-copy-sku="${esc(art.code)}" data-copy-source="detail" aria-label="Copy SKU ${esc(art.code)}">Copy SKU</button>
               <a href="${esc(colMeta.url)}">${esc(colMeta.label)}</a>
             </div>
             <h1 class="artwork-h1">${esc(art.name)}</h1>
@@ -1986,7 +2142,7 @@ function buildCatalogJson() {
       framedReference: a.framedReference,
       note: a.note,
       imageAlt: a.imageAlt,
-      image: a.image,
+      image: imgUrl(a.image),
     })),
   };
   writeOut("catalog.json", `${JSON.stringify(synced, null, 2)}\n`);
@@ -2135,20 +2291,32 @@ ${artLines}
 }
 
 // ============================================================
-// 11. BUILD public/_headers (CLOUDFLARE WORKERS STATIC ASSETS)
+// 11. BUILD IndexNow KEY FILE + public/_headers
 // ============================================================
+function buildIndexNowKey() {
+  if (!INDEXNOW_KEY) return;
+  writeOut(`${INDEXNOW_KEY}.txt`, INDEXNOW_KEY);
+}
+
 function buildHeadersFile() {
-  const txt = `/images/*
+  const indexNowBlock = INDEXNOW_KEY
+    ? `\n/${INDEXNOW_KEY}.txt\n  Content-Type: text/plain; charset=utf-8\n  Cache-Control: public, max-age=3600, stale-while-revalidate=86400\n  X-Content-Type-Options: nosniff\n`
+    : "";
+  const txt = `/fonts/*
   Cache-Control: public, max-age=31536000, immutable
+  X-Content-Type-Options: nosniff
+
+/images/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
 
 /styles.css
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
   X-Content-Type-Options: nosniff
 
 /app.js
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
   X-Content-Type-Options: nosniff
 
 /favicon.svg
@@ -2169,7 +2337,7 @@ function buildHeadersFile() {
   Content-Type: application/xml; charset=utf-8
   Cache-Control: public, max-age=1800, stale-while-revalidate=3600
   X-Content-Type-Options: nosniff
-`;
+${indexNowBlock}`;
   writeOut("_headers", txt);
 }
 
@@ -2182,10 +2350,18 @@ function cleanGeneratedDirs() {
   }
 }
 
+function compactHtml(html) {
+  return html
+    .replace(/^[ \t]+/gm, "")
+    .replace(/\n{2,}/g, "\n")
+    .trim() + "\n";
+}
+
 function writeOut(relPath, content) {
   const fullPath = path.join(PUBLIC_DIR, relPath);
   fs.mkdirSync(path.dirname(fullPath), { recursive: true });
-  fs.writeFileSync(fullPath, content, "utf8");
+  const finalContent = relPath.endsWith(".html") ? compactHtml(content) : content;
+  fs.writeFileSync(fullPath, finalContent, "utf8");
 }
 
 cleanGeneratedDirs();
@@ -2199,8 +2375,9 @@ build404Page();
 buildSitemap();
 buildRobots();
 buildLlmsTxt();
+buildIndexNowKey();
 buildHeadersFile();
 
 console.log(
-  `Built 32 canonical pages + 404.html + sitemap.xml + robots.txt + llms.txt + catalog.json (CSS=${CSS_VER}, JS=${JS_VER})`
+  `Built 32 canonical pages + 404.html + sitemap.xml + robots.txt + llms.txt + IndexNow + catalog.json (CSS=${CSS_VER}, JS=${JS_VER}, GA4=${GA4_ID || "disabled"})`
 );

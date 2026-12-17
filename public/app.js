@@ -3,8 +3,28 @@
   const TURNSTILE_SITEKEY = "0x4AAAAAAGyc4NYDfTjtm958";
   const TURNSTILE_ACTION = "trade_inquiry";
   const SPEC_STORAGE_KEY = "impasto_spec_sheet_v1";
+  const CONSENT_STORAGE_KEY = "impasto_consent_v1";
+  const GA4_ID = document.documentElement?.dataset?.ga4Id || "";
   const SKU_MAX_LEN = 300;
   const MESSAGE_MAX_LEN = 2500;
+
+  function cleanPagePath() {
+    return window.location.pathname || "/";
+  }
+
+  function cleanPageUrl() {
+    return `${window.location.origin}${cleanPagePath()}`;
+  }
+
+  function trackEvent(eventName, params = {}) {
+    if (!GA4_ID || typeof window.gtag !== "function") return;
+    const safeParams = {
+      page_path: cleanPagePath(),
+      page_location: cleanPageUrl(),
+      ...params,
+    };
+    window.gtag("event", eventName, safeParams);
+  }
 
   const STANDARD_SIZES = [
     { key: "8x10", w: 8, h: 10 },
@@ -138,7 +158,10 @@
   };
 
   let artworks = [];
+  let catalogPromise = null;
   let activeFilter = "all";
+  let activeQuery = "";
+  let activeRatio = "all";
   let currentExhibitSku = null;
   let exhibitMode = "loupe";
   let sizeListMode = "matched";
@@ -167,6 +190,15 @@
   const heroBgEl = document.getElementById("hero-parallax");
   const gridEl = document.getElementById("archive-grid");
   const filterBtns = document.querySelectorAll(".tab-btn");
+  const archiveSearchInput = document.getElementById("archive-search");
+  const archiveRatioSelect = document.getElementById("archive-ratio");
+  const archiveCountEl = document.getElementById("archive-count");
+  const archiveEmptyEl = document.getElementById("archive-empty");
+  const archiveResetBtn = document.getElementById("archive-reset-btn");
+  const consentBarEl = document.getElementById("consent-bar");
+  const consentAcceptBtn = document.getElementById("consent-accept");
+  const consentDeclineBtn = document.getElementById("consent-decline");
+  const openConsentPrefsBtn = document.getElementById("open-consent-prefs");
 
   const mobileMenuBtn = document.getElementById("mobile-menu-btn");
   const mobileNavPanel = document.getElementById("mobile-nav-panel");
@@ -709,7 +741,7 @@
       detailSelectedSize = getDefaultSizeForGroup(getArtworkRatioGroup(item));
     }
 
-    const waMsg = `Hi Jayce, I viewed ${item.code} (${item.name}) at ${window.location.href} and would like private FOB wholesale pricing and paid sample details for size ${detailSelectedSize}" (${detailSelectedMount}).`;
+    const waMsg = `Hi Jayce, I viewed ${item.code} (${item.name}) at ${cleanPageUrl()} and would like private FOB wholesale pricing and paid sample details for size ${detailSelectedSize}" (${detailSelectedMount}).`;
     const waHref = buildWhatsAppUrl(waMsg);
     if (detailWaLink) detailWaLink.href = waHref;
     if (deskWaLink) deskWaLink.href = waHref;
@@ -816,10 +848,68 @@
 
   function applyArchiveFilter() {
     if (!gridEl) return;
-    gridEl.querySelectorAll(".work-cell").forEach((cell) => {
+    const cells = gridEl.querySelectorAll(".work-cell");
+    const q = activeQuery.trim().toLowerCase();
+    let visible = 0;
+    cells.forEach((cell) => {
       const col = cell.dataset.collection || "";
-      cell.hidden = activeFilter !== "all" && col !== activeFilter;
+      const ratio = cell.dataset.ratioGroup || "";
+      const noteText = cell.querySelector(".work-note")?.textContent || "";
+      const haystack = `${cell.dataset.search || cell.dataset.sku || ""} ${noteText}`.toLowerCase();
+      const matchCol = activeFilter === "all" || col === activeFilter;
+      const matchRatio = activeRatio === "all" || ratio === activeRatio;
+      const matchQuery = !q || haystack.includes(q);
+      const show = matchCol && matchRatio && matchQuery;
+      cell.hidden = !show;
+      if (show) visible += 1;
     });
+    if (archiveCountEl) {
+      archiveCountEl.textContent = `${visible} / ${cells.length} works`;
+    }
+    if (archiveEmptyEl) {
+      archiveEmptyEl.hidden = visible > 0;
+    }
+  }
+
+  function ensureCatalogLoaded() {
+    if (artworks.length > 0) return Promise.resolve(artworks);
+    if (!catalogPromise) {
+      catalogPromise = fetch("/catalog.json")
+        .then((r) => r.json())
+        .then((data) => {
+          artworks = Array.isArray(data.products) ? data.products : [];
+          refreshFromStorage();
+          hydrateDetailFromSpecIfPresent();
+          syncSpecUI();
+          return artworks;
+        })
+        .catch(() => {
+          syncDetailPageControls();
+          return artworks;
+        });
+    }
+    return catalogPromise;
+  }
+
+  function copyTextToClipboard(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+    } catch (_) {}
+    document.body.removeChild(ta);
   }
 
   function getFocusableElements(container) {
@@ -830,9 +920,13 @@
     ).filter((el) => el.offsetParent !== null);
   }
 
-  function openExhibit(sku, initialMode = "loupe", presetSize = null, presetMountLabel = null) {
-    const item = artworks.find((a) => a.code === sku) || artworks[0];
-    if (!item || !exhibitEl) return;
+  async function openExhibit(sku, initialMode = "loupe", presetSize = null, presetMountLabel = null) {
+    if (!exhibitEl) return;
+    if (artworks.length === 0) {
+      await ensureCatalogLoaded();
+    }
+    const item = artworks.find((a) => a.code === sku) || artworks[0] || resolveArtworkMeta(sku);
+    if (!item) return;
     lastFocusedEl = document.activeElement;
     currentExhibitSku = item.code;
     const group = getArtworkRatioGroup(item);
@@ -952,9 +1046,67 @@
 
   // Global Delegated Clicks
   document.addEventListener("click", (e) => {
+    // Track outbound WhatsApp & Trade Email clicks (zero PII)
+    const waLink = e.target.closest('a[href*="wa.me"]');
+    if (waLink) {
+      const placement = waLink.id === "desk-wa-link"
+        ? "desk"
+        : waLink.id === "detail-wa-link"
+          ? "detail"
+          : waLink.id === "exhibit-wa-link"
+            ? "exhibit"
+            : waLink.id === "drawer-to-wa"
+              ? "drawer"
+              : waLink.classList.contains("header-wa-link")
+                ? "header"
+                : "footer";
+      trackEvent("whatsapp_click", {
+        placement,
+        sku: currentExhibitSku || pageArtworkSku || "",
+      });
+    }
+
+    const emailLink = e.target.closest('a[href^="mailto:"]');
+    if (emailLink) {
+      const placement = emailLink.closest(".site-footer")
+        ? "footer"
+        : emailLink.closest(".desk-ledger")
+          ? "desk"
+          : "inline";
+      trackEvent("email_click", { placement });
+    }
+
+    // One-click Copy SKU (card & artwork detail page)
+    const copySkuBtn = e.target.closest("[data-copy-sku]");
+    if (copySkuBtn) {
+      e.stopPropagation();
+      const sku = copySkuBtn.dataset.copySku || "";
+      const source = copySkuBtn.dataset.copySource || "card";
+      if (sku) {
+        copyTextToClipboard(sku);
+        trackEvent("sku_copy", { sku, source });
+        const orig = copySkuBtn.dataset.origLabel || copySkuBtn.textContent;
+        copySkuBtn.dataset.origLabel = orig;
+        copySkuBtn.classList.add("copied");
+        copySkuBtn.textContent = "✓ Copied";
+        setTimeout(() => {
+          copySkuBtn.classList.remove("copied");
+          copySkuBtn.textContent = orig;
+        }, 1400);
+      }
+      return;
+    }
+
+    // Lazy-trigger Turnstile whenever a visitor jumps to #inquiry
+    const inquiryJump = e.target.closest('a[href*="#inquiry"]');
+    if (inquiryJump) {
+      loadTurnstileScript();
+    }
+
     // Artwork detail "Request Trade Pricing": ensure current SKU + chosen size/mount is included before scrolling to #inquiry
     const inquireCurrent = e.target.closest("[data-inquire-current-sku]");
     if (inquireCurrent) {
+      loadTurnstileScript();
       const sku = inquireCurrent.dataset.inquireCurrentSku;
       if (sku) {
         const meta = resolveArtworkMeta(sku);
@@ -963,6 +1115,7 @@
         mutateSpecStorage((map) => {
           map.set(sku, { sku, size: targetSize, mountLabel: targetMount });
         });
+        trackEvent("spec_sheet_add", { sku, size: targetSize, mounting: targetMount, source: "detail_inquire" });
         syncSpecUI();
         syncDetailPageControls({ syncFormMounting: !mountingSelectDirty });
       }
@@ -988,6 +1141,7 @@
     const detailSizeBtn = e.target.closest("[data-detail-size]");
     if (detailSizeBtn) {
       detailSelectedSize = detailSizeBtn.dataset.detailSize || "";
+      trackEvent("size_switch", { sku: pageArtworkSku || "", size: detailSelectedSize, source: "detail" });
       applyDetailSelectionsToDom();
       syncDetailPageControls({ syncFormMounting: true });
       return;
@@ -1010,6 +1164,7 @@
       mutateSpecStorage((map) => {
         map.set(sku, { sku, size: targetSize, mountLabel: targetMount });
       });
+      trackEvent("spec_sheet_add", { sku, size: targetSize, mounting: targetMount, source: "detail" });
       syncSpecUI();
       syncDetailPageControls({ syncFormMounting: !mountingSelectDirty });
       detailAddTrigger.textContent = `✓ Saved ${sku} to Spec Sheet`;
@@ -1020,7 +1175,9 @@
     const previewSize = e.target.closest("[data-preview-size]");
     if (previewSize) {
       const szKey = previewSize.dataset.previewSize;
-      openExhibit(getPreviewSkuForStandardSize(szKey), "room", szKey);
+      const previewSku = getPreviewSkuForStandardSize(szKey);
+      trackEvent("size_switch", { sku: previewSku, size: szKey, source: "matrix" });
+      openExhibit(previewSku, "room", szKey);
       return;
     }
 
@@ -1029,17 +1186,27 @@
       e.stopPropagation();
       const code = toggleBtn.dataset.toggleSpec;
       const meta = resolveArtworkMeta(code);
+      let addedSpec = null;
       mutateSpecStorage((map) => {
         if (map.has(code)) {
           map.delete(code);
         } else {
-          map.set(code, {
+          addedSpec = {
             sku: code,
             size: getDefaultSizeForGroup(getArtworkRatioGroup(meta)),
             mountLabel: "Gallery Wrap (Standard)",
-          });
+          };
+          map.set(code, addedSpec);
         }
       });
+      if (addedSpec) {
+        trackEvent("spec_sheet_add", {
+          sku: addedSpec.sku,
+          size: addedSpec.size,
+          mounting: addedSpec.mountLabel,
+          source: "card",
+        });
+      }
       syncSpecUI();
       return;
     }
@@ -1057,6 +1224,7 @@
     const sizeBtn = e.target.closest("[data-size-key]");
     if (sizeBtn) {
       chosenSizeKey = sizeBtn.dataset.sizeKey;
+      trackEvent("size_switch", { sku: currentExhibitSku || "", size: chosenSizeKey, source: "exhibit" });
       renderExhibitSizes();
       if (exhibitMode !== "room") setExhibitMode("room");
       else updateRoomPreview();
@@ -1197,6 +1365,12 @@
         mountLabel: chosenMountLabel,
       });
     });
+    trackEvent("spec_sheet_add", {
+      sku: item.code,
+      size: chosenSizeKey,
+      mounting: chosenMountLabel,
+      source: "exhibit",
+    });
     if (pageArtworkSku && item.code === pageArtworkSku) {
       detailSelectedSize = chosenSizeKey;
       detailSelectedMount = chosenMountLabel;
@@ -1216,11 +1390,15 @@
     }
   });
 
-  openDrawerBtn?.addEventListener("click", openDrawer);
+  openDrawerBtn?.addEventListener("click", () => {
+    ensureCatalogLoaded();
+    openDrawer();
+  });
   closeDrawerBtn?.addEventListener("click", closeDrawer);
   drawerBackdrop?.addEventListener("click", closeDrawer);
   drawerToFormBtn?.addEventListener("click", () => {
     closeDrawer();
+    loadTurnstileScript();
     syncSpecUI({ forceUpdateSkuInput: true });
     const inq = document.getElementById("inquiry");
     if (inq) {
@@ -1237,6 +1415,26 @@
       activeFilter = btn.dataset.filter;
       applyArchiveFilter();
     });
+  });
+
+  archiveSearchInput?.addEventListener("input", (e) => {
+    activeQuery = e.target.value || "";
+    applyArchiveFilter();
+  });
+
+  archiveRatioSelect?.addEventListener("change", (e) => {
+    activeRatio = e.target.value || "all";
+    applyArchiveFilter();
+  });
+
+  archiveResetBtn?.addEventListener("click", () => {
+    activeFilter = "all";
+    activeQuery = "";
+    activeRatio = "all";
+    if (archiveSearchInput) archiveSearchInput.value = "";
+    if (archiveRatioSelect) archiveRatioSelect.value = "all";
+    filterBtns.forEach((b) => b.classList.toggle("active", b.dataset.filter === "all"));
+    applyArchiveFilter();
   });
 
   // Studio 3-Step Interactive Craft Choreography
@@ -1268,7 +1466,9 @@
     craftFrame?.style.setProperty("--rake-angle", `${e.target.value}deg`);
   });
 
-  // Explicit Cloudflare Turnstile Lifecycle
+  // Explicit & Lazy Cloudflare Turnstile Lifecycle (avoids mobile LCP/TBT hit above the fold)
+  let turnstileRequested = false;
+
   function initTurnstileWidget() {
     const container = document.getElementById("turnstile-widget");
     if (!container || !window.turnstile || turnstileWidgetId !== null) return;
@@ -1288,9 +1488,41 @@
     });
   }
 
+  function loadTurnstileScript() {
+    if (!document.getElementById("turnstile-widget")) return;
+    if (window.turnstile) {
+      initTurnstileWidget();
+      return;
+    }
+    if (turnstileRequested) return;
+    turnstileRequested = true;
+    const s = document.createElement("script");
+    s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad";
+    s.async = true;
+    s.defer = true;
+    document.head.appendChild(s);
+  }
+
   window.onTurnstileLoad = initTurnstileWidget;
   if (window.turnstile) {
     initTurnstileWidget();
+  } else if (formEl) {
+    const inquirySection = document.getElementById("inquiry") || formEl;
+    if (window.location.hash === "#inquiry" || !("IntersectionObserver" in window)) {
+      loadTurnstileScript();
+    } else {
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            io.disconnect();
+            loadTurnstileScript();
+          }
+        },
+        { rootMargin: "700px 0px" }
+      );
+      io.observe(inquirySection);
+    }
+    formEl.addEventListener("focusin", loadTurnstileScript, { once: true });
   }
 
   function resetTurnstile() {
@@ -1354,7 +1586,7 @@
       message: finalMessage,
       website_hp: document.getElementById("f-hp").value,
       "cf-turnstile-response": token,
-      sourceUrl: window.location.href,
+      sourceUrl: cleanPageUrl(),
     };
 
     submitBtn.disabled = true;
@@ -1370,10 +1602,21 @@
       if (!resp.ok || !data.ok) {
         showStatus("error", data.error || "Unable to send inquiry right now. Please retry or message us on WhatsApp.");
       } else {
+        const isKvBackupOnly = data.persisted === true && data.emailSent === false;
         showStatus(
           "success",
-          "Inquiry received. Jayce will reply directly to your work email with our private FOB price sheet and studio schedule."
+          isKvBackupOnly && data.message
+            ? data.message
+            : "Inquiry received. Jayce will reply directly to your work email with our private FOB price sheet and studio schedule."
         );
+        trackEvent("generate_lead", {
+          buyer_type: payload.buyerType,
+          market_country: payload.country,
+          volume_tier: payload.quantity,
+          mounting: payload.mounting,
+          spec_count: submittedEntries.length,
+          delivery_mode: isKvBackupOnly ? "kv_backup" : "email",
+        });
         formEl.reset();
         const defType = formEl.dataset.defaultBuyerType;
         if (defType) {
@@ -1407,21 +1650,81 @@
     }
   });
 
+  // GA4 + Region-Compliant Consent Mode v2 (EEA + UK + CH banner only; deferred off LCP path)
+  function applyAnalyticsConsent(state) {
+    try {
+      window.localStorage.setItem(CONSENT_STORAGE_KEY, state);
+    } catch (_) {}
+    if (typeof window.gtag === "function") {
+      window.gtag("consent", "update", {
+        analytics_storage: state,
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+      });
+    }
+    if (consentBarEl) consentBarEl.hidden = true;
+  }
+
+  consentAcceptBtn?.addEventListener("click", () => applyAnalyticsConsent("granted"));
+  consentDeclineBtn?.addEventListener("click", () => applyAnalyticsConsent("denied"));
+  openConsentPrefsBtn?.addEventListener("click", () => {
+    if (consentBarEl) consentBarEl.hidden = false;
+  });
+
+  function initAnalyticsAndConsent() {
+    if (!GA4_ID) return;
+
+    // Load gtag.js cleanly off the critical rendering path
+    if (!document.querySelector(`script[src*="googletagmanager.com/gtag/js"]`)) {
+      const s = document.createElement("script");
+      s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA4_ID)}`;
+      s.async = true;
+      document.head.appendChild(s);
+    }
+
+    let saved = null;
+    try {
+      saved = window.localStorage.getItem(CONSENT_STORAGE_KEY);
+    } catch (_) {}
+
+    if (saved === "granted" || saved === "denied") {
+      return;
+    }
+
+    // Only query edge region to decide whether to show the EEA/UK/CH consent bar
+    fetch("/api/region", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((info) => {
+        if (info && info.eea === true && consentBarEl) {
+          consentBarEl.hidden = false;
+        }
+      })
+      .catch(() => {
+        try {
+          const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+          if (tz.startsWith("Europe/") && consentBarEl) {
+            consentBarEl.hidden = false;
+          }
+        } catch (_) {}
+      });
+  }
+
   // Immediate synchronous hydration from localStorage BEFORE catalog.json finishes (zero race condition)
   refreshFromStorage();
   hydrateDetailFromSpecIfPresent();
   syncSpecUI();
+  applyArchiveFilter();
 
-  // Enrich with full catalog metadata asynchronously
-  fetch("/catalog.json")
-    .then((r) => r.json())
-    .then((data) => {
-      artworks = Array.isArray(data.products) ? data.products : [];
-      refreshFromStorage();
-      hydrateDetailFromSpecIfPresent();
-      syncSpecUI();
-    })
-    .catch(() => {
-      syncDetailPageControls();
-    });
+  // Schedule non-critical catalog hydration & GA4 cleanly after first paint
+  function scheduleIdleWork() {
+    initAnalyticsAndConsent();
+    ensureCatalogLoaded();
+  }
+
+  if ("requestIdleCallback" in window) {
+    window.requestIdleCallback(scheduleIdleWork, { timeout: 2500 });
+  } else {
+    window.addEventListener("load", () => setTimeout(scheduleIdleWork, 300), { once: true });
+  }
 })();
