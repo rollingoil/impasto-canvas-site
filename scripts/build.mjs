@@ -343,14 +343,14 @@ function renderHeader(activePath = "/") {
       <nav class="main-nav" aria-label="Primary Navigation">
         <div class="nav-group">
           <a href="${isHome ? "#series" : "/collections/abstract-textured-paintings/"}" class="nav-trigger">Collections <span class="nav-caret" aria-hidden="true">&#9662;</span></a>
-          <div class="nav-dropdown" role="menu">
+          <div class="nav-dropdown">
             ${colLinks}
             <a href="/#archive" class="nav-drop-all"><span>All Studio Works</span><small>${artworks.length}</small></a>
           </div>
         </div>
         <div class="nav-group">
           <a href="/trade/galleries-frame-shops/" class="nav-trigger">For Trade <span class="nav-caret" aria-hidden="true">&#9662;</span></a>
-          <div class="nav-dropdown" role="menu">
+          <div class="nav-dropdown">
             ${tradeLinks}
           </div>
         </div>
@@ -689,8 +689,8 @@ function renderInteractiveOverlays() {
       </div>
 
       <div class="exhibit-mode-tabs" role="tablist" aria-label="Inspection mode">
-        <button class="exhibit-mode-btn active" id="mode-loupe-btn" type="button">01 · Texture Loupe</button>
-        <button class="exhibit-mode-btn" id="mode-room-btn" type="button">02 · View in Room</button>
+        <button class="exhibit-mode-btn active" id="mode-loupe-btn" type="button" role="tab" aria-selected="true">01 · Texture Loupe</button>
+        <button class="exhibit-mode-btn" id="mode-room-btn" type="button" role="tab" aria-selected="false">02 · View in Room</button>
       </div>
 
       <div class="exhibit-bar-right">
@@ -724,9 +724,9 @@ function renderInteractiveOverlays() {
 
           <div class="room-hud-bar">
             <div class="room-quick-tabs" role="tablist" aria-label="Switch interior room">
-              <button class="room-quick-btn active" type="button" data-room-scene="living">01 · Living Room</button>
-              <button class="room-quick-btn" type="button" data-room-scene="console">02 · Console Salon</button>
-              <button class="room-quick-btn" type="button" data-room-scene="suite">03 · Hotel Suite</button>
+              <button class="room-quick-btn active" type="button" role="tab" aria-selected="true" data-room-scene="living">01 · Living Room</button>
+              <button class="room-quick-btn" type="button" role="tab" aria-selected="false" data-room-scene="console">02 · Console Salon</button>
+              <button class="room-quick-btn" type="button" role="tab" aria-selected="false" data-room-scene="suite">03 · Hotel Suite</button>
             </div>
             <div class="room-scale-caption" id="room-scale-caption">Room preview reference · Sofa 86&Prime; (218 cm)</div>
           </div>
@@ -905,7 +905,7 @@ function buildHomePage() {
               <h3 class="plinth-name"><a href="${esc(c.url)}">${esc(c.label)}</a></h3>
               <p class="plinth-desc">${esc(c.homeSummary)}</p>
               <div class="plinth-actions">
-                <a class="link-rule plinth-cta" href="${esc(c.url)}">Explore Collection &rarr;</a>
+                <a class="link-rule plinth-cta" href="${esc(c.url)}">Explore ${esc(c.label.split(" ")[0])} &rarr;</a>
                 <button class="plinth-filter-btn" type="button" data-filter-jump="${esc(c.id)}">Filter Below</button>
               </div>
             </div>
@@ -914,10 +914,10 @@ function buildHomePage() {
     .join("\n\n");
 
   const filterBtnsHtml = [
-    `<button class="tab-btn active" type="button" data-filter="all">All Works · ${artworks.length}</button>`,
+    `<button class="tab-btn active" type="button" role="tab" aria-selected="true" data-filter="all">All Works · ${artworks.length}</button>`,
     ...business.collectionsMeta.map((c) => {
       const count = (artworksByCollection.get(c.id) || []).length;
-      return `<button class="tab-btn" type="button" data-filter="${esc(c.id)}">${esc(c.label)} · ${pad2(count)}</button>`;
+      return `<button class="tab-btn" type="button" role="tab" aria-selected="false" data-filter="${esc(c.id)}">${esc(c.label)} · ${pad2(count)}</button>`;
     }),
   ].join("\n            ");
 
@@ -1126,7 +1126,7 @@ ${tradeCardsHtml}
 
           <div class="craft-steps">
             <div class="craft-step-list" role="tablist" aria-label="Hand-painting stages">
-              <button class="craft-step-item" type="button" data-craft-step="1">
+              <button class="craft-step-item" type="button" role="tab" aria-selected="false" data-craft-step="1">
                 <span class="craft-step-num">01</span>
                 <div>
                   <div class="craft-step-title">Proportion &amp; Study</div>
@@ -1134,7 +1134,7 @@ ${tradeCardsHtml}
                 </div>
               </button>
 
-              <button class="craft-step-item" type="button" data-craft-step="2">
+              <button class="craft-step-item" type="button" role="tab" aria-selected="false" data-craft-step="2">
                 <span class="craft-step-num">02</span>
                 <div>
                   <div class="craft-step-title">Tonal Underpainting</div>
@@ -1142,7 +1142,7 @@ ${tradeCardsHtml}
                 </div>
               </button>
 
-              <button class="craft-step-item active" type="button" data-craft-step="3">
+              <button class="craft-step-item active" type="button" role="tab" aria-selected="true" data-craft-step="3">
                 <span class="craft-step-num">03</span>
                 <div>
                   <div class="craft-step-title">Palette-Knife Impasto &amp; Stretching</div>

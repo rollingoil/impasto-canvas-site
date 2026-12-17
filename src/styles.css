@@ -11,14 +11,14 @@
   --linen-soft: #F6F4EE;
   --ink: #181512;
   --ink-soft: #544D45;
-  --ink-muted: #7C7368;
+  --ink-muted: #5C544B;
   --line: rgba(24, 21, 18, 0.13);
   --line-strong: rgba(24, 21, 18, 0.34);
 
-  --sienna: #B84D33;
-  --sienna-hover: #9B3C25;
+  --sienna: #9E3C24;
+  --sienna-hover: #83301C;
   --brass: #C6A46A;
-  --brass-dark: #8E6E3B;
+  --brass-dark: #6E5326;
 
   --danger: #B42318;
   --success: #166534;
@@ -815,7 +815,7 @@ button, input, select, textarea {
 }
 
 .work-info {
-  padding: 0 24px 20px;
+  padding: 6px 24px 20px;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -1450,7 +1450,7 @@ button, input, select, textarea {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   line-height: 0.92;
-  color: rgba(243, 238, 230, 0.12);
+  color: #787066;
   border-bottom: 1px solid var(--dark-line);
   padding-bottom: 28px;
   margin-bottom: 36px;
@@ -1495,7 +1495,7 @@ button, input, select, textarea {
   font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(158, 149, 137, 0.65);
+  color: var(--dark-muted);
 }
 
 /* FULL-SCREEN IMMERSIVE EXHIBITION & ROOM PREVIEW OVERLAY */
@@ -2425,7 +2425,8 @@ button, input, select, textarea {
 .plinth-filter-btn {
   background: transparent;
   border: 0;
-  padding: 4px 0;
+  min-height: 24px;
+  padding: 5px 2px;
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.16em;
@@ -3374,8 +3375,11 @@ button, input, select, textarea {
 .sku-copy-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 4px;
-  padding: 2px 7px;
+  min-height: 24px;
+  min-width: 44px;
+  padding: 3px 9px;
   border: 1px solid var(--line-strong);
   background: transparent;
   color: var(--ink-soft);
@@ -3403,6 +3407,8 @@ button, input, select, textarea {
 .sku-copy-btn-dark {
   border-color: var(--dark-line-strong);
   color: var(--dark-ink);
+  min-height: 28px;
+  min-width: 64px;
   padding: 4px 10px;
   font-size: 9.5px;
 }
@@ -3536,17 +3542,16 @@ button, input, select, textarea {
 .footer-consent-btn {
   background: transparent;
   border: 0;
-  padding: 0;
-  color: inherit;
+  min-height: 24px;
+  padding: 4px 0;
+  color: var(--dark-muted);
   font: inherit;
   text-align: left;
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 3px;
-  opacity: 0.78;
 }
 
 .footer-consent-btn:hover {
-  opacity: 1;
   color: var(--brass);
 }

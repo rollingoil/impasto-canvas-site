@@ -223,6 +223,16 @@ for (const urlPath of expectedPaths) {
     }
   }
 
+  // ARIA tablist children & nav menu hygiene guard
+  assert(!html.includes('class="nav-dropdown" role="menu"'), `Invalid role="menu" on nav-dropdown on ${urlPath}`);
+  for (const tm of html.matchAll(/<div[^>]*role="tablist"[^>]*>([\s\S]*?)<\/div>/g)) {
+    const btns = [...tm[1].matchAll(/<button\b[^>]*>/g)];
+    assert(btns.length > 0, `Empty role="tablist" on ${urlPath}`);
+    for (const b of btns) {
+      assert(b[0].includes('role="tab"') && b[0].includes('aria-selected='), `Button inside role="tablist" missing role="tab"/aria-selected on ${urlPath}: ${b[0]}`);
+    }
+  }
+
   // Parse-check EVERY inline <script> (excluding application/ld+json) to mechanically prevent JS syntax errors
   for (const sm of html.matchAll(/<script(?:\s+[^>]*)?>([\s\S]*?)<\/script>/g)) {
     const tagOpen = sm[0].slice(0, sm[0].indexOf(">") + 1);
@@ -390,6 +400,10 @@ assert(
 assert(
   compiledCss.includes(".ledger-cell:not(:first-child)"),
   "Minified CSS missing intact .ledger-cell:not(:first-child) selector"
+);
+assert(
+  compiledCss.includes(".sku-copy-btn{") && compiledCss.includes("min-height:24px"),
+  "Minified CSS missing >=24px WCAG touch target size on .sku-copy-btn"
 );
 
 const wranglerCfg = JSON.parse(fs.readFileSync(path.join(ROOT, "wrangler.jsonc"), "utf8"));

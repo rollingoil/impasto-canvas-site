@@ -713,7 +713,9 @@
     exhibitMode = mode;
     const isRoom = mode === "room";
     modeLoupeBtn?.classList.toggle("active", !isRoom);
+    modeLoupeBtn?.setAttribute("aria-selected", !isRoom ? "true" : "false");
     modeRoomBtn?.classList.toggle("active", isRoom);
+    modeRoomBtn?.setAttribute("aria-selected", isRoom ? "true" : "false");
     if (loupeWrap) loupeWrap.style.display = isRoom ? "none" : "flex";
     if (loupeHint) loupeHint.style.display = isRoom ? "none" : "block";
     if (loupeLens) loupeLens.style.display = "none";
@@ -1215,7 +1217,11 @@
       e.stopPropagation();
       const targetFilter = filterJump.dataset.filterJump;
       activeFilter = targetFilter;
-      filterBtns.forEach((b) => b.classList.toggle("active", b.dataset.filter === targetFilter));
+      filterBtns.forEach((b) => {
+        const active = b.dataset.filter === targetFilter;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", active ? "true" : "false");
+      });
       applyArchiveFilter();
       document.getElementById("archive")?.scrollIntoView({ behavior: "smooth" });
       return;
@@ -1332,7 +1338,11 @@
       chosenRoom = roomSceneBtn.dataset.roomScene;
       document
         .querySelectorAll("[data-room-scene]")
-        .forEach((b) => b.classList.toggle("active", b.dataset.roomScene === chosenRoom));
+        .forEach((b) => {
+          const active = b.dataset.roomScene === chosenRoom;
+          b.classList.toggle("active", active);
+          if (b.getAttribute("role") === "tab") b.setAttribute("aria-selected", active ? "true" : "false");
+        });
       if (exhibitMode !== "room") setExhibitMode("room");
       else updateRoomPreview();
       return;
@@ -1498,8 +1508,11 @@
 
   filterBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
-      filterBtns.forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
+      filterBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", active ? "true" : "false");
+      });
       activeFilter = btn.dataset.filter;
       applyArchiveFilter();
     });
@@ -1521,7 +1534,11 @@
     activeRatio = "all";
     if (archiveSearchInput) archiveSearchInput.value = "";
     if (archiveRatioSelect) archiveRatioSelect.value = "all";
-    filterBtns.forEach((b) => b.classList.toggle("active", b.dataset.filter === "all"));
+    filterBtns.forEach((b) => {
+      const active = b.dataset.filter === "all";
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-selected", active ? "true" : "false");
+    });
     applyArchiveFilter();
   });
 
@@ -1535,7 +1552,11 @@
   document.querySelectorAll("[data-craft-step]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const step = btn.dataset.craftStep;
-      document.querySelectorAll("[data-craft-step]").forEach((b) => b.classList.toggle("active", b === btn));
+      document.querySelectorAll("[data-craft-step]").forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", active ? "true" : "false");
+      });
       if (craftFrame) craftFrame.dataset.stage = step;
       if (craftStageLabel) craftStageLabel.textContent = stageLabels[step] || "";
       if (rakingControl) rakingControl.style.opacity = step === "3" ? "1" : "0.35";
