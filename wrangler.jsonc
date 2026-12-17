@@ -1,0 +1,37 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "impasto-canvas",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "impastocanvas.com", "custom_domain": true },
+    { "pattern": "www.impastocanvas.com", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "not_found_handling": "none",
+    "run_worker_first": [
+      "/*",
+      "!/images/*",
+      "!/styles.css",
+      "!/app.js",
+      "!/favicon.svg"
+    ]
+  },
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "allowed_destination_addresses": ["jayce@impastocanvas.com"],
+      "allowed_sender_addresses": ["inquiry@forms.impastocanvas.com"]
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  }
+}
