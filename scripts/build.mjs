@@ -428,7 +428,7 @@ function renderArtworkCard(item) {
               </div>
               <h3 class="work-name"><a href="${esc(url)}">${esc(item.name)}</a></h3>
               <p class="work-note">${esc(item.note)}</p>
-              <a class="work-detail-link" href="${esc(url)}">Specifications &amp; Sizes &rarr;</a>
+              <a class="work-detail-link" href="${esc(url)}" aria-label="Specifications and sizes for ${esc(item.code)} ${esc(item.name)}">Specifications &amp; Sizes &rarr;</a>
             </div>
             <div class="work-foot">
               <button class="work-action" type="button" data-open-room-sku="${esc(item.code)}">View in Room</button>
