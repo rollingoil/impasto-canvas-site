@@ -1,9 +1,252 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://impastocanvas.com/</loc>
-    <lastmod>2026-12-16</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://impastocanvas.com/collections/abstract-textured-paintings/</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://impastocanvas.com/collections/floral-botanical-paintings/</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://impastocanvas.com/collections/landscape-city-paintings/</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://impastocanvas.com/trade/galleries-frame-shops/</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://impastocanvas.com/trade/interior-designers/</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://impastocanvas.com/trade/hospitality-art/</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://impastocanvas.com/wholesale-faq/</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://impastocanvas.com/artworks/pa-a01-spectrum-mosaic/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <image:image>
+      <image:loc>https://impastocanvas.com/images/PA-A01.webp</image:loc>
+      <image:title>PA-A01 Spectrum Mosaic — Hand-Painted Textured Canvas</image:title>
+      <image:caption>Spectrum Mosaic (PA-A01), a square hand-painted impasto canvas with thick vertical rectangular knife strokes shifting from red and amber through yellow and ivory to blue and violet</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://impastocanvas.com/artworks/pa-a02-blue-current/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <image:image>
+      <image:loc>https://impastocanvas.com/images/PA-A02.webp</image:loc>
+      <image:title>PA-A02 Blue Current — Hand-Painted Textured Canvas</image:title>
+      <image:caption>Blue Current (PA-A02), a vertical textured abstract canvas with pale linen-white impasto on the left meeting undulating slate-grey and navy-blue sculpted ridges on the right</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://impastocanvas.com/artworks/pa-a03-gilded-mosaic/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <image:image>
+      <image:loc>https://impastocanvas.com/images/PA-A03.webp</image:loc>
+      <image:title>PA-A03 Gilded Mosaic — Hand-Painted Textured Canvas</image:title>
+      <image:caption>Gilded Mosaic (PA-A03), a square heavy-impasto abstract painting of layered palette-knife squares in bronze, raw umber, metallic gold tones, and luminous warm ivory at the centre</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://impastocanvas.com/artworks/pa-a04-textured-bloom/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <image:image>
+      <image:loc>https://impastocanvas.com/images/PA-A04.webp</image:loc>
+      <image:title>PA-A04 Textured Bloom — Hand-Painted Textured Canvas</image:title>
+      <image:caption>Textured Bloom (PA-A04), a vertical white impasto abstract painting with broad sculpted white knife strokes layered over soft grey with touches of ochre, lilac, rose, crimson, and slate</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://impastocanvas.com/artworks/pa-a06-neutral-study/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <image:image>
+      <image:loc>https://impastocanvas.com/images/PA-A06.webp</image:loc>
+      <image:title>PA-A06 Neutral Study — Hand-Painted Textured Canvas</image:title>
+      <image:caption>Neutral Study (PA-A06), a vertical neutral textured abstract canvas featuring thick matte white plaster shapes, warm sand-taupe ground, raw umber stroke, soft blush, and charcoal black blocks</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://impastocanvas.com/artworks/pa-a07-carnival/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <image:image>
+      <image:loc>https://impastocanvas.com/images/PA-A07.webp</image:loc>
+      <image:title>PA-A07 Carnival — Hand-Painted Textured Canvas</image:title>
+      <image:caption>Carnival (PA-A07), a panoramic horizontal abstract impasto canvas with a dense central horizon of thick vertical palette-knife strokes in crimson, yellow, emerald, cobalt, and violet over pale blue-grey</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://impastocanvas.com/artworks/pa-a08-botanical-relief/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <image:image>
+      <image:loc>https://impastocanvas.com/images/PA-A08.webp</image:loc>
+      <image:title>PA-A08 Botanical Relief — Hand-Painted Textured Canvas</image:title>
+      <image:caption>Botanical Relief (PA-A08), a tall narrow textured canvas depicting three sculpted olive-green banana leaves with fine raised veining across a stippled light-grey stucco background</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://impastocanvas.com/artworks/pa-f01-blossom-mosaic/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <image:image>
+      <image:loc>https://impastocanvas.com/images/PA-F01.webp</image:loc>
+      <image:title>PA-F01 Blossom Mosaic — Hand-Painted Textured Canvas</image:title>
+      <image:caption>Blossom Mosaic (PA-F01), a square textured floral painting with raised white five-petal blossoms on a dark curving tree trunk against warm burnt-orange, yellow, ivory, and sky-blue blocky brushstrokes</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://impastocanvas.com/artworks/pa-f02-white-stems/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <image:image>
+      <image:loc>https://impastocanvas.com/images/PA-F02.webp</image:loc>
+      <image:title>PA-F02 White Stems — Hand-Painted Textured Canvas</image:title>
+      <image:caption>White Stems (PA-F02), a vertical impasto floral painting featuring raised 3D white five-petal flowers on slender curving dark stems set against a scratched slate-grey and warm ochre-gold background</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://impastocanvas.com/artworks/pa-f03-gilded-peony/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <image:image>
+      <image:loc>https://impastocanvas.com/images/PA-F03.webp</image:loc>
+      <image:title>PA-F03 Gilded Peony — Hand-Painted Textured Canvas</image:title>
+      <image:caption>Gilded Peony (PA-F03), a vertical hand-painted floral canvas showing soft white and pale blush peonies with textured gold-toned centres and metallic accents over layered charcoal and dove-grey brushwork</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://impastocanvas.com/artworks/pa-f04-porcelain-garden/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <image:image>
+      <image:loc>https://impastocanvas.com/images/PA-F04.webp</image:loc>
+      <image:title>PA-F04 Porcelain Garden — Hand-Painted Textured Canvas</image:title>
+      <image:caption>Porcelain Garden (PA-F04), a vertical high-relief sculptural floral canvas covered with raised clay-like petals and leaves in muted slate blue-grey, chalk white, and charcoal on a textured light-grey ground</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://impastocanvas.com/artworks/pa-f05-magnolia/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <image:image>
+      <image:loc>https://impastocanvas.com/images/PA-F05.webp</image:loc>
+      <image:title>PA-F05 Magnolia — Hand-Painted Textured Canvas</image:title>
+      <image:caption>Magnolia (PA-F05), a square close-up impasto painting of a single large magnolia bloom with sweeping white petals tinted in teal, amber, and blush around a thickly textured green and russet centre</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://impastocanvas.com/artworks/pa-f06-golden-branch/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <image:image>
+      <image:loc>https://impastocanvas.com/images/PA-F06.webp</image:loc>
+      <image:title>PA-F06 Golden Branch — Hand-Painted Textured Canvas</image:title>
+      <image:caption>Golden Branch (PA-F06), a horizontal heavy-impasto botanical painting of raised white magnolia flowers and sculpted gold-toned leaves spreading along a dark brown branch over silver-grey textured paint</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://impastocanvas.com/artworks/pa-f07-wisteria-cascade/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <image:image>
+      <image:loc>https://impastocanvas.com/images/PA-F07.webp</image:loc>
+      <image:title>PA-F07 Wisteria Cascade — Hand-Painted Textured Canvas</image:title>
+      <image:caption>Wisteria Cascade (PA-F07), a vertical heavy-impasto floral painting of dense hanging petal clusters in magenta, rose pink, saffron yellow, emerald green, and cobalt cascading against a pale blue-grey background</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://impastocanvas.com/artworks/pa-f08-lotus-garden/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <image:image>
+      <image:loc>https://impastocanvas.com/images/PA-F08.webp</image:loc>
+      <image:title>PA-F08 Lotus Garden — Hand-Painted Textured Canvas</image:title>
+      <image:caption>Lotus Garden (PA-F08), a vertical botanical painting of pale cream-yellow lotus flowers with crimson centres rising among broad lime, olive, and emerald leaves against a light celadon-mint background</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://impastocanvas.com/artworks/pa-a05-birch-forest-path/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <image:image>
+      <image:loc>https://impastocanvas.com/images/PA-A05.webp</image:loc>
+      <image:title>PA-A05 Birch Forest Path — Hand-Painted Textured Canvas</image:title>
+      <image:caption>Birch Forest Path (PA-A05), a vertical palette-knife landscape painting of a sunlit golden-white dirt path winding between white-barked birch trees draped in thick emerald, teal, and yellow foliage under a pale blue sky</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://impastocanvas.com/artworks/pa-l01-rainy-boulevard/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <image:image>
+      <image:loc>https://impastocanvas.com/images/PA-L01.webp</image:loc>
+      <image:title>PA-L01 Rainy Boulevard — Hand-Painted Textured Canvas</image:title>
+      <image:caption>Rainy Boulevard (PA-L01), a wide panoramic palette-knife painting of a rain-slick park walkway lined with glowing streetlamps, walking figures, and canopies of autumn gold and cobalt-blue impasto foliage</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://impastocanvas.com/artworks/pa-l02-autumn-lake/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <image:image>
+      <image:loc>https://impastocanvas.com/images/PA-L02.webp</image:loc>
+      <image:title>PA-L02 Autumn Lake — Hand-Painted Textured Canvas</image:title>
+      <image:caption>Autumn Lake (PA-L02), a square impasto landscape painting of tall trees painted in crimson, sky blue, amber, and violet lining both sides of a bright white-and-silver lake reflection</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://impastocanvas.com/artworks/pa-l03-forest-canopy/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <image:image>
+      <image:loc>https://impastocanvas.com/images/PA-L03.webp</image:loc>
+      <image:title>PA-L03 Forest Canopy — Hand-Painted Textured Canvas</image:title>
+      <image:caption>Forest Canopy (PA-L03), a vertical impasto woodland painting of tall reddish-brown tree trunks rising through dappled golden-yellow, lilac, and green leaves over a bright blue-and-yellow petal-strewn forest floor</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://impastocanvas.com/artworks/pa-l04-canopy-of-colour/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <image:image>
+      <image:loc>https://impastocanvas.com/images/PA-L04.webp</image:loc>
+      <image:title>PA-L04 Canopy of Colour — Hand-Painted Textured Canvas</image:title>
+      <image:caption>Canopy of Colour (PA-L04), a wide panoramic palette-knife painting looking upward through thick emerald, sky-blue, golden-yellow, and violet treetops framing a pale open sky in the centre</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://impastocanvas.com/artworks/pa-l05-blossom-tree/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <image:image>
+      <image:loc>https://impastocanvas.com/images/PA-L05.webp</image:loc>
+      <image:title>PA-L05 Blossom Tree — Hand-Painted Textured Canvas</image:title>
+      <image:caption>Blossom Tree (PA-L05), a vertical textured impasto painting of a single dark tree crowned with thick sculpted petals in yellow, pink, crimson, white, and sky blue over blocky ivory and soft blue brushwork</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://impastocanvas.com/artworks/pa-l06-city-lights/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <image:image>
+      <image:loc>https://impastocanvas.com/images/PA-L06.webp</image:loc>
+      <image:title>PA-L06 City Lights — Hand-Painted Textured Canvas</image:title>
+      <image:caption>City Lights (PA-L06), a square abstract cityscape impasto painting of towering vertical knife strokes in cobalt blue, golden yellow, crimson, charcoal, and bright white mirrored across still pale water</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://impastocanvas.com/artworks/pa-l07-night-street/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <image:image>
+      <image:loc>https://impastocanvas.com/images/PA-L07.webp</image:loc>
+      <image:title>PA-L07 Night Street — Hand-Painted Textured Canvas</image:title>
+      <image:caption>Night Street (PA-L07), a vertical palette-knife cityscape of a rain-slick European street at twilight with glowing warm streetlamps, figures walking under umbrellas with a small dog, and cobalt-and-crimson reflections</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://impastocanvas.com/artworks/pa-l08-sunset-wave/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <image:image>
+      <image:loc>https://impastocanvas.com/images/PA-L08.webp</image:loc>
+      <image:title>PA-L08 Sunset Wave — Hand-Painted Textured Canvas</image:title>
+      <image:caption>Sunset Wave (PA-L08), a wide panoramic seascape painting with heavy sculpted white and peach cresting ocean waves rolling onto shore beneath dramatic violet clouds and a warm amber sunset horizon</image:caption>
+    </image:image>
   </url>
 </urlset>

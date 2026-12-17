@@ -1,4 +1,26 @@
+# Impasto Canvas robots.txt (Updated 2026-12-17)
+# Search & real-time citation crawlers allowed:
+# Googlebot, Googlebot-Image, Bingbot, OAI-SearchBot, ChatGPT-User,
+# PerplexityBot, Perplexity-User, Claude-SearchBot, Claude-User, Applebot
+
 User-agent: *
 Allow: /
+Disallow: /api/
+
+# Model-training crawlers restricted to protect original artwork imagery
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: Applebot-Extended
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
 
 Sitemap: https://impastocanvas.com/sitemap.xml

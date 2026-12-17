@@ -1,0 +1,169 @@
+{
+  "siteName": "Impasto Canvas",
+  "siteUrl": "https://impastocanvas.com",
+  "tagline": "Studio Direct · Trade",
+  "updatedAt": "2026-12-17",
+  "contact": {
+    "publicEmail": "trade@impastocanvas.com",
+    "whatsappNumber": "8613652667352",
+    "whatsappDisplay": "+86 13652667352",
+    "contactPerson": "Jayce",
+    "locationShort": "Dongguan, Guangdong, China",
+    "locationFull": "Shilong Town, Dongguan, Guangdong, China"
+  },
+  "studio": {
+    "identity": "Family-run hand-painting studio in Shilong Town, Dongguan, Guangdong, China, backed by an experienced network of veteran painters.",
+    "materials": "Hand-painted heavy-body oil and acrylic impasto on primed canvas, sculpted with steel palette knives and bristle brushes.",
+    "outputCapacity": "Each painter completes roughly 4 to 5 hand-painted canvases per day. We scale the team dynamically by order volume and confirm painter availability in writing before any deposit.",
+    "moq": "10 pieces per wholesale order, with mixed designs and sizes accepted.",
+    "samples": "1 to 2 paid evaluation samples are available at sample cost plus air courier freight. We do not offer free samples.",
+    "leadTime": "Production typically takes 15 to 25 days depending on order quantity and current studio painter schedules, confirmed in writing before deposit. International transit time is quoted separately.",
+    "shipping": "FOB Shenzhen or Shanghai. Air courier for samples and urgent project specifications; LCL and FCL sea consolidation and individual dropship fulfillment available by arrangement.",
+    "qualityControl": "Natural daylight inspection photographs of completed canvases are shared for approval before export corner-protected carton packing.",
+    "markets": [
+      "United States",
+      "Canada",
+      "United Kingdom",
+      "Australia",
+      "Germany",
+      "France",
+      "Netherlands"
+    ],
+    "marketCodes": "US · CA · GB · AU · DE · FR · NL"
+  },
+  "mountingOptions": [
+    {
+      "id": "gallery-wrap",
+      "index": "01",
+      "name": "Gallery-Wrapped Stretched Canvas",
+      "badge": "Studio Standard",
+      "summary": "Hand-stretched over kiln-dried solid wood stretcher bars with painted sides and metal hanging hardware mounted on the back. Ships ready to hang without an outer decorative frame."
+    },
+    {
+      "id": "rolled",
+      "index": "02",
+      "name": "Unstretched Rolled Canvas",
+      "badge": "For Frame Shops",
+      "summary": "Painted canvases shipped unstretched and rolled inside heavy-duty protective tubes for local stretching, custom framing, and lower air courier volume weight."
+    },
+    {
+      "id": "float-frame",
+      "index": "03",
+      "name": "Optional Outer Float Frame",
+      "badge": "Custom Quote",
+      "summary": "Slim matte black, champagne, or natural wood outer float frames quoted separately by canvas dimension and project specification."
+    }
+  ],
+  "standardSizes": [
+    { "key": "8x10", "w": 8, "h": 10 },
+    { "key": "11x14", "w": 11, "h": 14 },
+    { "key": "12x16", "w": 12, "h": 16 },
+    { "key": "16x12", "w": 16, "h": 12 },
+    { "key": "16x24", "w": 16, "h": 24 },
+    { "key": "20x20", "w": 20, "h": 20 },
+    { "key": "20x24", "w": 20, "h": 24 },
+    { "key": "20x40", "w": 20, "h": 40 },
+    { "key": "24x36", "w": 24, "h": 36 },
+    { "key": "24x48", "w": 24, "h": 48 },
+    { "key": "28x40", "w": 28, "h": 40 },
+    { "key": "29x58", "w": 29, "h": 58 },
+    { "key": "36x54", "w": 36, "h": 54 },
+    { "key": "60x30", "w": 60, "h": 30 }
+  ],
+  "proportionalSizes": {
+    "portrait": [
+      { "key": "8x10", "w": 8, "h": 10, "standard": true },
+      { "key": "11x14", "w": 11, "h": 14, "standard": true },
+      { "key": "12x16", "w": 12, "h": 16, "standard": true },
+      { "key": "16x24", "w": 16, "h": 24, "standard": true },
+      { "key": "20x24", "w": 20, "h": 24, "standard": true },
+      { "key": "24x36", "w": 24, "h": 36, "standard": true },
+      { "key": "28x40", "w": 28, "h": 40, "standard": true },
+      { "key": "36x54", "w": 36, "h": 54, "standard": true }
+    ],
+    "slim-vertical": [
+      { "key": "12x24", "w": 12, "h": 24, "standard": false },
+      { "key": "16x32", "w": 16, "h": 32, "standard": false },
+      { "key": "20x40", "w": 20, "h": 40, "standard": true },
+      { "key": "24x48", "w": 24, "h": 48, "standard": true },
+      { "key": "29x58", "w": 29, "h": 58, "standard": true }
+    ],
+    "square": [
+      { "key": "12x12", "w": 12, "h": 12, "standard": false },
+      { "key": "16x16", "w": 16, "h": 16, "standard": false },
+      { "key": "20x20", "w": 20, "h": 20, "standard": true },
+      { "key": "24x24", "w": 24, "h": 24, "standard": false },
+      { "key": "30x30", "w": 30, "h": 30, "standard": false },
+      { "key": "36x36", "w": 36, "h": 36, "standard": false },
+      { "key": "40x40", "w": 40, "h": 40, "standard": false },
+      { "key": "48x48", "w": 48, "h": 48, "standard": false }
+    ],
+    "landscape": [
+      { "key": "10x8", "w": 10, "h": 8, "standard": false },
+      { "key": "14x11", "w": 14, "h": 11, "standard": false },
+      { "key": "16x12", "w": 16, "h": 12, "standard": true },
+      { "key": "24x20", "w": 24, "h": 20, "standard": false },
+      { "key": "30x24", "w": 30, "h": 24, "standard": false },
+      { "key": "36x28", "w": 36, "h": 28, "standard": false },
+      { "key": "40x32", "w": 40, "h": 32, "standard": false },
+      { "key": "48x36", "w": 48, "h": 36, "standard": false }
+    ],
+    "panoramic": [
+      { "key": "24x12", "w": 24, "h": 12, "standard": false },
+      { "key": "32x16", "w": 32, "h": 16, "standard": false },
+      { "key": "40x20", "w": 40, "h": 20, "standard": false },
+      { "key": "48x24", "w": 48, "h": 24, "standard": false },
+      { "key": "58x29", "w": 58, "h": 29, "standard": false },
+      { "key": "60x30", "w": 60, "h": 30, "standard": true }
+    ]
+  },
+  "collectionsMeta": [
+    {
+      "id": "abstract",
+      "index": "01",
+      "label": "Abstract & Textured",
+      "slug": "abstract-textured-paintings",
+      "url": "/collections/abstract-textured-paintings/",
+      "coverSku": "PA-A06",
+      "homeSummary": "Architectural neutrals, sculpted plaster-knife ridges, metallic gold-toned mosaics, and bold horizontal colour studies."
+    },
+    {
+      "id": "floral",
+      "index": "02",
+      "label": "Floral & Botanical",
+      "slug": "floral-botanical-paintings",
+      "url": "/collections/floral-botanical-paintings/",
+      "coverSku": "PA-F06",
+      "homeSummary": "Raised 3D petals, sculpted olive-green leaf reliefs, white magnolia branches, and soft metallic accents on canvas."
+    },
+    {
+      "id": "landscape",
+      "index": "03",
+      "label": "Landscape & City",
+      "slug": "landscape-city-paintings",
+      "url": "/collections/landscape-city-paintings/",
+      "coverSku": "PA-L08",
+      "homeSummary": "Panoramic sunset seascapes, birch woodland paths, mirrored autumn lakes, and luminous rainy city streets."
+    }
+  ],
+  "tradePages": [
+    {
+      "id": "galleries",
+      "label": "Galleries & Frame Shops",
+      "url": "/trade/galleries-frame-shops/",
+      "defaultBuyerType": "Art Gallery / Retail Shop"
+    },
+    {
+      "id": "designers",
+      "label": "Interior Designers",
+      "url": "/trade/interior-designers/",
+      "defaultBuyerType": "Interior Designer / Home Staging"
+    },
+    {
+      "id": "hospitality",
+      "label": "Hospitality & Projects",
+      "url": "/trade/hospitality-art/",
+      "defaultBuyerType": "Hospitality / Contract Project"
+    }
+  ]
+}

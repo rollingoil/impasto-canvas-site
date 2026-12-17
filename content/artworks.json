@@ -1,0 +1,794 @@
+[
+  {
+    "code": "PA-A01",
+    "name": "Spectrum Mosaic",
+    "slug": "pa-a01-spectrum-mosaic",
+    "collection": "abstract",
+    "collectionLabel": "Abstract & Textured",
+    "aspect": "square",
+    "ratioGroup": "square",
+    "width": 903,
+    "height": 844,
+    "image": "/images/PA-A01.webp",
+    "framedReference": false,
+    "note": "Multicolour palette-knife blocks from crimson to cobalt",
+    "imageAlt": "Spectrum Mosaic (PA-A01), a square hand-painted impasto canvas with thick vertical rectangular knife strokes shifting from red and amber through yellow and ivory to blue and violet",
+    "seoTitle": "Spectrum Mosaic | Multicolour Impasto Painting PA-A01",
+    "metaDescription": "Wholesale square impasto painting PA-A01 with thick red, amber, ivory, cobalt, and violet knife blocks. Made to order for galleries and modern interiors. MOQ 10 assorted.",
+    "palette": ["Crimson Red", "Burnt Amber", "Warm Ivory", "Cobalt Blue", "Violet"],
+    "technique": "Overlapping vertical palette-knife blocks with raised painted ridges",
+    "visualDescription": "Thick vertical rectangles of heavy-body paint step across the canvas in a warm-to-cool gradient. Deep crimson and tangerine anchor the left edge, opening into luminous yellow and ivory blocks at the centre before settling into cobalt blue and violet on the right. Every stroke leaves a crisp raised ridge that catches side light across the surface.",
+    "procurementNote": "Works best in square or near-square proportions where the left-to-right colour transition stays balanced. Gallery buyers often pair it with neutral works to anchor a colourful wall bay; standard pricing covers 20x20 in, while 30x30 in and 40x40 in are painted to custom scale.",
+    "recommendedSpaces": ["Contemporary art galleries", "Creative office lounges", "Modern living rooms", "Boutique hotel lobbies"],
+    "relatedSkus": ["PA-A03", "PA-A07", "PA-A04", "PA-L06"],
+    "artworkFaq": [
+      {
+        "q": "Can the warm-to-cool colour balance on PA-A01 be adjusted?",
+        "a": "Yes. Because each canvas is painted by hand to order, our painters can soften the violet corner or expand the warm amber and ivory centre to match a project palette."
+      },
+      {
+        "q": "Does PA-A01 ship stretched or rolled?",
+        "a": "Standard delivery is gallery-wrapped on solid wood stretcher bars with painted sides and hanging hardware installed. Because the knife ridges are thick, discuss rolled tube shipping with Jayce before ordering."
+      }
+    ]
+  },
+  {
+    "code": "PA-A02",
+    "name": "Blue Current",
+    "slug": "pa-a02-blue-current",
+    "collection": "abstract",
+    "collectionLabel": "Abstract & Textured",
+    "aspect": "portrait",
+    "ratioGroup": "portrait",
+    "width": 666,
+    "height": 1000,
+    "image": "/images/PA-A02.webp",
+    "framedReference": false,
+    "note": "Sculpted white plaster beside flowing slate-blue ridges",
+    "imageAlt": "Blue Current (PA-A02), a vertical textured abstract canvas with pale linen-white impasto on the left meeting undulating slate-grey and navy-blue sculpted ridges on the right",
+    "seoTitle": "Blue Current | Vertical Blue & White Textured Canvas PA-A02",
+    "metaDescription": "Vertical textured abstract painting PA-A02 pairing sculpted white impasto with flowing slate and navy ridges. Studio-direct wholesale for designers and galleries.",
+    "palette": ["Chalk White", "Warm Grey", "Slate Blue", "Deep Navy"],
+    "technique": "Heavy sculpted relief with combed vertical waves and rough plaster ground",
+    "visualDescription": "An organic vertical boundary divides a rough, chalk-white plaster field on the left from flowing bands of slate grey and deep navy on the right. Combed grooves run the full height of the blue section, throwing soft directional shadows when lit from above or beside a window.",
+    "procurementNote": "Its 2:3 vertical proportion fits standard trade dimensions including 16x24 in, 24x36 in, and 36x54 in with zero compositional distortion. Interior designers specify it for narrow walls, foyers, and paired installations flanking a doorway or mirror.",
+    "recommendedSpaces": ["Residential entry foyers", "Coastal interior projects", "Hotel guestroom feature walls", "Contemporary galleries"],
+    "relatedSkus": ["PA-A06", "PA-A04", "PA-F04", "PA-A08"],
+    "artworkFaq": [
+      {
+        "q": "Can Blue Current (PA-A02) be painted as a horizontal piece or mirrored diptych?",
+        "a": "Yes. Our painters can rotate the flowing blue current horizontally for wide sofa walls, or paint two mirrored vertical panels as a diptych."
+      },
+      {
+        "q": "Which standard trade sizes match PA-A02 without altering its proportions?",
+        "a": "16x24 in, 24x36 in, and 36x54 in match the natural 2:3 vertical proportion directly."
+      }
+    ]
+  },
+  {
+    "code": "PA-A03",
+    "name": "Gilded Mosaic",
+    "slug": "pa-a03-gilded-mosaic",
+    "collection": "abstract",
+    "collectionLabel": "Abstract & Textured",
+    "aspect": "square",
+    "ratioGroup": "square",
+    "width": 1000,
+    "height": 930,
+    "image": "/images/PA-A03.webp",
+    "framedReference": false,
+    "note": "Metallic gold-toned, bronze, and umber palette-knife squares",
+    "imageAlt": "Gilded Mosaic (PA-A03), a square heavy-impasto abstract painting of layered palette-knife squares in bronze, raw umber, metallic gold tones, and luminous warm ivory at the centre",
+    "seoTitle": "Gilded Mosaic | Gold-Toned Geometric Impasto Art PA-A03",
+    "metaDescription": "Heavy palette-knife geometric canvas PA-A03 in bronze, umber, warm ivory, and gold-toned metallic accents. Direct wholesale supply from our Guangdong studio.",
+    "palette": ["Raw Umber", "Antique Bronze", "Gold-Toned Metallic", "Warm Ivory", "Espresso"],
+    "technique": "Layered steel palette-knife squares with metallic sheen accents",
+    "visualDescription": "Stacked palette-knife blocks radiate outward from a bright ivory-white core into antique bronze, toasted ochre, and deep espresso along the perimeter. Subtle gold-toned metallic accents catch warm ambient light across the raised square edges, giving the composition a rich tonal glow without introducing bright primary colours.",
+    "procurementNote": "A versatile commercial best-seller for hospitality suites, dining salons, and warm minimalist homes. The reference canvas is near-square; 20x20 in is on our 14-size standard sheet, while 30x30 in, 36x36 in, and 40x40 in are regularly produced as custom square sizes.",
+    "recommendedSpaces": ["Boutique hotel suites", "Warm minimalist dining rooms", "Executive lounges", "Fine-art retail galleries"],
+    "relatedSkus": ["PA-A01", "PA-A06", "PA-F06", "PA-F03"],
+    "artworkFaq": [
+      {
+        "q": "How is the metallic gold finish achieved on PA-A03?",
+        "a": "Our painters layer warm ochre, bronze, and metallic gold-toned paint and foil-style highlights with steel knives so the finish catches room lighting softly rather than looking mirror-flat."
+      },
+      {
+        "q": "Can I order PA-A03 as a single paid sample before a 10-piece wholesale order?",
+        "a": "Yes. We offer 1 to 2 paid evaluation samples at sample pricing plus air courier freight so you can inspect the raised knife edges and stretching finish in person."
+      }
+    ]
+  },
+  {
+    "code": "PA-A04",
+    "name": "Textured Bloom",
+    "slug": "pa-a04-textured-bloom",
+    "collection": "abstract",
+    "collectionLabel": "Abstract & Textured",
+    "aspect": "portrait",
+    "ratioGroup": "portrait",
+    "width": 665,
+    "height": 1000,
+    "image": "/images/PA-A04.webp",
+    "framedReference": false,
+    "note": "Heavy white palette-knife sweeps with ochre, lilac, and crimson notes",
+    "imageAlt": "Textured Bloom (PA-A04), a vertical white impasto abstract painting with broad sculpted white knife strokes layered over soft grey with touches of ochre, lilac, rose, crimson, and slate",
+    "seoTitle": "Textured Bloom | White Impasto Abstract Painting PA-A04",
+    "metaDescription": "Vertical white palette-knife abstract canvas PA-A04 with heavy sculpted relief and restrained ochre, lilac, and crimson accents. Trade wholesale MOQ 10 assorted.",
+    "palette": ["Titanium White", "Cool Dove Grey", "Warm Ochre", "Soft Lilac", "Crimson Accent"],
+    "technique": "Broad heavy-body white palette-knife sweeps over tonal grey wash",
+    "visualDescription": "Wide diagonal slabs of thick titanium white sweep across a cool dove-grey ground, revealing controlled flashes of warm ochre, pale lilac, coral pink, crimson, and dark slate tucked underneath the white ridges. The tactile contrast between matte grey canvas and dense white peaks stands out immediately under gallery track lighting.",
+    "procurementNote": "Fits 2:3 vertical standard trade sizes (16x24 in, 24x36 in, 36x54 in) cleanly. Buyers who want high impasto relief without an overly dark or saturated wall presence frequently choose PA-A04 for residential staging and bright showrooms.",
+    "recommendedSpaces": ["Bright residential living rooms", "Interior staging packages", "Contemporary galleries", "Boutique retail showrooms"],
+    "relatedSkus": ["PA-A06", "PA-A02", "PA-F03", "PA-A01"],
+    "artworkFaq": [
+      {
+        "q": "Can the small crimson and coral accents in PA-A04 be toned down to pure neutrals?",
+        "a": "Yes. Designers often ask us to keep the heavy white and grey knife relief while replacing the red and pink touches with warm taupe, muted sage, or soft blue."
+      },
+      {
+        "q": "How long does heavy impasto paint on PA-A04 take to dry before packing?",
+        "a": "Thick sculpted ridges need dedicated curing time before corner-protected packing, which is factored into our typical 15 to 25 day production window."
+      }
+    ]
+  },
+  {
+    "code": "PA-A06",
+    "name": "Neutral Study",
+    "slug": "pa-a06-neutral-study",
+    "collection": "abstract",
+    "collectionLabel": "Abstract & Textured",
+    "aspect": "portrait",
+    "ratioGroup": "portrait",
+    "width": 729,
+    "height": 1000,
+    "image": "/images/PA-A06.webp",
+    "framedReference": true,
+    "note": "Architectural white, sand taupe, umber, and charcoal relief blocks",
+    "imageAlt": "Neutral Study (PA-A06), a vertical neutral textured abstract canvas featuring thick matte white plaster shapes, warm sand-taupe ground, raw umber stroke, soft blush, and charcoal black blocks",
+    "seoTitle": "Neutral Study | Beige & Charcoal Textured Canvas PA-A06",
+    "metaDescription": "Architectural neutral impasto painting PA-A06 in matte white, sand taupe, raw umber, and charcoal black. Direct wholesale for interior designers and galleries.",
+    "palette": ["Matte White", "Sand Taupe", "Raw Umber", "Pale Blush", "Charcoal Black"],
+    "technique": "Thick trowelled plaster-knife blocks with raw exposed edges",
+    "visualDescription": "Interlocking rectangular fields of thick matte white sit against warm sand-taupe texture, grounded by stark charcoal-black forms along the lower left and bottom right corners. A single brushed strip of raw umber and a smooth patch of pale blush soften the centre without breaking the restrained architectural mood.",
+    "procurementNote": "Our reference photo shows a slim champagne outer float frame for presentation; standard studio supply is unframed gallery-wrapped stretched canvas ready to hang, with optional float frames quoted separately. Suits 20x24 in, 24x36 in, 28x40 in, and 36x54 in trade sizes.",
+    "recommendedSpaces": ["Minimalist residential interiors", "Hotel lobby lounges", "Architectural model homes", "Design trade showrooms"],
+    "relatedSkus": ["PA-A02", "PA-A04", "PA-A03", "PA-A08"],
+    "artworkFaq": [
+      {
+        "q": "Is the thin champagne frame pictured on PA-A06 included in standard FOB pricing?",
+        "a": "No. The photo shows an optional float frame for presentation. Standard delivery is gallery-wrapped canvas stretched on solid wood bars ready to hang; matte black, champagne, or oak float frames are quoted separately."
+      },
+      {
+        "q": "Can Neutral Study be scaled to oversized vertical dimensions like 36x54 inches?",
+        "a": "Yes. 36x54 inches is one of our 14 standard trade sizes, and the geometric plaster blocks scale cleanly to large feature walls."
+      }
+    ]
+  },
+  {
+    "code": "PA-A07",
+    "name": "Carnival",
+    "slug": "pa-a07-carnival",
+    "collection": "abstract",
+    "collectionLabel": "Abstract & Textured",
+    "aspect": "landscape",
+    "ratioGroup": "panoramic",
+    "width": 1000,
+    "height": 511,
+    "image": "/images/PA-A07.webp",
+    "framedReference": false,
+    "note": "Panoramic impasto band of vivid vertical colour strokes over pale mist",
+    "imageAlt": "Carnival (PA-A07), a panoramic horizontal abstract impasto canvas with a dense central horizon of thick vertical palette-knife strokes in crimson, yellow, emerald, cobalt, and violet over pale blue-grey",
+    "seoTitle": "Carnival | Panoramic Colourful Abstract Painting PA-A07",
+    "metaDescription": "Wide panoramic abstract impasto canvas PA-A07 with vivid vertical palette-knife strokes over pale blue-grey. Standard 60x30 in and custom wide sizes for trade buyers.",
+    "palette": ["Pale Mist Grey", "Crimson", "Saffron Yellow", "Emerald Green", "Cobalt & Violet"],
+    "technique": "Dense vertical knife dabs along a central horizon with soft downward drips",
+    "visualDescription": "A ribbon of tightly packed vertical palette-knife ridges runs across the middle of a wide 2:1 canvas, moving through crimson, bright yellow, warm cream, emerald, cobalt, and deep purple. Soft vertical streaks fade into pale ice-grey above and below, keeping the bright pigment airy enough for residential and commercial walls.",
+    "procurementNote": "Built for wide spans above 80-inch sofas, boardroom credenzas, and hotel corridors. Standard trade pricing includes 60x30 in, and our studio also paints 48x24 in and 58x29 in proportional panoramic formats on request.",
+    "recommendedSpaces": ["Wide living room sofas", "Hotel corridors and reception walls", "Corporate conference rooms", "Contemporary art galleries"],
+    "relatedSkus": ["PA-A01", "PA-L01", "PA-L04", "PA-L06"],
+    "artworkFaq": [
+      {
+        "q": "What wide dimensions fit PA-A07 without stretching or cropping?",
+        "a": "PA-A07 has a 2:1 panoramic ratio. 60x30 inches is on our standard 14-size price sheet, and we also paint 40x20, 48x24, and 58x29 inches to order."
+      },
+      {
+        "q": "Can a 60x30 inch canvas ship stretched by air or sea?",
+        "a": "Yes. Stretched 60x30 inch canvases travel most economically via LCL or FCL sea freight, while frame shops needing faster air courier delivery often choose rolled unstretched canvas in a rigid tube."
+      }
+    ]
+  },
+  {
+    "code": "PA-A08",
+    "name": "Botanical Relief",
+    "slug": "pa-a08-botanical-relief",
+    "collection": "floral",
+    "collectionLabel": "Floral & Botanical",
+    "aspect": "portrait",
+    "ratioGroup": "slim-vertical",
+    "width": 511,
+    "height": 1000,
+    "image": "/images/PA-A08.webp",
+    "framedReference": false,
+    "note": "Sculpted olive-green tropical leaf reliefs on cool light-grey stucco",
+    "imageAlt": "Botanical Relief (PA-A08), a tall narrow textured canvas depicting three sculpted olive-green banana leaves with fine raised veining across a stippled light-grey stucco background",
+    "seoTitle": "Botanical Relief | Tall Green Leaf Impasto Canvas PA-A08",
+    "metaDescription": "Tall 1:2 botanical relief painting PA-A08 with three sculpted olive-green leaves over light-grey stucco. Wholesale sizes 20x40, 24x48, and 29x58 in.",
+    "palette": ["Olive Green", "Moss Shadow", "Sage Highlight", "Cool Stone Grey"],
+    "technique": "High-relief sculpted leaf veining carved into thick textured ground",
+    "visualDescription": "Three elongated olive-green tropical leaves angle diagonally down a tall 1:2 canvas, each veined with crisp parallel knife ridges that catch sharp highlights. The surrounding cool stone-grey ground is finished in mottled stucco-like dabs, giving the entire piece sculptural depth even in restrained lighting.",
+    "procurementNote": "Naturally proportioned for tall slim-vertical walls and standard trade sizes 20x40 in, 24x48 in, and 29x58 in. Interior designers regularly specify two panels side by side in stairwells, spa corridors, or beside tall drapery.",
+    "recommendedSpaces": ["Spa and wellness corridors", "Tall stairwells and entry columns", "Biophilic hotel suites", "Modern coastal homes"],
+    "relatedSkus": ["PA-F04", "PA-F08", "PA-A02", "PA-A06"],
+    "artworkFaq": [
+      {
+        "q": "Which standard trade sizes fit PA-A08's tall narrow proportion?",
+        "a": "20x40 inches, 24x48 inches, and 29x58 inches are all on our 14-size standard trade list and match this 1:2 vertical format directly."
+      },
+      {
+        "q": "Is PA-A08 suitable for rolled tube shipping?",
+        "a": "Because the sculpted botanical relief sits high off the canvas, we strongly recommend gallery-wrapped stretched delivery in corner-protected export cartons so the raised leaf ridges stay intact."
+      }
+    ]
+  },
+  {
+    "code": "PA-F01",
+    "name": "Blossom Mosaic",
+    "slug": "pa-f01-blossom-mosaic",
+    "collection": "floral",
+    "collectionLabel": "Floral & Botanical",
+    "aspect": "square",
+    "ratioGroup": "square",
+    "width": 935,
+    "height": 917,
+    "image": "/images/PA-F01.webp",
+    "framedReference": false,
+    "note": "Sculpted 3D white blossoms on a warm amber-to-cobalt woven ground",
+    "imageAlt": "Blossom Mosaic (PA-F01), a square textured floral painting with raised white five-petal blossoms on a dark curving tree trunk against warm burnt-orange, yellow, ivory, and sky-blue blocky brushstrokes",
+    "seoTitle": "Blossom Mosaic | 3D White Blossom Tree Painting PA-F01",
+    "metaDescription": "Square 3D textured blossom tree canvas PA-F01 with sculpted white petals over an amber-to-blue woven mosaic background. Studio-direct B2B wholesale.",
+    "palette": ["Chalk White", "Burnt Orange", "Warm Ochre", "Sky Blue", "Charcoal Trunk"],
+    "technique": "Thick sculpted 3D floral petals built over woven square palette-knife tiles",
+    "visualDescription": "A dark, sweeping trunk rises from the lower edge into a canopy of sculpted white five-petal blossoms dotted with golden-amber centres. Behind the branches, broad horizontal and vertical knife tiles shift smoothly from terracotta and ochre on the left through soft cream to sky blue and periwinkle on the right.",
+    "procurementNote": "Square composition with bold shelf presence in physical art galleries and gift-forward home boutiques. Standard 20x20 in pricing applies, with 30x30 in and 36x36 in available as proportional custom square orders.",
+    "recommendedSpaces": ["Independent art galleries", "Home decor retail shops", "Family dining rooms", "Boutique guestrooms"],
+    "relatedSkus": ["PA-L05", "PA-F02", "PA-F07", "PA-A01"],
+    "artworkFaq": [
+      {
+        "q": "How thick are the white flower petals on PA-F01?",
+        "a": "Each blossom is built up individually with palette-knife strokes so the petals stand out physically from the woven mosaic background and cast subtle shadows."
+      },
+      {
+        "q": "Can we order PA-F01 in a vertical rectangle instead of a square?",
+        "a": "Yes. Our painters recompose the tree trunk and blossom canopy proportionally by hand to fit 24x36 in or 28x40 in frames without cropping."
+      }
+    ]
+  },
+  {
+    "code": "PA-F02",
+    "name": "White Stems",
+    "slug": "pa-f02-white-stems",
+    "collection": "floral",
+    "collectionLabel": "Floral & Botanical",
+    "aspect": "portrait",
+    "ratioGroup": "portrait",
+    "width": 596,
+    "height": 845,
+    "image": "/images/PA-F02.webp",
+    "framedReference": false,
+    "note": "Sculpted white blossoms on curving dark stems over ochre and slate",
+    "imageAlt": "White Stems (PA-F02), a vertical impasto floral painting featuring raised 3D white five-petal flowers on slender curving dark stems set against a scratched slate-grey and warm ochre-gold background",
+    "seoTitle": "White Stems | Vertical White Floral Impasto Art PA-F02",
+    "metaDescription": "Vertical textured flower canvas PA-F02 with sculpted white blossoms on slender black stems over slate grey and warm ochre. Wholesale B2B supply MOQ 10.",
+    "palette": ["Sculpted White", "Slate Grey", "Warm Ochre", "Espresso Stem"],
+    "technique": "Raised sculpted floral petals with fine linear sgraffito lines in the background",
+    "visualDescription": "Slender charcoal stems curve upward from a warm ochre-gold base into a cool slate-grey upper field, each carrying thick, hand-sculpted white five-petal flowers. Short raised linear marks scored across the background add subtle movement without competing with the crisp white blooms.",
+    "procurementNote": "Clean vertical proportions fit standard trade sizes including 12x16 in, 20x24 in, 24x36 in, and 28x40 in. Frame shops favour this piece because its warm ochre and cool grey tones pair effortlessly with natural oak, champagne, or matte black mouldings.",
+    "recommendedSpaces": ["Custom frame shop displays", "Transitional bedrooms", "Boutique hotel corridors", "Reading corners and alcoves"],
+    "relatedSkus": ["PA-F01", "PA-F03", "PA-F06", "PA-F04"],
+    "artworkFaq": [
+      {
+        "q": "Why do frame shops frequently include PA-F02 in opening assortments?",
+        "a": "Its balanced warm-ochre and cool-slate palette complements both gold/wood frames and dark minimalist profiles, making it easy to merchandise in multiple frame styles."
+      },
+      {
+        "q": "Are smaller sizes like 12x16 or 16x24 inches available for PA-F02?",
+        "a": "Yes. Both 12x16 in and 16x24 in are standard trade sizes and retain the tall vertical grace of the curving stems."
+      }
+    ]
+  },
+  {
+    "code": "PA-F03",
+    "name": "Gilded Peony",
+    "slug": "pa-f03-gilded-peony",
+    "collection": "floral",
+    "collectionLabel": "Floral & Botanical",
+    "aspect": "portrait",
+    "ratioGroup": "portrait",
+    "width": 671,
+    "height": 1000,
+    "image": "/images/PA-F03.webp",
+    "framedReference": true,
+    "note": "White and blush peonies with gold-toned accents on charcoal grey",
+    "imageAlt": "Gilded Peony (PA-F03), a vertical hand-painted floral canvas showing soft white and pale blush peonies with textured gold-toned centres and metallic accents over layered charcoal and dove-grey brushwork",
+    "seoTitle": "Gilded Peony | White & Gold-Toned Floral Canvas PA-F03",
+    "metaDescription": "Hand-painted white and blush peony canvas PA-F03 with gold-toned metallic accents over charcoal grey. Studio-direct wholesale for designers and galleries.",
+    "palette": ["Soft White", "Pale Blush", "Dove Grey", "Charcoal", "Gold-Toned Metallic"],
+    "technique": "Expressive broad floral brushwork with stippled metallic stamens and foil accents",
+    "visualDescription": "Four generous white peonies tinted with soft blush unfold diagonally across layered blocks of charcoal, graphite, and dove grey. Textured gold-toned dots animate the flower centres, echoed by crisp metallic gold-toned foil accents scattered through the dark background washes.",
+    "procurementNote": "The reference photo is shown inside a champagne float frame for display context; standard trade delivery is unframed gallery-wrapped canvas on solid wood stretcher bars, with champagne or black outer frames quoted separately. Fits 16x24 in, 24x36 in, and 36x54 in directly.",
+    "recommendedSpaces": ["Luxury master bedrooms", "Upscale hotel suites", "Bridal and boutique retail", "Transitional dining rooms"],
+    "relatedSkus": ["PA-F06", "PA-F05", "PA-F02", "PA-A03"],
+    "artworkFaq": [
+      {
+        "q": "Does PA-F03 ship with the champagne float frame shown in the photo?",
+        "a": "No. Standard FOB pricing covers gallery-wrapped canvas stretched on solid wood stretcher bars ready to hang. Matching champagne outer float frames can be quoted separately."
+      },
+      {
+        "q": "Are the golden details genuine gold leaf or metallic accents?",
+        "a": "We apply gold-toned metallic foil accents and stippled metallic paint designed to hold a warm satin lustre indoors without tarnishing."
+      }
+    ]
+  },
+  {
+    "code": "PA-F04",
+    "name": "Porcelain Garden",
+    "slug": "pa-f04-porcelain-garden",
+    "collection": "floral",
+    "collectionLabel": "Floral & Botanical",
+    "aspect": "portrait",
+    "ratioGroup": "portrait",
+    "width": 763,
+    "height": 1000,
+    "image": "/images/PA-F04.webp",
+    "framedReference": false,
+    "note": "High-relief blue-grey, white, and charcoal sculpted botanical blooms",
+    "imageAlt": "Porcelain Garden (PA-F04), a vertical high-relief sculptural floral canvas covered with raised clay-like petals and leaves in muted slate blue-grey, chalk white, and charcoal on a textured light-grey ground",
+    "seoTitle": "Porcelain Garden | Sculpted 3D Floral Relief Canvas PA-F04",
+    "metaDescription": "High-relief 3D botanical painting PA-F04 with sculpted slate blue-grey, white, and charcoal blooms on light-grey canvas. Wholesale B2B studio direct.",
+    "palette": ["Slate Blue-Grey", "Chalk White", "Charcoal", "Light Pebble Grey"],
+    "technique": "Deep 3D sculpted petal relief individually built across an all-over pattern",
+    "visualDescription": "Dimensional rosettes, layered dahlias, and pointed leaves rise directly off a finely textured pebble-grey canvas in muted slate blue, chalk white, and dark charcoal. Unlike flat botanical prints, every petal curls upward with tangible wall-sculpture depth that shifts dramatically as daylight crosses the room.",
+    "procurementNote": "Ideal for buyers seeking tactile sculpture-like wall art in a restrained blue-grey and neutral scheme. Standard 12x16 in, 20x24 in, and 28x40 in sizes follow its 3:4 portrait proportion closely; gallery-wrapped stretched shipping is recommended to protect the raised relief.",
+    "recommendedSpaces": ["Boutique hotel bedrooms", "Spa reception areas", "Coastal and Scandinavian homes", "Design-led art galleries"],
+    "relatedSkus": ["PA-A08", "PA-F06", "PA-A02", "PA-F02"],
+    "artworkFaq": [
+      {
+        "q": "How is a deep-relief canvas like PA-F04 packed for export?",
+        "a": "Each stretched canvas receives protective surface separation, rigid corner guards, and export double-wall cartons so nothing presses against the raised petals in transit."
+      },
+      {
+        "q": "Can Porcelain Garden be produced in an all-white monochrome palette?",
+        "a": "Yes. On custom or project orders of 10+ assorted pieces, we can adapt the slate-blue and charcoal blooms to warm white, ivory, or soft sand tones."
+      }
+    ]
+  },
+  {
+    "code": "PA-F05",
+    "name": "Magnolia",
+    "slug": "pa-f05-magnolia",
+    "collection": "floral",
+    "collectionLabel": "Floral & Botanical",
+    "aspect": "square",
+    "ratioGroup": "square",
+    "width": 1000,
+    "height": 995,
+    "image": "/images/PA-F05.webp",
+    "framedReference": false,
+    "note": "Close-up square magnolia blossom with impasto teal, amber, and ivory petals",
+    "imageAlt": "Magnolia (PA-F05), a square close-up impasto painting of a single large magnolia bloom with sweeping white petals tinted in teal, amber, and blush around a thickly textured green and russet centre",
+    "seoTitle": "Magnolia | Square Close-Up Floral Oil Painting PA-F05",
+    "metaDescription": "Square close-up magnolia impasto painting PA-F05 with sweeping ivory petals washed in teal, amber, and blush. Studio-direct B2B wholesale MOQ 10.",
+    "palette": ["Ivory White", "Soft Teal", "Warm Amber", "Muted Blush", "Moss & Russet"],
+    "technique": "Sweeping impasto petal strokes surrounding a densely stippled sculptural pistil",
+    "visualDescription": "A single oversized magnolia fills the entire square frame edge to edge. Broad creamy petals carry painterly washes of soft teal, warm ochre, and muted terracotta in their folds, drawing the eye inward to a heavily stippled conical centre of moss green, burnt sienna, and gold.",
+    "procurementNote": "Because the composition is a true 1:1 square, 20x20 in is on our standard sheet while 30x30 in, 36x36 in, and 40x40 in deliver strong statement impact above beds or dining tables.",
+    "recommendedSpaces": ["Residential bedrooms and dressing rooms", "Boutique hotel guestrooms", "Floral-focused home galleries", "Conservatory dining areas"],
+    "relatedSkus": ["PA-F03", "PA-F06", "PA-F08", "PA-F01"],
+    "artworkFaq": [
+      {
+        "q": "What square sizes look best for Magnolia (PA-F05)?",
+        "a": "20x20 in works well for accent walls and retail shelves, while interior designers typically specify 30x30 in or 36x36 in so the single macro bloom feels bold above furniture."
+      },
+      {
+        "q": "Can PA-F05 be ordered unstretched in a tube for local framing?",
+        "a": "Yes. Because the impasto relief is concentrated at the centre and smoother across the sweeping outer petals, PA-F05 can ship either gallery-wrapped or rolled in a heavy-duty tube."
+      }
+    ]
+  },
+  {
+    "code": "PA-F06",
+    "name": "Golden Branch",
+    "slug": "pa-f06-golden-branch",
+    "collection": "floral",
+    "collectionLabel": "Floral & Botanical",
+    "aspect": "landscape",
+    "ratioGroup": "landscape",
+    "width": 1000,
+    "height": 844,
+    "image": "/images/PA-F06.webp",
+    "framedReference": false,
+    "note": "Sculpted white blossoms and gold-toned leaves on silver-grey impasto",
+    "imageAlt": "Golden Branch (PA-F06), a horizontal heavy-impasto botanical painting of raised white magnolia flowers and sculpted gold-toned leaves spreading along a dark brown branch over silver-grey textured paint",
+    "seoTitle": "Golden Branch | White & Gold Impasto Blossom Art PA-F06",
+    "metaDescription": "Horizontal 3D floral painting PA-F06 featuring sculpted white blossoms and gold-toned metallic leaves over silver-grey impasto. Wholesale B2B supply.",
+    "palette": ["Creamy White", "Warm Metallic Gold", "Silver-Grey", "Espresso Branch"],
+    "technique": "Sculpted 3D white flower petals and metallic gold-toned leaves over textured grey",
+    "visualDescription": "A dark branch sweeps from the right edge across a softly trowelled silver-grey sky, bursting into clusters of raised white blossoms and metallic gold-toned leaves. Thick impasto ridges outline every curled petal and stamen, pairing classical botanical elegance with contemporary gallery texture.",
+    "procurementNote": "One of our strongest crossover pieces for both retail galleries and hospitality guestrooms. The horizontal format matches 16x12 in on our standard list and scales cleanly to 30x24 in, 36x28 in, or 48x36 in above sofas and king beds.",
+    "recommendedSpaces": ["Boutique hotel headboards", "Formal dining rooms", "Upscale retail galleries", "Model-home living rooms"],
+    "relatedSkus": ["PA-F03", "PA-A03", "PA-F05", "PA-F04"],
+    "artworkFaq": [
+      {
+        "q": "Are the sides of Golden Branch painted for unframed gallery-wrap hanging?",
+        "a": "Yes. Standard gallery-wrapped delivery extends the silver-grey background and branch tones cleanly around the solid wood stretcher edges so it hangs straight out of the carton."
+      },
+      {
+        "q": "Can Golden Branch be painted in a wider 2:1 proportion for hotel headboards?",
+        "a": "Yes. Our painters can extend the horizontal branch composition for 48x24 in or 60x30 in headboards without stretching the blossoms."
+      }
+    ]
+  },
+  {
+    "code": "PA-F07",
+    "name": "Wisteria Cascade",
+    "slug": "pa-f07-wisteria-cascade",
+    "collection": "floral",
+    "collectionLabel": "Floral & Botanical",
+    "aspect": "portrait",
+    "ratioGroup": "portrait",
+    "width": 701,
+    "height": 1000,
+    "image": "/images/PA-F07.webp",
+    "framedReference": false,
+    "note": "Cascading impasto wisteria petals in magenta, saffron, and cobalt",
+    "imageAlt": "Wisteria Cascade (PA-F07), a vertical heavy-impasto floral painting of dense hanging petal clusters in magenta, rose pink, saffron yellow, emerald green, and cobalt cascading against a pale blue-grey background",
+    "seoTitle": "Wisteria Cascade | Colourful Impasto Floral Art PA-F07",
+    "metaDescription": "Vertical heavy-impasto wisteria painting PA-F07 with dense raised petals in magenta, rose, saffron, and cobalt. Direct wholesale supply from our China studio.",
+    "palette": ["Magenta", "Rose Pink", "Saffron Yellow", "Leaf Green", "Cobalt & Mist"],
+    "technique": "Dense layered palette-knife petal dabs built in cascading vertical ribbons",
+    "visualDescription": "Hundreds of individual knife-loaded petals spill down from a dark overhanging branch at the top, weaving magenta, blush pink, lemon yellow, crimson, leaf green, and cobalt into hanging curtains of colour. A pale misty blue-grey opening at the bottom right gives the saturated relief breathing room.",
+    "procurementNote": "A high-impact colour anchor for independent art galleries and sunlit residential spaces. Fits standard portrait dimensions including 16x24 in, 20x24 in, 24x36 in, and 28x40 in cleanly.",
+    "recommendedSpaces": ["Independent art galleries", "Sunrooms and conservatories", "Eclectic residential interiors", "Boutique cafe walls"],
+    "relatedSkus": ["PA-F01", "PA-L05", "PA-L03", "PA-A01"],
+    "artworkFaq": [
+      {
+        "q": "How consistent are bright multi-colour pieces like PA-F07 across repeat orders?",
+        "a": "Every piece is painted by hand so brushwork has natural artistic character, while we match overall palette distribution and send natural daylight inspection photos before export packing."
+      },
+      {
+        "q": "Can Wisteria Cascade be ordered as part of an assorted 10-piece wholesale batch?",
+        "a": "Yes. Our MOQ is 10 pieces total per order and you can freely mix PA-F07 with abstract, botanical, and landscape SKUs across different sizes."
+      }
+    ]
+  },
+  {
+    "code": "PA-F08",
+    "name": "Lotus Garden",
+    "slug": "pa-f08-lotus-garden",
+    "collection": "floral",
+    "collectionLabel": "Floral & Botanical",
+    "aspect": "portrait",
+    "ratioGroup": "portrait",
+    "width": 660,
+    "height": 1000,
+    "image": "/images/PA-F08.webp",
+    "framedReference": true,
+    "note": "Cream-yellow lotus blooms and lush green leaves on soft celadon-white",
+    "imageAlt": "Lotus Garden (PA-F08), a vertical botanical painting of pale cream-yellow lotus flowers with crimson centres rising among broad lime, olive, and emerald leaves against a light celadon-mint background",
+    "seoTitle": "Lotus Garden | Green & Cream Botanical Canvas PA-F08",
+    "metaDescription": "Vertical green and cream lotus botanical painting PA-F08 on a soft celadon background. Studio-direct wholesale for galleries, frame shops, and interior projects.",
+    "palette": ["Celadon Mist", "Cream Yellow", "Lime Green", "Emerald Leaf", "Crimson Accent"],
+    "technique": "Expressive layered brushwork with thick opaque leaf and petal highlights",
+    "visualDescription": "Soft cream-yellow lotus blooms punctuated by crimson centres rise through broad layered leaves of lime, chartreuse, and emerald over a light celadon-ivory wash. The airy vertical rhythm brings fresh botanical colour to bright rooms without feeling heavy or overly formal.",
+    "procurementNote": "Shown in our studio photo with a slim matte black float frame for display context; standard delivery is unframed gallery-wrapped stretched canvas ready to hang, with black or oak outer float frames quoted separately. Matches 16x24 in, 24x36 in, and 36x54 in standard trade sizes.",
+    "recommendedSpaces": ["Garden rooms and sun-lit dining areas", "Wellness and boutique spa interiors", "Resort guestrooms", "Frame shop botanical collections"],
+    "relatedSkus": ["PA-A08", "PA-F05", "PA-A05", "PA-F06"],
+    "artworkFaq": [
+      {
+        "q": "Is the black frame visible in the PA-F08 photograph included as standard?",
+        "a": "No. Standard delivery is gallery-wrapped canvas on solid wood stretcher bars without an outer frame. Matte black, champagne, or natural oak float frames can be quoted separately."
+      },
+      {
+        "q": "Can frame shops order PA-F08 unstretched in tubes?",
+        "a": "Yes. PA-F08 has moderate painterly brushwork that rolls cleanly inside protective tubes for local stretching and framing."
+      }
+    ]
+  },
+  {
+    "code": "PA-A05",
+    "name": "Birch Forest Path",
+    "slug": "pa-a05-birch-forest-path",
+    "collection": "landscape",
+    "collectionLabel": "Landscape & City",
+    "aspect": "portrait",
+    "ratioGroup": "portrait",
+    "width": 709,
+    "height": 1000,
+    "image": "/images/PA-A05.webp",
+    "framedReference": false,
+    "note": "Impasto white-birch woodland path in emerald, teal, and sunlit yellow",
+    "imageAlt": "Birch Forest Path (PA-A05), a vertical palette-knife landscape painting of a sunlit golden-white dirt path winding between white-barked birch trees draped in thick emerald, teal, and yellow foliage under a pale blue sky",
+    "seoTitle": "Birch Forest Path | Green Woodland Impasto Canvas PA-A05",
+    "metaDescription": "Vertical palette-knife birch forest landscape PA-A05 with emerald, teal, and sunlit yellow foliage. Direct wholesale hand-painted canvas MOQ 10.",
+    "palette": ["Emerald Green", "Teal Foliage", "Sunlit Yellow", "Birch White", "Pale Sky Blue"],
+    "technique": "Thick palette-knife foliage dabs and scraped white-and-black birch bark texture",
+    "visualDescription": "Tall white-barked birch trunks frame a winding sunlit trail that leads the eye into a pale sky-blue clearing. Heavy knife strokes build layered emerald, deep teal, and bright yellow leaves along both sides of the path, bringing crisp depth and outdoor freshness to vertical wall spaces.",
+    "procurementNote": "Note that PA-A05 retains its original studio SKU while sitting in our Landscape & City collection for accurate buyer discovery. Fits 20x24 in, 24x36 in, 28x40 in, and 36x54 in portrait trade formats.",
+    "recommendedSpaces": ["Residential living rooms and studies", "Lodge and nature-resort suites", "Independent art galleries", "Healthcare and wellness waiting areas"],
+    "relatedSkus": ["PA-L03", "PA-L04", "PA-L05", "PA-F08"],
+    "artworkFaq": [
+      {
+        "q": "Why does Birch Forest Path carry SKU PA-A05?",
+        "a": "PA-A05 is its permanent studio production code kept consistent for repeat wholesale orders, while we classify it under Landscape & City so buyers can compare it directly beside our other woodland paintings."
+      },
+      {
+        "q": "What sizes work best for PA-A05?",
+        "a": "24x36 in and 28x40 in are the most requested wholesale dimensions, giving the birch canopy enough vertical height to breathe."
+      }
+    ]
+  },
+  {
+    "code": "PA-L01",
+    "name": "Rainy Boulevard",
+    "slug": "pa-l01-rainy-boulevard",
+    "collection": "landscape",
+    "collectionLabel": "Landscape & City",
+    "aspect": "landscape",
+    "ratioGroup": "panoramic",
+    "width": 1000,
+    "height": 500,
+    "image": "/images/PA-L01.webp",
+    "framedReference": false,
+    "note": "Panoramic autumn park boulevard with glowing streetlamps and wet reflections",
+    "imageAlt": "Rainy Boulevard (PA-L01), a wide panoramic palette-knife painting of a rain-slick park walkway lined with glowing streetlamps, walking figures, and canopies of autumn gold and cobalt-blue impasto foliage",
+    "seoTitle": "Rainy Boulevard | Panoramic Autumn Park Painting PA-L01",
+    "metaDescription": "Wide 2:1 panoramic impasto canvas PA-L01 showing glowing streetlamps, walking figures, and autumn gold-and-blue foliage reflected on wet pavement. Wholesale direct.",
+    "palette": ["Autumn Gold", "Cobalt Blue", "Burnt Sienna", "Lamp Warm White", "Deep Espresso"],
+    "technique": "Expressive mosaic palette-knife strokes for leaves and vertical wet-pavement reflections",
+    "visualDescription": "A rain-washed park walkway draws the eye down a row of glowing black streetlamps toward figures strolling beneath canopies of golden-yellow and cobalt-blue foliage. Thick knife strokes mirror the amber light down the slick pavement, turning a long horizontal wall into a focal vista.",
+    "procurementNote": "Exact 2:1 panoramic proportion matching our standard 60x30 in size as well as 40x20 in and 48x24 in custom panoramic runs. A consistent retail seller for European and North American galleries stocking impressionistic city and park scenes.",
+    "recommendedSpaces": ["Wide living room feature walls", "Hospitality dining lounges", "European & North American art galleries", "Executive corridors"],
+    "relatedSkus": ["PA-L07", "PA-L02", "PA-L04", "PA-L08"],
+    "artworkFaq": [
+      {
+        "q": "Which standard trade size matches PA-L01's wide 2:1 frame?",
+        "a": "60x30 inches is on our 14-size standard trade sheet and preserves the full perspective of the lamp-lit walkway. We also paint 48x24 in and 58x29 in on request."
+      },
+      {
+        "q": "Can Rainy Boulevard be paired with Night Street (PA-L07) in the same gallery collection?",
+        "a": "Yes. Both share the same luminous wet-pavement palette-knife language, with PA-L01 anchoring wide horizontal walls and PA-L07 fitting narrow vertical walls."
+      }
+    ]
+  },
+  {
+    "code": "PA-L02",
+    "name": "Autumn Lake",
+    "slug": "pa-l02-autumn-lake",
+    "collection": "landscape",
+    "collectionLabel": "Landscape & City",
+    "aspect": "square",
+    "ratioGroup": "square",
+    "width": 1000,
+    "height": 931,
+    "image": "/images/PA-L02.webp",
+    "framedReference": false,
+    "note": "Vibrant palette-knife trees mirrored across a silver-white lake",
+    "imageAlt": "Autumn Lake (PA-L02), a square impasto landscape painting of tall trees painted in crimson, sky blue, amber, and violet lining both sides of a bright white-and-silver lake reflection",
+    "seoTitle": "Autumn Lake | Square Reflected Woodland Painting PA-L02",
+    "metaDescription": "Square palette-knife woodland reflection canvas PA-L02 in crimson, sky blue, amber, violet, and silver-white water. Studio-direct wholesale B2B supply.",
+    "palette": ["Crimson Red", "Sky Blue", "Amber Gold", "Violet", "Silver-White"],
+    "technique": "Upward vertical knife strokes for tree crowns and crisp horizontal water ripples",
+    "visualDescription": "Rows of densely painted trees in crimson, turquoise blue, golden yellow, and violet flank a bright central waterway that opens toward an overcast silver sky. Thick horizontal dabs of titanium white break the mirrored reflections across the lower half, anchoring the bright foliage in a calm, luminous centre.",
+    "procurementNote": "Near-square proportions suit 20x20 in standard wholesale orders and larger 30x30 in or 36x36 in statement pieces for residential dining rooms and gallery walls.",
+    "recommendedSpaces": ["Residential dining rooms", "Independent art galleries", "Boutique hotel suites", "Modern transitional living rooms"],
+    "relatedSkus": ["PA-L06", "PA-L01", "PA-L03", "PA-L04"],
+    "artworkFaq": [
+      {
+        "q": "Can Autumn Lake be adapted to a wider rectangle like 48x24 inches?",
+        "a": "Yes. Our painters can widen the tree-lined shore and central water reflection proportionally by hand if your wall requires a landscape format."
+      },
+      {
+        "q": "How does our studio verify colour vibrancy before shipping PA-L02?",
+        "a": "We photograph completed paintings under natural daylight and share inspection images with you before corner-protected export packing."
+      }
+    ]
+  },
+  {
+    "code": "PA-L03",
+    "name": "Forest Canopy",
+    "slug": "pa-l03-forest-canopy",
+    "collection": "landscape",
+    "collectionLabel": "Landscape & City",
+    "aspect": "portrait",
+    "ratioGroup": "portrait",
+    "width": 741,
+    "height": 1000,
+    "image": "/images/PA-L03.webp",
+    "framedReference": false,
+    "note": "Tall woodland trunks with dappled ochre, violet, and blue-green impasto",
+    "imageAlt": "Forest Canopy (PA-L03), a vertical impasto woodland painting of tall reddish-brown tree trunks rising through dappled golden-yellow, lilac, and green leaves over a bright blue-and-yellow petal-strewn forest floor",
+    "seoTitle": "Forest Canopy | Vertical Woodland Impasto Painting PA-L03",
+    "metaDescription": "Vertical textured forest painting PA-L03 with tall tree trunks, golden-ochre canopy, and blue-green dappled ground. Direct wholesale for galleries and hospitality.",
+    "palette": ["Golden Ochre", "Soft Lilac", "Teal Blue", "Forest Green", "Plum Bark"],
+    "technique": "Richly loaded palette-knife leaf dabs over dark textured tree trunks",
+    "visualDescription": "Slender plum-brown trunks climb across the vertical canvas, dividing a canopy of sunlit yellow, pale violet, and green knife strokes from a vividly dappled blue-green woodland floor. Heavy paint clusters catch natural light across both the leaves and fallen blossoms.",
+    "procurementNote": "Matches portrait trade sizes including 12x16 in, 20x24 in, 24x36 in, and 28x40 in cleanly. Works particularly well in hospitality corridors and bright living rooms looking for organic colour without harsh contrast.",
+    "recommendedSpaces": ["Boutique resort guestrooms", "Bright residential hallways", "Art galleries and gift boutiques", "Country-modern interiors"],
+    "relatedSkus": ["PA-A05", "PA-L05", "PA-L04", "PA-F07"],
+    "artworkFaq": [
+      {
+        "q": "What is the minimum order if I want PA-L03 in two different sizes?",
+        "a": "Our wholesale MOQ is 10 paintings total per order. You can mix two sizes of PA-L03 with eight other designs from any collection."
+      },
+      {
+        "q": "Does PA-L03 arrive ready to hang?",
+        "a": "Yes. Standard delivery is hand-stretched over kiln-dried solid wood bars with gallery-wrapped painted edges and metal hanging hardware mounted on the back."
+      }
+    ]
+  },
+  {
+    "code": "PA-L04",
+    "name": "Canopy of Colour",
+    "slug": "pa-l04-canopy-of-colour",
+    "collection": "landscape",
+    "collectionLabel": "Landscape & City",
+    "aspect": "landscape",
+    "ratioGroup": "panoramic",
+    "width": 1000,
+    "height": 516,
+    "image": "/images/PA-L04.webp",
+    "framedReference": false,
+    "note": "Panoramic upward treetop view in emerald, cobalt, gold, and violet impasto",
+    "imageAlt": "Canopy of Colour (PA-L04), a wide panoramic palette-knife painting looking upward through thick emerald, sky-blue, golden-yellow, and violet treetops framing a pale open sky in the centre",
+    "seoTitle": "Canopy of Colour | Panoramic Forest Impasto Art PA-L04",
+    "metaDescription": "Wide panoramic treetop impasto canvas PA-L04 with thick emerald, cobalt, gold, and violet foliage framing open sky. Direct B2B wholesale in 60x30 in and custom widths.",
+    "palette": ["Emerald Green", "Sky Cobalt", "Saffron Gold", "Orchid Violet", "Mist White"],
+    "technique": "Heavy upward-swept knife foliage with thick protruding impasto edges",
+    "visualDescription": "Painted from an upward forest perspective, dark slender branches lift thick mounds of emerald, sky blue, amber yellow, and orchid purple foliage around a luminous central break of pale sky. The wide 2:1 horizon lets colour flow across the wall without closing in the room.",
+    "procurementNote": "Built for 2:1 panoramic spaces such as 60x30 in (standard trade size) or 48x24 in custom runs above sofas, hotel beds, and lobby seating.",
+    "recommendedSpaces": ["Hotel lobby and lounge seating", "Open-plan living rooms", "Contemporary landscape galleries", "Healthcare and hospitality suites"],
+    "relatedSkus": ["PA-L01", "PA-A05", "PA-L03", "PA-A07"],
+    "artworkFaq": [
+      {
+        "q": "How does PA-L04 compare with PA-L01 for a wide 60x30 inch wall?",
+        "a": "PA-L04 is purely botanical and bright with an open pale centre, making it feel lighter in modern rooms, whereas PA-L01 adds warm architectural streetlamps and deeper evening contrast."
+      },
+      {
+        "q": "Can we request a custom 2-panel diptych version of PA-L04?",
+        "a": "Yes. Wide forest canopies split naturally into two matching gallery-wrapped panels on custom specification orders."
+      }
+    ]
+  },
+  {
+    "code": "PA-L05",
+    "name": "Blossom Tree",
+    "slug": "pa-l05-blossom-tree",
+    "collection": "landscape",
+    "collectionLabel": "Landscape & City",
+    "aspect": "portrait",
+    "ratioGroup": "portrait",
+    "width": 667,
+    "height": 1000,
+    "image": "/images/PA-L05.webp",
+    "framedReference": false,
+    "note": "Sculpted multicolour tree canopy on textured sky-blue and ivory",
+    "imageAlt": "Blossom Tree (PA-L05), a vertical textured impasto painting of a single dark tree crowned with thick sculpted petals in yellow, pink, crimson, white, and sky blue over blocky ivory and soft blue brushwork",
+    "seoTitle": "Blossom Tree | Vertical Textured Tree Canvas PA-L05",
+    "metaDescription": "Vertical palette-knife tree painting PA-L05 with sculpted yellow, pink, crimson, and white petals over soft blue and ivory. Studio-direct wholesale MOQ 10.",
+    "palette": ["Sky Blue", "Warm Ivory", "Butter Yellow", "Rose Pink", "Crimson & Bark"],
+    "technique": "Heavy sculpted knife petals dotted individually across a dark textured trunk",
+    "visualDescription": "A rooted dark-barked tree opens into a wide crown of raised individual knife petals in butter yellow, soft pink, crimson, white, and cerulean blue. Behind the branches, broad rectangular strokes transition from cool blue at the bottom and top into a warm ivory glow behind the trunk.",
+    "procurementNote": "Standard 2:3 vertical proportions match 16x24 in, 24x36 in, and 36x54 in trade sizes cleanly. A steady retail turner for physical galleries and framing shops seeking approachable, cheerful impasto texture.",
+    "recommendedSpaces": ["Family-focused art galleries", "Bright bedrooms and nurseries", "Custom frame shops", "Casual hospitality dining"],
+    "relatedSkus": ["PA-F01", "PA-L03", "PA-F07", "PA-A05"],
+    "artworkFaq": [
+      {
+        "q": "How is PA-L05 different from Blossom Mosaic (PA-F01)?",
+        "a": "PA-L05 is a vertical portrait featuring colourful scattered petals over a soft blue-and-ivory sky, whereas PA-F01 is a square composition with pure white sculpted blossoms over a richer amber-to-cobalt woven background."
+      },
+      {
+        "q": "Are smaller gift-sized canvases like 11x14 or 12x16 inches available?",
+        "a": "Yes. Both 11x14 in and 12x16 in are included in our 14 standard trade sizes."
+      }
+    ]
+  },
+  {
+    "code": "PA-L06",
+    "name": "City Lights",
+    "slug": "pa-l06-city-lights",
+    "collection": "landscape",
+    "collectionLabel": "Landscape & City",
+    "aspect": "square",
+    "ratioGroup": "square",
+    "width": 1000,
+    "height": 944,
+    "image": "/images/PA-L06.webp",
+    "framedReference": false,
+    "note": "Abstract urban skyline reflected in cobalt, ochre, crimson, and bright white",
+    "imageAlt": "City Lights (PA-L06), a square abstract cityscape impasto painting of towering vertical knife strokes in cobalt blue, golden yellow, crimson, charcoal, and bright white mirrored across still pale water",
+    "seoTitle": "City Lights | Abstract Skyline Impasto Painting PA-L06",
+    "metaDescription": "Square abstract skyline reflection canvas PA-L06 in cobalt blue, saffron yellow, crimson, charcoal, and bright white. Wholesale hand-painted art from our studio.",
+    "palette": ["Bright White", "Cobalt Blue", "Saffron Yellow", "Charcoal", "Crimson Accent"],
+    "technique": "Sharp vertical palette-knife architectural strokes with fine linear water drips",
+    "visualDescription": "Tall vertical knife pulls build an abstracted metropolitan skyline in cobalt, saffron yellow, burnt sienna, crimson, and charcoal around a dazzling white central highlight. Beneath the crisp horizontal shoreline, slender vertical drips and scraped lines mirror the towers across a pale silver-grey expanse.",
+    "procurementNote": "Our studio reference canvas is near-square (matching 20x20 in standard and 30x30 in or 36x36 in custom squares). If your project calls for a wider horizontal skyline such as 48x24 in or 60x30 in, our painters recompose the skyline width by hand on request.",
+    "recommendedSpaces": ["Urban apartments and lofts", "Corporate offices and boardrooms", "City-centre boutique hotels", "Contemporary art galleries"],
+    "relatedSkus": ["PA-L07", "PA-L02", "PA-A07", "PA-A01"],
+    "artworkFaq": [
+      {
+        "q": "Is City Lights (PA-L06) painted square or panoramic?",
+        "a": "The studio reference shown here is near-square (ideal for 20x20, 30x30, or 36x36 inches). For wide urban walls, we also paint custom horizontal proportions such as 48x24 or 60x30 inches by hand."
+      },
+      {
+        "q": "Can we order City Lights with an optional black outer float frame?",
+        "a": "Yes. Standard delivery is unframed gallery-wrapped canvas ready to hang, and matte black outer float framing can be quoted separately to sharpen the architectural edge."
+      }
+    ]
+  },
+  {
+    "code": "PA-L07",
+    "name": "Night Street",
+    "slug": "pa-l07-night-street",
+    "collection": "landscape",
+    "collectionLabel": "Landscape & City",
+    "aspect": "portrait",
+    "ratioGroup": "portrait",
+    "width": 681,
+    "height": 1000,
+    "image": "/images/PA-L07.webp",
+    "framedReference": false,
+    "note": "Vertical rainy European streetscape with glowing lamps and umbrellas",
+    "imageAlt": "Night Street (PA-L07), a vertical palette-knife cityscape of a rain-slick European street at twilight with glowing warm streetlamps, figures walking under umbrellas with a small dog, and cobalt-and-crimson reflections",
+    "seoTitle": "Night Street | Vertical Rainy Cityscape Painting PA-L07",
+    "metaDescription": "Vertical impasto rainy streetscape canvas PA-L07 with glowing streetlamps, umbrellas, and luminous wet reflections. Direct wholesale MOQ 10 assorted.",
+    "palette": ["Twilight Cobalt", "Lamp Amber", "Crimson Red", "Teal Reflection", "Charcoal"],
+    "technique": "Crisp angled mosaic knife strokes across architecture, sky, and wet reflections",
+    "visualDescription": "Warm streetlamps illuminate a rainy European side street framed by wrought-iron balconies and cobalt twilight clouds. Figures carrying umbrellas stroll past a small dog into the misty distance while angled knife strokes pull amber, teal, and crimson light down the rain-slick cobblestones.",
+    "procurementNote": "Clean 2:3 vertical proportions match standard trade sizes 16x24 in, 24x36 in, and 36x54 in. Popular with brick-and-mortar galleries across Europe, the UK, and North America alongside Rainy Boulevard (PA-L01).",
+    "recommendedSpaces": ["Independent art galleries", "European-style bistros and cafes", "Boutique hotel lobbies", "Residential entryways"],
+    "relatedSkus": ["PA-L01", "PA-L06", "PA-L02", "PA-L08"],
+    "artworkFaq": [
+      {
+        "q": "Can PA-L07 ship rolled unstretched for our local frame shop?",
+        "a": "Yes. Unstretched rolled canvases ship inside protective tubes to reduce air freight volume weight, or you can order standard gallery-wrapped stretched canvases ready to hang."
+      },
+      {
+        "q": "What lead time should we plan for an assorted gallery order including PA-L07?",
+        "a": "Typical production runs 15 to 25 days depending on quantity and current painter schedules, confirmed in writing before any deposit."
+      }
+    ]
+  },
+  {
+    "code": "PA-L08",
+    "name": "Sunset Wave",
+    "slug": "pa-l08-sunset-wave",
+    "collection": "landscape",
+    "collectionLabel": "Landscape & City",
+    "aspect": "landscape",
+    "ratioGroup": "panoramic",
+    "width": 1000,
+    "height": 514,
+    "image": "/images/PA-L08.webp",
+    "framedReference": true,
+    "note": "Panoramic coastal seascape with sculpted white waves under sunset clouds",
+    "imageAlt": "Sunset Wave (PA-L08), a wide panoramic seascape painting with heavy sculpted white and peach cresting ocean waves rolling onto shore beneath dramatic violet clouds and a warm amber sunset horizon",
+    "seoTitle": "Sunset Wave | Panoramic Textured Seascape Canvas PA-L08",
+    "metaDescription": "Wide 2:1 panoramic ocean wave impasto painting PA-L08 under amber sunset clouds. Standard 60x30 in and custom coastal project sizes. Studio-direct B2B.",
+    "palette": ["Deep Ocean Teal", "Sculpted Foam White", "Sunset Amber", "Storm Violet", "Warm Peach"],
+    "technique": "Smooth blended atmospheric sky contrasted against heavy palette-knife sea foam",
+    "visualDescription": "Dramatic violet and amber sunset clouds glow softly over a dark teal ocean, breaking into thick, sculpted ridges of white and peach-tinted surf across the foreground. The contrast between the softly brushed sky and tactile raised wave crests gives the wide horizon genuine physical energy.",
+    "procurementNote": "Shown in our studio photo with a slim matte black float frame for display context; standard trade delivery is unframed gallery-wrapped canvas on solid wood stretcher bars, with black or oak outer float frames quoted separately. Matches 60x30 in standard and 48x24 in custom panoramic sizes.",
+    "recommendedSpaces": ["Coastal hotel suites and lobbies", "Oceanfront residential interiors", "Wide sofa and king-bed walls", "Coastal art galleries"],
+    "relatedSkus": ["PA-L01", "PA-L04", "PA-A02", "PA-L02"],
+    "artworkFaq": [
+      {
+        "q": "Is the matte black outer frame shown on PA-L08 included in standard pricing?",
+        "a": "No. The black float frame is shown for display reference. Standard delivery is gallery-wrapped stretched canvas ready to hang, and matte black, champagne, or oak float frames are quoted separately."
+      },
+      {
+        "q": "Can Sunset Wave be produced for a coastal hotel corridor or guestroom roll-out?",
+        "a": "Yes. Send your room count, canvas dimensions, and target delivery window for confirmed painter scheduling, paid sample timing, and FOB Shenzhen or Shanghai pricing."
+      }
+    ]
+  }
+]
