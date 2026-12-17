@@ -173,12 +173,17 @@ for (const urlPath of expectedPaths) {
   // GA4 Consent Mode v2 invariant check when configured
   if (GA4_ID) {
     assert(html.includes(`data-ga4-id="${GA4_ID}"`), `Missing GA4 dataset attribute on ${urlPath}`);
+    assert(html.includes(`data-canonical-path="${urlPath}"`), `Missing canonical-path dataset attribute on ${urlPath}`);
     assert(html.includes("analytics_storage:'denied'") && html.includes("region:['AT'"), `Missing EEA Consent Mode v2 default on ${urlPath}`);
-    assert(html.includes("page_location:location.origin+location.pathname"), `Missing query-stripped page_location in GA4 config on ${urlPath}`);
+    assert(html.includes("page_location:location.origin+cp") && html.includes("page_referrer:cr"), `Missing canonical page_location/page_referrer sanitization in GA4 config on ${urlPath}`);
     assert(html.includes('id="consent-bar"'), `Missing consent bar markup on ${urlPath}`);
   } else {
     assert(!html.includes("googletagmanager.com"), `Unexpected gtag.js reference while GA4 disabled on ${urlPath}`);
   }
+  assert(
+    html.includes('data-room-living="/images/rooms/room-living.webp?v='),
+    `Missing fingerprinted room preview dataset on ${urlPath}`
+  );
 
   // Verify OG image width/height match actual WebP file on disk
   if (ogImgMatch && ogWMatch && ogHMatch) {
@@ -215,6 +220,17 @@ for (const urlPath of expectedPaths) {
       assert(Array.isArray(parsed["@graph"]) && parsed["@graph"].length >= 3, `Incomplete @graph on ${urlPath}`);
     } catch (err) {
       assert(false, `Invalid JSON-LD on ${urlPath}: ${err.message}`);
+    }
+  }
+
+  // Parse-check EVERY inline <script> (excluding application/ld+json) to mechanically prevent JS syntax errors
+  for (const sm of html.matchAll(/<script(?:\s+[^>]*)?>([\s\S]*?)<\/script>/g)) {
+    const tagOpen = sm[0].slice(0, sm[0].indexOf(">") + 1);
+    if (tagOpen.includes("application/ld+json") || tagOpen.includes("src=")) continue;
+    try {
+      new Function(sm[1]);
+    } catch (err) {
+      assert(false, `Inline <script> JS syntax error on ${urlPath}: ${err.message}`);
     }
   }
 
@@ -256,10 +272,14 @@ for (const urlPath of expectedPaths) {
   }
 }
 
-// Verify 404.html links, fonts, and same-page anchors
+// Verify 404.html links, fonts, zero GA4 (prevents unknown-path PII tracking), and same-page anchors
 const html404 = fs.readFileSync(path.join(PUBLIC_DIR, "404.html"), "utf8");
 checkSamePageAnchors(html404, "/404.html");
 assert(!/fonts\.googleapis\.com|fonts\.gstatic\.com/i.test(html404), "External Google Fonts remaining on /404.html");
+assert(
+  !html404.includes("data-ga4-id=") && !html404.includes("gtag(") && (!GA4_ID || !html404.includes(GA4_ID)),
+  "/404.html must NOT load GA4 so arbitrary unknown URLs cannot leak PII into analytics"
+);
 for (const m of html404.matchAll(/(?:href|src)="(\/[^"]*)"/g)) {
   const target = m[1];
   if (target.startsWith("/api/")) continue;
@@ -349,8 +369,18 @@ assert(
 );
 
 const appJs = fs.readFileSync(path.join(PUBLIC_DIR, "app.js"), "utf8");
+try {
+  new Function(appJs);
+} catch (err) {
+  assert(false, `public/app.js syntax error: ${err.message}`);
+}
 assert(!appJs.includes("sourceUrl: window.location.href"), "app.js must not send raw window.location.href as sourceUrl");
 assert(appJs.includes("sourceUrl: cleanPageUrl()"), "app.js must send query-stripped cleanPageUrl() as sourceUrl");
+
+const workerSrc = fs.readFileSync(path.join(ROOT, "src", "worker.js"), "utf8");
+for (const p of expectedPaths) {
+  assert(workerSrc.includes(`"${p}"`), `src/worker.js KNOWN_CANONICAL_PATHS missing ${p}`);
+}
 
 const compiledCss = fs.readFileSync(path.join(PUBLIC_DIR, "styles.css"), "utf8");
 assert(
@@ -568,107 +598,184 @@ async function runWorkerTests() {
 
     const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-    // Scenario 1: Email succeeds + KV backup succeeds (200)
-    const kvStore1 = new Map();
-    let sentMail1 = null;
-    const envSuccess = {
-      ASSETS: baseAssets,
-      TURNSTILE_SECRET: "mock-secret",
-      EMAIL: {
-        async send(msg) {
-          sentMail1 = msg;
-          return { messageId: "mock-msg-1" };
-        },
-      },
-      INQUIRY_BACKUPS: {
-        async put(k, v, opts) {
-          kvStore1.set(k, { value: JSON.parse(v), opts });
-        },
-      },
-    };
-    const rOk = await workerModule.fetch(
-      new Request("https://impastocanvas.com/api/inquiry", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(validPayload),
-      }),
-      envSuccess
-    );
-    const jOk = await rOk.json();
-    assert(rOk.status === 200 && jOk.ok === true && jOk.persisted === true, `Email+KV success failed: ${rOk.status} ${JSON.stringify(jOk)}`);
-    assert(UUID_RE.test(jOk.submissionId), `Invalid UUID4 submissionId: ${jOk.submissionId}`);
-    assert(kvStore1.size === 1, `Expected 1 KV record, got ${kvStore1.size}`);
-    const [kvKey1, kvEntry1] = [...kvStore1.entries()][0] || [];
-    assert(kvKey1 && kvKey1.endsWith(`:${jOk.submissionId}`), `Unexpected KV key format: ${kvKey1}`);
-    assert(kvEntry1?.opts?.expirationTtl === 7_776_000, `Expected 90d TTL (7776000), got ${kvEntry1?.opts?.expirationTtl}`);
-    assert(kvEntry1?.value?.email_sent === true && kvEntry1?.value?.email_error === null, "KV record email_sent mismatch");
-    assert(
-      kvEntry1?.value?.sourceUrl === "https://impastocanvas.com/artworks/pa-a03-gilded-mosaic/",
-      `sourceUrl query/www not stripped: ${kvEntry1?.value?.sourceUrl}`
-    );
-    assert(sentMail1?.text?.includes(`Submission ID: ${jOk.submissionId}`), "Email text missing Submission ID");
+    function assertRecoverableKvRecord(kvEntry, expectedSubId, label) {
+      assert(kvEntry?.opts?.expirationTtl === 7_776_000, `${label}: Expected 90d TTL (7776000), got ${kvEntry?.opts?.expirationTtl}`);
+      const rec = kvEntry?.value;
+      assert(rec?.submissionId === expectedSubId, `${label}: KV record submissionId mismatch`);
+      assert(rec?.buyer?.name === validPayload.name, `${label}: KV record missing buyer.name`);
+      assert(rec?.buyer?.email === validPayload.email, `${label}: KV record missing buyer.email`);
+      assert(rec?.buyer?.company === validPayload.company, `${label}: KV record missing buyer.company`);
+      assert(rec?.buyer?.skus === validPayload.skus, `${label}: KV record missing buyer.skus`);
+      assert(rec?.message === validPayload.message, `${label}: KV record missing message`);
+      assert(
+        rec?.sourceUrl === "https://impastocanvas.com/artworks/pa-a03-gilded-mosaic/",
+        `${label}: sourceUrl query/www not stripped: ${rec?.sourceUrl}`
+      );
+    }
 
-    // Scenario 2: Email fails + KV backup succeeds (202 persisted fallback)
-    const kvStore2 = new Map();
-    const envEmailFail = {
-      ASSETS: baseAssets,
-      TURNSTILE_SECRET: "mock-secret",
-      EMAIL: {
-        async send() {
-          throw new Error("SMTP upstream timeout");
+    function createStrictKvStore() {
+      const store = new Map();
+      return {
+        store,
+        binding: {
+          async put(k, v, opts) {
+            if (store.has(k)) {
+              throw new Error(`429 KV same-key write contention on ${k}`);
+            }
+            store.set(k, { value: JSON.parse(v), opts });
+          },
         },
-      },
-      INQUIRY_BACKUPS: {
-        async put(k, v, opts) {
-          kvStore2.set(k, { value: JSON.parse(v), opts });
-        },
-      },
-    };
-    const rFallback = await workerModule.fetch(
-      new Request("https://impastocanvas.com/api/inquiry", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(validPayload),
-      }),
-      envEmailFail
-    );
-    const jFb = await rFallback.json();
-    assert(
-      rFallback.status === 202 && jFb.ok === true && jFb.persisted === true && jFb.emailSent === false,
-      `Email-fail KV-fallback expected 202 persisted: ${rFallback.status} ${JSON.stringify(jFb)}`
-    );
-    assert(UUID_RE.test(jFb.submissionId) && typeof jFb.message === "string" && jFb.message.includes("Ref:"), "Fallback missing ref message");
-    const [, kvEntry2] = [...kvStore2.entries()][0] || [];
-    assert(
-      kvEntry2?.value?.email_sent === false && kvEntry2?.value?.email_error === "SMTP upstream timeout",
-      `KV fallback record error mismatch: ${JSON.stringify(kvEntry2?.value)}`
-    );
+      };
+    }
 
-    // Scenario 3: Both Email and KV fail (502)
-    const envAllFail = {
-      ASSETS: baseAssets,
-      TURNSTILE_SECRET: "mock-secret",
-      EMAIL: {
-        async send() {
-          throw new Error("SMTP down");
-        },
-      },
-      INQUIRY_BACKUPS: {
-        async put() {
-          throw new Error("KV unavailable");
-        },
-      },
+    // Intercept logs during Worker inquiry tests to enforce ZERO PII / email leakage
+    const capturedLogs = [];
+    const origLog = console.log;
+    console.log = (...args) => {
+      capturedLogs.push(args.map((a) => String(a)).join(" "));
     };
-    const rFail = await workerModule.fetch(
-      new Request("https://impastocanvas.com/api/inquiry", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(validPayload),
-      }),
-      envAllFail
-    );
-    const jFail = await rFail.json();
-    assert(rFail.status === 502 && jFail.ok === false && jFail.persisted === false, `Total failure expected 502: ${rFail.status} ${JSON.stringify(jFail)}`);
+
+    try {
+      // Scenario 1: Email succeeds + Write-Ahead KV inquiry & separate status key succeed (200, zero same-key contention)
+      const kv1 = createStrictKvStore();
+      let sentMail1 = null;
+      let kvWrittenBeforeEmail = false;
+      const envSuccess = {
+        ASSETS: baseAssets,
+        TURNSTILE_SECRET: "mock-secret",
+        EMAIL: {
+          async send(msg) {
+            kvWrittenBeforeEmail = kv1.store.size === 1;
+            sentMail1 = msg;
+            return { messageId: "mock-msg-1" };
+          },
+        },
+        INQUIRY_BACKUPS: kv1.binding,
+      };
+      const rOk = await workerModule.fetch(
+        new Request("https://impastocanvas.com/api/inquiry", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(validPayload),
+        }),
+        envSuccess
+      );
+      const jOk = await rOk.json();
+      assert(rOk.status === 200 && jOk.ok === true && jOk.persisted === true, `Email+KV success failed: ${rOk.status} ${JSON.stringify(jOk)}`);
+      assert(kvWrittenBeforeEmail === true, "KV write-ahead backup MUST run BEFORE EMAIL.send()");
+      assert(UUID_RE.test(jOk.submissionId), `Invalid UUID4 submissionId: ${jOk.submissionId}`);
+      assert(kv1.store.size === 2, `Expected 2 distinct KV keys (inquiry + status), got ${kv1.store.size}`);
+      const inqKey1 = [...kv1.store.keys()].find((k) => k.startsWith("inquiry:") && k.endsWith(`:${jOk.submissionId}`));
+      const statKey1 = [...kv1.store.keys()].find((k) => k.startsWith("status:") && k.endsWith(`:${jOk.submissionId}`));
+      assert(Boolean(inqKey1 && statKey1), `Missing inquiry/status KV keys: ${[...kv1.store.keys()]}`);
+      assertRecoverableKvRecord(kv1.store.get(inqKey1), jOk.submissionId, "Scenario 1");
+      assert(kv1.store.get(statKey1)?.opts?.expirationTtl === 7_776_000, "Scenario 1 status TTL mismatch");
+      assert(kv1.store.get(statKey1)?.value?.email_sent === true && kv1.store.get(statKey1)?.value?.email_error === null, "KV status email_sent mismatch");
+      assert(sentMail1?.text?.includes(`Submission ID: ${jOk.submissionId}`), "Email text missing Submission ID");
+
+      // Scenario 2: Email throws with sensitive emails + unknown numeric sourceUrl + KV succeeds (202 + zero PII logs)
+      const kv2 = createStrictKvStore();
+      const envEmailFail = {
+        ASSETS: baseAssets,
+        TURNSTILE_SECRET: "mock-secret",
+        EMAIL: {
+          async send() {
+            throw new Error("SMTP rejected claire@mercer-studio.example / jayce@impastocanvas.com");
+          },
+        },
+        INQUIRY_BACKUPS: kv2.binding,
+      };
+      const rFallback = await workerModule.fetch(
+        new Request("https://impastocanvas.com/api/inquiry", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ...validPayload,
+            country: "secret@buyer-pii.test",
+            sourceUrl: "https://impastocanvas.com/artworks/13800000000/",
+          }),
+        }),
+        envEmailFail
+      );
+      const jFb = await rFallback.json();
+      assert(
+        rFallback.status === 202 && jFb.ok === true && jFb.persisted === true && jFb.emailSent === false,
+        `Email-fail KV-fallback expected 202 persisted: ${rFallback.status} ${JSON.stringify(jFb)}`
+      );
+      assert(UUID_RE.test(jFb.submissionId) && typeof jFb.message === "string" && jFb.message.includes("Ref:"), "Fallback missing ref message");
+      const inqKey2 = [...kv2.store.keys()].find((k) => k.startsWith("inquiry:"));
+      const statKey2 = [...kv2.store.keys()].find((k) => k.startsWith("status:"));
+      assert(kv2.store.get(inqKey2)?.value?.buyer?.email === validPayload.email, "Scenario 2 missing buyer email");
+      assert(kv2.store.get(inqKey2)?.opts?.expirationTtl === 7_776_000, "Scenario 2 inquiry TTL mismatch");
+      assert(kv2.store.get(statKey2)?.value?.email_sent === false && kv2.store.get(statKey2)?.value?.email_error_code === "email_send_failed", "KV fallback error_code mismatch");
+      assert(
+        !String(kv2.store.get(statKey2)?.value?.email_error || "").includes("@"),
+        `KV email_error leaked unredacted email: ${kv2.store.get(statKey2)?.value?.email_error}`
+      );
+
+      // Scenario 3: Email hangs indefinitely -> bounded timeout returns 202 AND write-ahead KV already saved complete lead
+      const kv3 = createStrictKvStore();
+      const envEmailHang = {
+        ASSETS: baseAssets,
+        TURNSTILE_SECRET: "mock-secret",
+        EMAIL_TIMEOUT_MS: 40,
+        EMAIL: {
+          send() {
+            return new Promise(() => {}); // never resolves
+          },
+        },
+        INQUIRY_BACKUPS: kv3.binding,
+      };
+      const rHang = await workerModule.fetch(
+        new Request("https://impastocanvas.com/api/inquiry", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(validPayload),
+        }),
+        envEmailHang
+      );
+      const jHang = await rHang.json();
+      assert(rHang.status === 202 && jHang.ok === true && jHang.persisted === true, `Hung email expected 202 persisted, got ${rHang.status}`);
+      const inqKey3 = [...kv3.store.keys()].find((k) => k.startsWith("inquiry:"));
+      const statKey3 = [...kv3.store.keys()].find((k) => k.startsWith("status:"));
+      assertRecoverableKvRecord(kv3.store.get(inqKey3), jHang.submissionId, "Scenario 3 (Hang)");
+      assert(kv3.store.get(statKey3)?.value?.email_error_code === "email_timeout", `Hung email expected email_timeout, got ${kv3.store.get(statKey3)?.value?.email_error_code}`);
+
+      // Scenario 4: Both Email and KV fail (502)
+      const envAllFail = {
+        ASSETS: baseAssets,
+        TURNSTILE_SECRET: "mock-secret",
+        EMAIL: {
+          async send() {
+            throw new Error("SMTP down for inquiry@forms.impastocanvas.com");
+          },
+        },
+        INQUIRY_BACKUPS: {
+          async put() {
+            throw new Error("KV unavailable");
+          },
+        },
+      };
+      const rFail = await workerModule.fetch(
+        new Request("https://impastocanvas.com/api/inquiry", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(validPayload),
+        }),
+        envAllFail
+      );
+      const jFail = await rFail.json();
+      assert(rFail.status === 502 && jFail.ok === false && jFail.persisted === false, `Total failure expected 502: ${rFail.status} ${JSON.stringify(jFail)}`);
+    } finally {
+      console.log = origLog;
+    }
+
+    // Zero-PII observability log assertion across all 4 scenarios (including unknown numeric path /artworks/13800000000/)
+    for (const line of capturedLogs) {
+      assert(!line.includes("@"), `Observability log leaked email/PII: ${line}`);
+      assert(!line.includes("13800000000"), `Observability log leaked unknown numeric path: ${line}`);
+      assert(!line.includes("claire") && !line.includes("Mercer"), `Observability log leaked buyer identity: ${line}`);
+    }
   } finally {
     globalThis.fetch = origFetch;
   }

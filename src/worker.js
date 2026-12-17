@@ -7,6 +7,7 @@ const TO_NAME = "Jayce Liang";
 const FIXED_SUBJECT_PREFIX = "[Impasto Canvas Web Inquiry]";
 const MAX_INQUIRY_BYTES = 32_768;
 const KV_BACKUP_TTL_SECONDS = 90 * 24 * 60 * 60; // 90 days (7,776,000s)
+const DEFAULT_EMAIL_TIMEOUT_MS = 12_000;
 const INDEXNOW_KEY = "b430cb7ac183ca955030bb9affb19def";
 
 // EEA (27 EU + IS, LI, NO) + UK (GB) + Switzerland (CH)
@@ -15,6 +16,62 @@ const EEA_UK_CH_COUNTRIES = new Set([
   "DE", "GR", "HU", "IS", "IE", "IT", "LV", "LI", "LT", "LU",
   "MT", "NL", "NO", "PL", "PT", "RO", "SK", "SI", "ES", "SE",
   "GB", "CH",
+]);
+
+// Allowlists for zero-PII observability logs
+const ALLOWED_BUYER_TYPES = new Set([
+  "Art Gallery / Retail Shop",
+  "Interior Designer / Home Staging",
+  "Frame Shop / Art Wholesaler",
+  "Hospitality / Contract Project",
+  "Online Wall Art Brand / Dropship",
+  "Other Trade Buyer",
+]);
+
+const ALLOWED_MARKETS = new Set([
+  "United States (US)",
+  "Canada (CA)",
+  "United Kingdom (GB)",
+  "Australia (AU)",
+  "Germany (DE)",
+  "France (FR)",
+  "Netherlands (NL)",
+  "Other Europe / International",
+]);
+
+const KNOWN_CANONICAL_PATHS = new Set([
+  "/",
+  "/collections/abstract-textured-paintings/",
+  "/collections/floral-botanical-paintings/",
+  "/collections/landscape-city-paintings/",
+  "/trade/galleries-frame-shops/",
+  "/trade/interior-designers/",
+  "/trade/hospitality-art/",
+  "/wholesale-faq/",
+  "/artworks/pa-a01-spectrum-mosaic/",
+  "/artworks/pa-a02-blue-current/",
+  "/artworks/pa-a03-gilded-mosaic/",
+  "/artworks/pa-a04-textured-bloom/",
+  "/artworks/pa-a06-neutral-study/",
+  "/artworks/pa-a07-carnival/",
+  "/artworks/pa-a08-botanical-relief/",
+  "/artworks/pa-f01-blossom-mosaic/",
+  "/artworks/pa-f02-white-stems/",
+  "/artworks/pa-f03-gilded-peony/",
+  "/artworks/pa-f04-porcelain-garden/",
+  "/artworks/pa-f05-magnolia/",
+  "/artworks/pa-f06-golden-branch/",
+  "/artworks/pa-f07-wisteria-cascade/",
+  "/artworks/pa-f08-lotus-garden/",
+  "/artworks/pa-a05-birch-forest-path/",
+  "/artworks/pa-l01-rainy-boulevard/",
+  "/artworks/pa-l02-autumn-lake/",
+  "/artworks/pa-l03-forest-canopy/",
+  "/artworks/pa-l04-canopy-of-colour/",
+  "/artworks/pa-l05-blossom-tree/",
+  "/artworks/pa-l06-city-lights/",
+  "/artworks/pa-l07-night-street/",
+  "/artworks/pa-l08-sunset-wave/",
 ]);
 
 const EXACT_CONTENT_TYPES = {
@@ -53,6 +110,27 @@ function sanitizeMultiline(val, maxLen = 2500) {
     .slice(0, maxLen);
 }
 
+function redactEmails(str) {
+  return String(str ?? "").replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[redacted-email]");
+}
+
+function classifyEmailError(err) {
+  const msg = String(err?.message || "").toLowerCase();
+  if (err?.code === "EMAIL_TIMEOUT" || msg.includes("timeout")) return "email_timeout";
+  if (msg.includes("binding unavailable")) return "email_binding_unavailable";
+  return "email_send_failed";
+}
+
+function safeLogSourcePath(sourceUrl) {
+  try {
+    const u = new URL(sourceUrl);
+    if (!EXPECTED_HOSTNAMES.has(u.hostname)) return "/external";
+    return KNOWN_CANONICAL_PATHS.has(u.pathname) ? u.pathname : "/other";
+  } catch (_) {
+    return "/other";
+  }
+}
+
 function sanitizeSourceUrl(raw) {
   const cleaned = sanitizeLine(raw, 512);
   if (!cleaned) return "https://impastocanvas.com/";
@@ -87,6 +165,25 @@ function isValidEmail(email) {
 function hasFileExtension(pathname) {
   const lastSeg = pathname.split("/").pop() || "";
   return /\.[A-Za-z0-9]{1,8}$/.test(lastSeg);
+}
+
+async function sendEmailWithTimeout(emailBinding, messageObj, timeoutMs) {
+  if (!emailBinding || typeof emailBinding.send !== "function") {
+    throw new Error("EMAIL binding unavailable");
+  }
+  let timerId = null;
+  const timeoutPromise = new Promise((_, reject) => {
+    timerId = setTimeout(() => {
+      const err = new Error("Email send timeout");
+      err.code = "EMAIL_TIMEOUT";
+      reject(err);
+    }, timeoutMs);
+  });
+  try {
+    return await Promise.race([Promise.resolve().then(() => emailBinding.send(messageObj)), timeoutPromise]);
+  } finally {
+    if (timerId !== null) clearTimeout(timerId);
+  }
 }
 
 async function verifyTurnstile(token, clientIp, secret) {
@@ -210,7 +307,7 @@ async function handleInquiry(request, env) {
   }
 
   const clientIp = request.headers.get("CF-Connecting-IP") || "";
-  const cfCountry = request.cf?.country || "unknown";
+  const cfCountry = /^[A-Z]{2}$/.test(String(request.cf?.country || "")) ? request.cf.country : "unknown";
   const check = await verifyTurnstile(token, clientIp, env.TURNSTILE_SECRET);
   if (!check.ok) {
     console.log(JSON.stringify({ event: "inquiry_turnstile_rejected", reason: check.reason, cfCountry }));
@@ -222,8 +319,59 @@ async function handleInquiry(request, env) {
 
   const submissionId = crypto.randomUUID();
   const submittedAt = new Date().toISOString();
+  const dayKey = submittedAt.slice(0, 10);
+  const inquiryKvKey = `inquiry:${dayKey}:${submissionId}`;
+  const statusKvKey = `status:${dayKey}:${submissionId}`;
   const skuShort = skus.length > 60 ? `${skus.slice(0, 57)}...` : skus;
   const subject = `${FIXED_SUBJECT_PREFIX} ${company} (${country}) — ${skuShort}`;
+
+  const logMeta = {
+    submissionId,
+    cfCountry,
+    market: ALLOWED_MARKETS.has(country) ? country : "other",
+    buyerType: ALLOWED_BUYER_TYPES.has(buyerType) ? buyerType : "other",
+    sourcePath: safeLogSourcePath(sourceUrl),
+  };
+
+  const baseBackupRecord = {
+    submissionId,
+    submittedAt,
+    sourceChannel: "website_form",
+    sourceUrl,
+    cfCountry,
+    buyer: {
+      name,
+      email,
+      company,
+      buyerType,
+      country,
+      quantity,
+      mounting,
+      skus,
+    },
+    message,
+  };
+
+  // Step 1: Write-ahead KV backup BEFORE sending email (written ONCE to inquiryKvKey; avoids 1-write/sec/key contention)
+  let persisted = false;
+  let kvWriteFailed = false;
+  const hasKv = Boolean(env.INQUIRY_BACKUPS && typeof env.INQUIRY_BACKUPS.put === "function");
+
+  if (hasKv) {
+    try {
+      await env.INQUIRY_BACKUPS.put(
+        inquiryKvKey,
+        JSON.stringify({
+          ...baseBackupRecord,
+          status: "received",
+        }),
+        { expirationTtl: KV_BACKUP_TTL_SECONDS }
+      );
+      persisted = true;
+    } catch (_) {
+      kvWriteFailed = true;
+    }
+  }
 
   const textBody = [
     "NEW WEBSITE TRADE INQUIRY — IMPASTO CANVAS",
@@ -280,61 +428,56 @@ async function handleInquiry(request, env) {
 </body>
 </html>`;
 
+  // Step 2: Bounded-timeout email send (prevents indefinite hang)
+  const emailTimeoutMs =
+    Number.isFinite(Number(env.EMAIL_TIMEOUT_MS)) && Number(env.EMAIL_TIMEOUT_MS) > 0
+      ? Number(env.EMAIL_TIMEOUT_MS)
+      : DEFAULT_EMAIL_TIMEOUT_MS;
+
   let emailSent = false;
   let messageId = null;
-  let emailError = null;
+  let emailErrorCode = null;
+  let emailErrorSafe = null;
 
   try {
-    if (!env.EMAIL || typeof env.EMAIL.send !== "function") {
-      throw new Error("EMAIL binding unavailable");
-    }
-    const sendResult = await env.EMAIL.send({
-      from: { email: FROM_EMAIL, name: FROM_NAME },
-      to: { email: TO_EMAIL, name: TO_NAME },
-      replyTo: { email, name },
-      subject,
-      text: textBody,
-      html: htmlBody,
-    });
+    const sendResult = await sendEmailWithTimeout(
+      env.EMAIL,
+      {
+        from: { email: FROM_EMAIL, name: FROM_NAME },
+        to: { email: TO_EMAIL, name: TO_NAME },
+        replyTo: { email, name },
+        subject,
+        text: textBody,
+        html: htmlBody,
+      },
+      emailTimeoutMs
+    );
     emailSent = true;
     messageId = sendResult?.messageId || null;
   } catch (err) {
-    emailError = sanitizeLine(err?.message || "email_send_error", 200);
+    emailErrorCode = classifyEmailError(err);
+    emailErrorSafe = sanitizeLine(redactEmails(err?.message || emailErrorCode), 160);
   }
 
-  let persisted = false;
-  let kvError = null;
-  if (env.INQUIRY_BACKUPS && typeof env.INQUIRY_BACKUPS.put === "function") {
-    const kvKey = `inquiry:${submittedAt.slice(0, 10)}:${submissionId}`;
-    const backupRecord = {
-      submissionId,
-      submittedAt,
-      sourceChannel: "website_form",
-      sourceUrl,
-      cfCountry,
-      status: emailSent ? "delivered" : "queued_email_failed",
-      email_sent: emailSent,
-      email_error: emailError,
-      messageId,
-      buyer: {
-        name,
-        email,
-        company,
-        buyerType,
-        country,
-        quantity,
-        mounting,
-        skus,
-      },
-      message,
-    };
+  // Step 3: Record final delivery status to a SEPARATE statusKvKey (respects Workers KV 1-write/sec/key limit)
+  if (hasKv) {
     try {
-      await env.INQUIRY_BACKUPS.put(kvKey, JSON.stringify(backupRecord), {
-        expirationTtl: KV_BACKUP_TTL_SECONDS,
-      });
-      persisted = true;
-    } catch (err) {
-      kvError = sanitizeLine(err?.message || "kv_put_error", 200);
+      await env.INQUIRY_BACKUPS.put(
+        statusKvKey,
+        JSON.stringify({
+          submissionId,
+          submittedAt,
+          inquiryKey: inquiryKvKey,
+          status: emailSent ? "delivered" : "email_failed",
+          email_sent: emailSent,
+          email_error: emailErrorSafe,
+          email_error_code: emailErrorCode,
+          messageId,
+        }),
+        { expirationTtl: KV_BACKUP_TTL_SECONDS }
+      );
+    } catch (_) {
+      kvWriteFailed = true;
     }
   }
 
@@ -342,12 +485,9 @@ async function handleInquiry(request, env) {
     console.log(
       JSON.stringify({
         event: "inquiry_sent",
-        submissionId,
-        country,
-        buyerType,
-        sourceUrl,
+        ...logMeta,
         persisted,
-        kvError,
+        kvErrorCode: kvWriteFailed ? "kv_put_failed" : null,
       })
     );
     return jsonResp({ ok: true, submissionId, messageId, persisted }, 200);
@@ -357,11 +497,8 @@ async function handleInquiry(request, env) {
     console.log(
       JSON.stringify({
         event: "inquiry_persisted_email_failed",
-        submissionId,
-        country,
-        buyerType,
-        sourceUrl,
-        emailError,
+        ...logMeta,
+        emailErrorCode,
       })
     );
     const shortRef = submissionId.slice(0, 8).toUpperCase();
@@ -371,7 +508,7 @@ async function handleInquiry(request, env) {
         persisted: true,
         emailSent: false,
         submissionId,
-        message: `Your inquiry has been logged safely in our studio archive (Ref: ${shortRef}). Email notification is experiencing a brief delay, so there is no need to resubmit. For urgent timelines, message Jayce on WhatsApp (+86 13652667352).`,
+        message: `Your inquiry is saved in our studio backup log (Ref: ${shortRef}), though instant email alert is temporarily unavailable. No need to resubmit—please share Ref ${shortRef} with Jayce on WhatsApp (+86 13652667352) for faster same-day follow-up.`,
       },
       202
     );
@@ -380,11 +517,9 @@ async function handleInquiry(request, env) {
   console.log(
     JSON.stringify({
       event: "inquiry_send_failed",
-      submissionId,
-      country,
-      sourceUrl,
-      emailError,
-      kvError,
+      ...logMeta,
+      emailErrorCode,
+      kvErrorCode: kvWriteFailed ? "kv_put_failed" : "kv_unavailable",
     })
   );
   return jsonResp(

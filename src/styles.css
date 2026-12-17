@@ -3352,6 +3352,17 @@ button, input, select, textarea {
     backdrop-filter: none;
     background: rgba(20, 17, 15, 0.86);
   }
+  .room-dim-x,
+  .room-dim-y {
+    backdrop-filter: none;
+    background: rgba(246, 243, 236, 0.95);
+  }
+  .room-stage[data-room="suite"] .room-dim-x,
+  .room-stage[data-room="suite"] .room-dim-y,
+  .room-stage[data-light="spotlight"] .room-dim-x,
+  .room-stage[data-light="spotlight"] .room-dim-y {
+    background: rgba(20, 17, 15, 0.92);
+  }
 }
 
 .work-sku-group {

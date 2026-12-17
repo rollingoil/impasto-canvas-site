@@ -5,15 +5,34 @@
   const SPEC_STORAGE_KEY = "impasto_spec_sheet_v1";
   const CONSENT_STORAGE_KEY = "impasto_consent_v1";
   const GA4_ID = document.documentElement?.dataset?.ga4Id || "";
+  const CANONICAL_PATH = document.documentElement?.dataset?.canonicalPath || "";
   const SKU_MAX_LEN = 300;
   const MESSAGE_MAX_LEN = 2500;
 
   function cleanPagePath() {
-    return window.location.pathname || "/";
+    return CANONICAL_PATH || window.location.pathname || "/";
   }
 
   function cleanPageUrl() {
     return `${window.location.origin}${cleanPagePath()}`;
+  }
+
+  const SAFE_SAME_ORIGIN_PATH_RE =
+    /^\/($|wholesale-faq\/$|collections\/(abstract-textured-paintings|floral-botanical-paintings|landscape-city-paintings)\/$|trade\/(galleries-frame-shops|interior-designers|hospitality-art)\/$|artworks\/pa-[afl]0[1-8]-[a-z-]+\/$)/;
+
+  function cleanReferrerUrl() {
+    try {
+      if (!document.referrer) return "";
+      const ru = new URL(document.referrer);
+      if (ru.protocol === "https:" || ru.protocol === "http:") {
+        let rp = ru.pathname;
+        if (ru.hostname === window.location.hostname && !SAFE_SAME_ORIGIN_PATH_RE.test(rp)) {
+          rp = "/";
+        }
+        return `${ru.origin}${rp}`;
+      }
+    } catch (_) {}
+    return "";
   }
 
   function trackEvent(eventName, params = {}) {
@@ -21,6 +40,7 @@
     const safeParams = {
       page_path: cleanPagePath(),
       page_location: cleanPageUrl(),
+      page_referrer: cleanReferrerUrl(),
       ...params,
     };
     window.gtag("event", eventName, safeParams);
@@ -177,6 +197,7 @@
   const pageArtworkRatio = document.body?.dataset?.artworkRatio || "portrait";
   let detailSelectedSize = "";
   let detailSelectedMount = "Gallery Wrap (Standard)";
+  let detailSelectionDirty = false;
   let skuInputDirty = false;
   let mountingSelectDirty = false;
 
@@ -227,6 +248,11 @@
   const loupeHint = document.getElementById("loupe-hint");
   const loupeLens = document.getElementById("loupe-lens");
   const roomStage = document.getElementById("room-stage");
+  if (roomStage) {
+    if (roomStage.dataset.roomLiving) ROOM_SCENES.living.image = roomStage.dataset.roomLiving;
+    if (roomStage.dataset.roomConsole) ROOM_SCENES.console.image = roomStage.dataset.roomConsole;
+    if (roomStage.dataset.roomSuite) ROOM_SCENES.suite.image = roomStage.dataset.roomSuite;
+  }
   const roomViewport = document.getElementById("room-viewport");
   const roomSceneFrame = document.getElementById("room-scene-frame");
   const roomBgPhoto = document.getElementById("room-bg-photo");
@@ -308,17 +334,22 @@
     return "PA-A04";
   }
 
-  // Fallback metadata from pre-rendered DOM cards when catalog.json is still in-flight
+  // Fallback metadata from pre-rendered DOM cards when catalog.json is still in-flight or unavailable
   function getFallbackMetaFromDom(sku) {
     const cell = document.querySelector(`.work-cell[data-sku="${sku}"]`);
     if (cell) {
       const nameEl = cell.querySelector(".work-name a") || cell.querySelector(".work-name");
       const imgEl = cell.querySelector(".work-stage img");
       const linkEl = cell.querySelector(".work-name a");
+      const noteEl = cell.querySelector(".work-note");
       return {
         code: sku,
         name: nameEl?.textContent?.trim() || sku,
-        image: imgEl?.getAttribute("src") || `/images/${sku}.webp`,
+        collectionLabel: cell.dataset.collectionLabel || "",
+        note: noteEl?.textContent?.trim() || "",
+        image: cell.dataset.fullImage || imgEl?.getAttribute("src") || `/images/${sku}.webp`,
+        imageAlt: imgEl?.getAttribute("alt") || `${sku} ${nameEl?.textContent?.trim() || ""}`,
+        framedReference: cell.dataset.framedRef === "1",
         url: linkEl?.getAttribute("href") || "/",
         ratioGroup: cell.dataset.ratioGroup || "portrait",
       };
@@ -326,18 +357,28 @@
     if (pageArtworkSku === sku) {
       const h1 = document.querySelector(".artwork-h1");
       const img = document.querySelector(".artwork-frame-stage img");
+      const lead = document.querySelector(".artwork-lead-note");
+      const kickerLink = document.querySelector(".artwork-kicker a");
       return {
         code: sku,
         name: h1?.textContent?.trim() || sku,
+        collectionLabel: kickerLink?.textContent?.trim() || "",
+        note: lead?.textContent?.trim() || "",
         image: img?.getAttribute("src") || `/images/${sku}.webp`,
-        url: window.location.pathname,
+        imageAlt: img?.getAttribute("alt") || `${sku} ${h1?.textContent?.trim() || ""}`,
+        framedReference: Boolean(document.querySelector(".framed-ref-notice")),
+        url: cleanPagePath(),
         ratioGroup: pageArtworkRatio || "portrait",
       };
     }
     return {
       code: sku,
       name: sku,
+      collectionLabel: "",
+      note: "",
       image: `/images/${sku}.webp`,
+      imageAlt: sku,
+      framedReference: false,
       url: "/",
       ratioGroup: "portrait",
     };
@@ -361,6 +402,7 @@
         sku: e.sku,
         size: e.size,
         mountLabel: e.mountLabel,
+        image: e.image,
       }));
     }
   }
@@ -380,11 +422,14 @@
   function hydrateFromRawList(rawList) {
     specMap.clear();
     for (const rec of rawList) {
-      const meta = resolveArtworkMeta(rec.sku);
+      const catItem = artworks.find((a) => a.code === rec.sku);
+      const meta = catItem || getFallbackMetaFromDom(rec.sku);
+      const safeRecImg =
+        typeof rec.image === "string" && rec.image.startsWith("/images/") ? rec.image : "";
       specMap.set(rec.sku, {
         sku: rec.sku,
         name: meta.name || rec.sku,
-        image: meta.image || `/images/${rec.sku}.webp`,
+        image: catItem?.image || safeRecImg || meta.image || `/images/${rec.sku}.webp`,
         url: meta.url || (meta.slug ? `/artworks/${meta.slug}/` : "/"),
         size:
           typeof rec.size === "string" && rec.size
@@ -536,8 +581,9 @@
   }
 
   function updateExhibitWaLink() {
-    const item = artworks.find((a) => a.code === currentExhibitSku);
-    if (!item || !exhibitWaLink) return;
+    if (!currentExhibitSku || !exhibitWaLink) return;
+    const item = resolveArtworkMeta(currentExhibitSku);
+    if (!item) return;
     const sz = findSizeObject(chosenSizeKey, item);
     const { dispW, dispH } = getOrientedDimensions(sz, item);
     exhibitWaLink.href = buildWhatsAppUrl(
@@ -547,7 +593,7 @@
 
   function renderExhibitSizes() {
     if (!exhibitSizesEl) return;
-    const item = artworks.find((a) => a.code === currentExhibitSku);
+    const item = currentExhibitSku ? resolveArtworkMeta(currentExhibitSku) : null;
     const list = getActiveSizeOptions(item);
 
     if (sizePanelLabelEl) {
@@ -578,7 +624,7 @@
 
   function updateRoomPreview() {
     if (!roomAnchor || !roomStage || !roomFrame || !roomViewport || !roomSceneFrame) return;
-    const item = artworks.find((a) => a.code === currentExhibitSku);
+    const item = currentExhibitSku ? resolveArtworkMeta(currentExhibitSku) : null;
     const sz = findSizeObject(chosenSizeKey, item);
     const scene = ROOM_SCENES[chosenRoom] || ROOM_SCENES.living;
 
@@ -589,8 +635,9 @@
     roomSceneFrame.style.width = `${Math.floor(fitW)}px`;
     roomSceneFrame.style.height = `${Math.floor(fitH)}px`;
 
-    // Lazily load room photo ONLY when View in Room is active
-    if (roomBgPhoto && !roomBgPhoto.getAttribute("src")?.endsWith(scene.image)) {
+    // Lazily load fingerprinted room photo ONLY when View in Room is active
+    if (roomBgPhoto && roomBgPhoto.dataset.loadedSrc !== scene.image) {
+      roomBgPhoto.dataset.loadedSrc = scene.image;
       roomBgPhoto.src = scene.image;
       roomBgPhoto.alt = scene.alt;
     }
@@ -720,8 +767,9 @@
     });
   }
 
-  function hydrateDetailFromSpecIfPresent() {
+  function hydrateDetailFromSpecIfPresent({ force = false } = {}) {
     if (!pageArtworkSku) return;
+    if (detailSelectionDirty && !force) return;
     const saved = specMap.get(pageArtworkSku);
     if (saved) {
       detailSelectedSize = saved.size;
@@ -875,15 +923,21 @@
     if (artworks.length > 0) return Promise.resolve(artworks);
     if (!catalogPromise) {
       catalogPromise = fetch("/catalog.json")
-        .then((r) => r.json())
+        .then((r) => {
+          if (!r.ok) throw new Error(`catalog_http_${r.status}`);
+          return r.json();
+        })
         .then((data) => {
-          artworks = Array.isArray(data.products) ? data.products : [];
+          const list = Array.isArray(data.products) ? data.products : [];
+          if (!list.length) throw new Error("catalog_empty");
+          artworks = list;
           refreshFromStorage();
-          hydrateDetailFromSpecIfPresent();
+          hydrateDetailFromSpecIfPresent({ force: false });
           syncSpecUI();
           return artworks;
         })
         .catch(() => {
+          catalogPromise = null;
           syncDetailPageControls();
           return artworks;
         });
@@ -893,7 +947,10 @@
 
   function copyTextToClipboard(text) {
     if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-      return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      return navigator.clipboard
+        .writeText(text)
+        .then(() => true)
+        .catch(() => fallbackCopy(text));
     }
     return Promise.resolve(fallbackCopy(text));
   }
@@ -906,10 +963,14 @@
     ta.style.opacity = "0";
     document.body.appendChild(ta);
     ta.select();
+    let ok = false;
     try {
-      document.execCommand("copy");
-    } catch (_) {}
+      ok = document.execCommand("copy") === true;
+    } catch (_) {
+      ok = false;
+    }
     document.body.removeChild(ta);
+    return ok;
   }
 
   function getFocusableElements(container) {
@@ -982,6 +1043,7 @@
     if (!exhibitEl) return;
     exhibitEl.classList.remove("open");
     exhibitEl.setAttribute("aria-hidden", "true");
+    currentExhibitSku = null;
     if (loupeLens) loupeLens.style.display = "none";
     document.body.style.overflow = "";
     if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
@@ -991,10 +1053,15 @@
   }
 
   function stepExhibit(dir) {
-    if (!artworks.length || !currentExhibitSku) return;
-    const idx = artworks.findIndex((a) => a.code === currentExhibitSku);
-    const nextIdx = (idx + dir + artworks.length) % artworks.length;
-    openExhibit(artworks[nextIdx].code, exhibitMode);
+    if (!currentExhibitSku) return;
+    const domSkus = Array.from(document.querySelectorAll(".work-cell[data-sku]")).map((el) => el.dataset.sku);
+    const pool = artworks.length
+      ? artworks.map((a) => a.code)
+      : Array.from(new Set([...(pageArtworkSku ? [pageArtworkSku] : []), ...domSkus]));
+    if (!pool.length) return;
+    const idx = pool.indexOf(currentExhibitSku);
+    const nextIdx = ((idx < 0 ? 0 : idx) + dir + pool.length) % pool.length;
+    openExhibit(pool[nextIdx], exhibitMode);
   }
 
   function openDrawer() {
@@ -1029,24 +1096,28 @@
     mountingSelectDirty = true;
   });
 
-  // Cross-tab & bfcache synchronization
+  // Cross-tab & bfcache synchronization (Spec Sheet + Analytics Consent)
   window.addEventListener("storage", (e) => {
-    if (e.key === SPEC_STORAGE_KEY) {
+    if (e.key === SPEC_STORAGE_KEY || e.key === null) {
       refreshFromStorage();
-      hydrateDetailFromSpecIfPresent();
+      hydrateDetailFromSpecIfPresent({ force: true });
       syncSpecUI();
+    }
+    if (e.key === CONSENT_STORAGE_KEY || e.key === null) {
+      syncConsentFromStorage();
     }
   });
 
   window.addEventListener("pageshow", () => {
     refreshFromStorage();
-    hydrateDetailFromSpecIfPresent();
+    hydrateDetailFromSpecIfPresent({ force: false });
     syncSpecUI();
+    syncConsentFromStorage();
   });
 
   // Global Delegated Clicks
   document.addEventListener("click", (e) => {
-    // Track outbound WhatsApp & Trade Email clicks (zero PII)
+    // Track outbound WhatsApp & Trade Email clicks (zero PII, accurate SKU attribution)
     const waLink = e.target.closest('a[href*="wa.me"]');
     if (waLink) {
       const placement = waLink.id === "desk-wa-link"
@@ -1060,9 +1131,15 @@
               : waLink.classList.contains("header-wa-link")
                 ? "header"
                 : "footer";
+      const attributedSku =
+        placement === "exhibit"
+          ? currentExhibitSku || ""
+          : placement === "detail" || placement === "desk"
+            ? pageArtworkSku || ""
+            : "";
       trackEvent("whatsapp_click", {
         placement,
-        sku: currentExhibitSku || pageArtworkSku || "",
+        sku: attributedSku,
       });
     }
 
@@ -1076,23 +1153,29 @@
       trackEvent("email_click", { placement });
     }
 
-    // One-click Copy SKU (card & artwork detail page)
+    // One-click Copy SKU (card & artwork detail page — report success only when copy actually succeeds)
     const copySkuBtn = e.target.closest("[data-copy-sku]");
     if (copySkuBtn) {
       e.stopPropagation();
       const sku = copySkuBtn.dataset.copySku || "";
       const source = copySkuBtn.dataset.copySource || "card";
       if (sku) {
-        copyTextToClipboard(sku);
-        trackEvent("sku_copy", { sku, source });
         const orig = copySkuBtn.dataset.origLabel || copySkuBtn.textContent;
         copySkuBtn.dataset.origLabel = orig;
-        copySkuBtn.classList.add("copied");
-        copySkuBtn.textContent = "✓ Copied";
-        setTimeout(() => {
-          copySkuBtn.classList.remove("copied");
-          copySkuBtn.textContent = orig;
-        }, 1400);
+        copyTextToClipboard(sku).then((ok) => {
+          if (ok) {
+            trackEvent("sku_copy", { sku, source });
+            copySkuBtn.classList.add("copied");
+            copySkuBtn.textContent = "✓ Copied";
+          } else {
+            copySkuBtn.classList.remove("copied");
+            copySkuBtn.textContent = "Copy failed";
+          }
+          setTimeout(() => {
+            copySkuBtn.classList.remove("copied");
+            copySkuBtn.textContent = orig;
+          }, 1400);
+        });
       }
       return;
     }
@@ -1113,7 +1196,7 @@
         const targetSize = detailSelectedSize || getDefaultSizeForGroup(getArtworkRatioGroup(meta));
         const targetMount = detailSelectedMount || "Gallery Wrap (Standard)";
         mutateSpecStorage((map) => {
-          map.set(sku, { sku, size: targetSize, mountLabel: targetMount });
+          map.set(sku, { sku, size: targetSize, mountLabel: targetMount, image: meta.image });
         });
         trackEvent("spec_sheet_add", { sku, size: targetSize, mounting: targetMount, source: "detail_inquire" });
         syncSpecUI();
@@ -1141,6 +1224,7 @@
     const detailSizeBtn = e.target.closest("[data-detail-size]");
     if (detailSizeBtn) {
       detailSelectedSize = detailSizeBtn.dataset.detailSize || "";
+      detailSelectionDirty = true;
       trackEvent("size_switch", { sku: pageArtworkSku || "", size: detailSelectedSize, source: "detail" });
       applyDetailSelectionsToDom();
       syncDetailPageControls({ syncFormMounting: true });
@@ -1150,6 +1234,7 @@
     const detailMountBtn = e.target.closest("[data-detail-mount]");
     if (detailMountBtn) {
       detailSelectedMount = detailMountBtn.dataset.detailMount || "Gallery Wrap (Standard)";
+      detailSelectionDirty = true;
       applyDetailSelectionsToDom();
       syncDetailPageControls({ syncFormMounting: true });
       return;
@@ -1195,6 +1280,7 @@
             sku: code,
             size: getDefaultSizeForGroup(getArtworkRatioGroup(meta)),
             mountLabel: "Gallery Wrap (Standard)",
+            image: meta.image,
           };
           map.set(code, addedSpec);
         }
@@ -1338,7 +1424,7 @@
   modeLoupeBtn?.addEventListener("click", () => setExhibitMode("loupe"));
   modeRoomBtn?.addEventListener("click", () => setExhibitMode("room"));
   sizeModeToggleBtn?.addEventListener("click", () => {
-    const item = artworks.find((a) => a.code === currentExhibitSku);
+    const item = currentExhibitSku ? resolveArtworkMeta(currentExhibitSku) : null;
     sizeListMode = sizeListMode === "matched" ? "all14" : "matched";
     const activeList = getActiveSizeOptions(item);
     if (!activeList.some((s) => s.key === chosenSizeKey)) {
@@ -1356,13 +1442,15 @@
   exhibitCloseBtn?.addEventListener("click", closeExhibit);
 
   exhibitAddBtn?.addEventListener("click", () => {
-    const item = artworks.find((a) => a.code === currentExhibitSku);
+    if (!currentExhibitSku) return;
+    const item = resolveArtworkMeta(currentExhibitSku);
     if (!item) return;
     mutateSpecStorage((map) => {
       map.set(item.code, {
         sku: item.code,
         size: chosenSizeKey,
         mountLabel: chosenMountLabel,
+        image: item.image,
       });
     });
     trackEvent("spec_sheet_add", {
@@ -1466,8 +1554,8 @@
     craftFrame?.style.setProperty("--rake-angle", `${e.target.value}deg`);
   });
 
-  // Explicit & Lazy Cloudflare Turnstile Lifecycle (avoids mobile LCP/TBT hit above the fold)
-  let turnstileRequested = false;
+  // Explicit & Lazy Cloudflare Turnstile Lifecycle (recoverable on transient network error)
+  let turnstileLoading = false;
 
   function initTurnstileWidget() {
     const container = document.getElementById("turnstile-widget");
@@ -1494,12 +1582,20 @@
       initTurnstileWidget();
       return;
     }
-    if (turnstileRequested) return;
-    turnstileRequested = true;
+    if (turnstileLoading) return;
+    turnstileLoading = true;
     const s = document.createElement("script");
     s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad";
     s.async = true;
     s.defer = true;
+    s.onload = () => {
+      turnstileLoading = false;
+      initTurnstileWidget();
+    };
+    s.onerror = () => {
+      turnstileLoading = false;
+      s.remove();
+    };
     document.head.appendChild(s);
   }
 
@@ -1522,7 +1618,7 @@
       );
       io.observe(inquirySection);
     }
-    formEl.addEventListener("focusin", loadTurnstileScript, { once: true });
+    formEl.addEventListener("focusin", loadTurnstileScript);
   }
 
   function resetTurnstile() {
@@ -1547,7 +1643,13 @@
     const tokenInput = formEl.querySelector('input[name="cf-turnstile-response"]');
     const token = turnstileToken || (tokenInput ? tokenInput.value.trim() : "");
     if (!token) {
-      showStatus("error", "Please complete the Cloudflare verification check above before submitting.");
+      if (!window.turnstile) {
+        loadTurnstileScript();
+        showStatus("error", "Loading Cloudflare verification check above. Please complete the check and submit again.");
+      } else {
+        initTurnstileWidget();
+        showStatus("error", "Please complete the Cloudflare verification check above before submitting.");
+      }
       return;
     }
 
@@ -1650,11 +1752,8 @@
     }
   });
 
-  // GA4 + Region-Compliant Consent Mode v2 (EEA + UK + CH banner only; deferred off LCP path)
-  function applyAnalyticsConsent(state) {
-    try {
-      window.localStorage.setItem(CONSENT_STORAGE_KEY, state);
-    } catch (_) {}
+  // GA4 + Region-Compliant Consent Mode v2 (EEA + UK + CH banner only; synced across tabs & bfcache)
+  function updateGtagConsent(state) {
     if (typeof window.gtag === "function") {
       window.gtag("consent", "update", {
         analytics_storage: state,
@@ -1663,7 +1762,26 @@
         ad_personalization: "denied",
       });
     }
+  }
+
+  function applyAnalyticsConsent(state) {
+    try {
+      window.localStorage.setItem(CONSENT_STORAGE_KEY, state);
+    } catch (_) {}
+    updateGtagConsent(state);
     if (consentBarEl) consentBarEl.hidden = true;
+  }
+
+  function syncConsentFromStorage() {
+    if (!GA4_ID) return;
+    let saved = null;
+    try {
+      saved = window.localStorage.getItem(CONSENT_STORAGE_KEY);
+    } catch (_) {}
+    if (saved === "granted" || saved === "denied") {
+      updateGtagConsent(saved);
+      if (consentBarEl) consentBarEl.hidden = true;
+    }
   }
 
   consentAcceptBtn?.addEventListener("click", () => applyAnalyticsConsent("granted"));
@@ -1689,12 +1807,16 @@
     } catch (_) {}
 
     if (saved === "granted" || saved === "denied") {
+      updateGtagConsent(saved);
       return;
     }
 
     // Only query edge region to decide whether to show the EEA/UK/CH consent bar
     fetch("/api/region", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
+      .then((r) => {
+        if (!r.ok) throw new Error(`region_http_${r.status}`);
+        return r.json();
+      })
       .then((info) => {
         if (info && info.eea === true && consentBarEl) {
           consentBarEl.hidden = false;

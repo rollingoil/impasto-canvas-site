@@ -229,10 +229,14 @@ function faqNode(pageCanonical, faqItems) {
   };
 }
 
-function renderAnalyticsBootstrap() {
-  if (!GA4_ID) return "";
+function renderAnalyticsBootstrap(canonicalPath, disableAnalytics = false) {
+  if (!GA4_ID || disableAnalytics) return "";
   const safeId = GA4_ID.replace(/[^A-Za-z0-9_-]/g, "");
-  return `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',region:['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IS','IE','IT','LV','LI','LT','LU','MT','NL','NO','PL','PT','RO','SK','SI','ES','SE','GB','CH'],wait_for_update:500});gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});try{var c=localStorage.getItem('impasto_consent_v1');if(c==='granted'||c==='denied'){gtag('consent','update',{analytics_storage:c,ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});}}catch(e){}gtag('js',new Date());gtag('config','${safeId}',{anonymize_ip:true,page_location:location.origin+location.pathname,page_path:location.pathname});</script>`;
+  const safePath = JSON.stringify(canonicalPath || "/");
+  const safePathReSrc = JSON.stringify(
+    "^/($|wholesale-faq/$|collections/(abstract-textured-paintings|floral-botanical-paintings|landscape-city-paintings)/$|trade/(galleries-frame-shops|interior-designers|hospitality-art)/$|artworks/pa-[afl]0[1-8]-[a-z-]+/$)"
+  );
+  return `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',region:['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IS','IE','IT','LV','LI','LT','LU','MT','NL','NO','PL','PT','RO','SK','SI','ES','SE','GB','CH'],wait_for_update:500});gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});try{var c=localStorage.getItem('impasto_consent_v1');if(c==='granted'||c==='denied'){gtag('consent','update',{analytics_storage:c,ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});}}catch(e){}var cp=${safePath};var cr='';try{if(document.referrer){var ru=new URL(document.referrer);if(ru.protocol==='https:'||ru.protocol==='http:'){var rp=ru.pathname;if(ru.hostname===location.hostname&&!new RegExp(${safePathReSrc}).test(rp)){rp='/';}cr=ru.origin+rp;}}}catch(e){}gtag('js',new Date());gtag('config','${safeId}',{anonymize_ip:true,page_location:location.origin+cp,page_path:cp,page_referrer:cr});</script>`;
 }
 
 function renderHead({
@@ -249,9 +253,11 @@ function renderHead({
   preloadImageSizes,
   jsonLdGraph,
   noindex = false,
+  disableAnalytics = false,
 }) {
   const canonical = absUrl(canonicalPath);
   const fullOgImage = absUrl(ogImage || "/images/PA-A03.webp");
+  const enableAnalytics = Boolean(GA4_ID && !disableAnalytics && !noindex);
   let preloadTag = "";
   if (preloadImageSrcset) {
     preloadTag = `<link rel="preload" as="image" href="${esc(imgUrl(preloadImage))}" imagesrcset="${esc(preloadImageSrcset)}" imagesizes="${esc(preloadImageSizes || "100vw")}" fetchpriority="high" />`;
@@ -260,7 +266,7 @@ function renderHead({
   }
 
   return `<!DOCTYPE html>
-<html lang="en"${GA4_ID ? ` data-ga4-id="${esc(GA4_ID)}"` : ""}>
+<html lang="en"${enableAnalytics ? ` data-ga4-id="${esc(GA4_ID)}" data-canonical-path="${esc(canonicalPath)}"` : ""}>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -290,7 +296,7 @@ function renderHead({
   <link rel="preload" as="font" type="font/woff2" href="/fonts/plus-jakarta-sans-normal-400-700-latin.woff2" crossorigin />
   <style>${INLINE_FONT_CSS}</style>
   <link rel="stylesheet" href="/styles.css?v=${CSS_VER}" />
-  ${renderAnalyticsBootstrap()}
+  ${renderAnalyticsBootstrap(canonicalPath, !enableAnalytics)}
   ${jsonLdGraph ? jsonLdScript(jsonLdGraph) : ""}
 </head>`;
 }
@@ -407,7 +413,7 @@ function renderArtworkCard(item) {
   ]
     .join(" ")
     .toLowerCase();
-  return `          <article class="work-cell" data-sku="${esc(item.code)}" data-collection="${esc(item.collection)}" data-ratio-group="${esc(item.ratioGroup)}" data-search="${esc(searchTokens)}">
+  return `          <article class="work-cell" data-sku="${esc(item.code)}" data-collection="${esc(item.collection)}" data-collection-label="${esc(item.collectionLabel)}" data-ratio-group="${esc(item.ratioGroup)}" data-full-image="${esc(imgUrl(item.image))}" data-framed-ref="${item.framedReference ? "1" : "0"}" data-search="${esc(searchTokens)}">
             <div class="work-stage" data-open-sku="${esc(item.code)}" role="button" tabindex="0" aria-label="Inspect ${esc(item.code)} ${esc(item.name)} brushwork and room scale">
               <img src="${esc(thumb.src)}" alt="${esc(item.imageAlt)}" width="${thumb.width}" height="${thumb.height}" loading="lazy" decoding="async" />
               <span class="work-hover-tag">Loupe &amp; Room Scale</span>
@@ -629,7 +635,7 @@ ${buyerOptions}
     </section>`;
 }
 
-function renderFooter() {
+function renderFooter({ includeConsentLink = true } = {}) {
   const colLinks = business.collectionsMeta
     .map((c) => `          <a href="${esc(c.url)}">${esc(c.label)}</a>`)
     .join("\n");
@@ -661,7 +667,7 @@ ${tradeLinks}
           <a href="mailto:${esc(business.contact.publicEmail)}">${esc(business.contact.publicEmail)}</a>
           <a href="${esc(waUrl(DEFAULT_WA_TEXT))}" target="_blank" rel="noopener noreferrer">WhatsApp: ${esc(business.contact.whatsappDisplay)}</a>
           <p>${esc(business.contact.locationFull)}</p>
-          <a href="/llms.txt">AI Index (llms.txt)</a>${GA4_ID ? '\n          <button class="footer-consent-btn" id="open-consent-prefs" type="button">Privacy &amp; Analytics</button>' : ""}
+          <a href="/llms.txt">AI Index (llms.txt)</a>${GA4_ID && includeConsentLink ? '\n          <button class="footer-consent-btn" id="open-consent-prefs" type="button">Privacy &amp; Analytics</button>' : ""}
         </div>
       </div>
       <div class="footer-bottom">
@@ -701,10 +707,10 @@ function renderInteractiveOverlays() {
         </div>
         <div class="stage-hint" id="loupe-hint">Hover over canvas for 2.6&times; impasto brushstroke loupe</div>
 
-        <div class="room-stage" id="room-stage" data-room="living" data-light="daylight">
+        <div class="room-stage" id="room-stage" data-room="living" data-light="daylight" data-room-living="${esc(imgUrl("/images/rooms/room-living.webp"))}" data-room-console="${esc(imgUrl("/images/rooms/room-console.webp"))}" data-room-suite="${esc(imgUrl("/images/rooms/room-suite.webp"))}">
           <div class="room-viewport" id="room-viewport">
             <div class="room-scene-frame" id="room-scene-frame">
-              <img class="room-bg-photo" id="room-bg-photo" src="${BLANK_IMG}" data-default-src="/images/rooms/room-living.webp" alt="Sunlit European living room with 86-inch linen sofa" width="1248" height="832" decoding="async" />
+              <img class="room-bg-photo" id="room-bg-photo" src="${BLANK_IMG}" data-default-src="${esc(imgUrl("/images/rooms/room-living.webp"))}" alt="Sunlit European living room with 86-inch linen sofa" width="1248" height="832" decoding="async" />
               <div class="room-spotlight-overlay" aria-hidden="true"></div>
               <div class="room-art-anchor" id="room-art-anchor">
                 <div class="room-dim-x" id="room-dim-x">24 in / 61 cm</div>
@@ -836,8 +842,8 @@ function renderConsentBar() {
   </div>`;
 }
 
-function renderScripts() {
-  return `${renderConsentBar()}
+function renderScripts({ includeConsentBar = true } = {}) {
+  return `${includeConsentBar ? renderConsentBar() : ""}
   <script src="/app.js?v=${JS_VER}" defer></script>
 </body>
 </html>`;
@@ -2094,6 +2100,7 @@ function build404Page() {
     canonicalPath: "/404.html",
     ogImage: "/images/PA-A03.webp",
     noindex: true,
+    disableAnalytics: true,
   })}
 <body>
 ${renderHeader("/404")}
@@ -2111,9 +2118,9 @@ ${renderHeader("/404")}
       </div>
     </section>
   </main>
-${renderFooter()}
+${renderFooter({ includeConsentLink: false })}
 ${renderInteractiveOverlays()}
-${renderScripts({ includeTurnstile: false })}`;
+${renderScripts({ includeConsentBar: false })}`;
 
   writeOut("404.html", html);
 }
