@@ -2203,14 +2203,27 @@ ${artworkEntries}
 // 9. BUILD robots.txt (OPTION 4A: ALLOW SEARCH/CITATION, BLOCK TRAINING)
 // ============================================================
 function buildRobots() {
+  const aiSearchCrawlers = [
+    "OAI-SearchBot",
+    "ChatGPT-User",
+    "PerplexityBot",
+    "Perplexity-User",
+    "Claude-SearchBot",
+    "Claude-User",
+  ];
+  const allowBlocks = aiSearchCrawlers
+    .map((bot) => `User-agent: ${bot}\nAllow: /\nDisallow: /api/`)
+    .join("\n\n");
+
   const txt = `# Impasto Canvas robots.txt (Updated ${business.updatedAt})
-# Search & real-time citation crawlers allowed:
-# Googlebot, Googlebot-Image, Bingbot, OAI-SearchBot, ChatGPT-User,
-# PerplexityBot, Perplexity-User, Claude-SearchBot, Claude-User, Applebot
+# Standard search & real-time AI citation crawlers explicitly allowed
 
 User-agent: *
 Allow: /
 Disallow: /api/
+
+# Explicit allow rules for real-time AI search & citation crawlers
+${allowBlocks}
 
 # Model-training crawlers restricted to protect original artwork imagery
 User-agent: GPTBot

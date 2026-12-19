@@ -342,7 +342,13 @@ assert(!sitemapXml.includes("<priority>") && !sitemapXml.includes("<changefreq>"
 
 // 5. Verify robots.txt
 const robotsTxt = fs.readFileSync(path.join(PUBLIC_DIR, "robots.txt"), "utf8");
-assert(robotsTxt.includes("Disallow: /api/"), "robots.txt must disallow /api/");
+assert(robotsTxt.includes("User-agent: *\nAllow: /\nDisallow: /api/"), "robots.txt must include wildcard allow + /api/ disallow");
+for (const bot of ["OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Perplexity-User", "Claude-SearchBot", "Claude-User"]) {
+  assert(
+    robotsTxt.includes(`User-agent: ${bot}\nAllow: /\nDisallow: /api/`),
+    `robots.txt missing explicit Allow + /api/ Disallow for ${bot}`
+  );
+}
 for (const bot of ["GPTBot", "ClaudeBot", "CCBot", "Applebot-Extended", "Google-Extended"]) {
   assert(robotsTxt.includes(`User-agent: ${bot}\nDisallow: /`), `robots.txt missing Disallow for ${bot}`);
 }
@@ -429,7 +435,7 @@ const baseAssets = {
     const ext = path.extname(disk);
     const ct =
       ext === ".html"
-        ? "text/html; charset=utf-8"
+        ? "text/html"
         : ext === ".xml"
           ? "application/xml"
           : ext === ".json"
@@ -464,7 +470,26 @@ async function runWorkerTests() {
     assert(rReg.headers.get("cache-control") === "no-store", "/api/region must return Cache-Control: no-store");
   }
 
-  // Single-hop 301s
+  // Single-hop 301s (including HTTP -> HTTPS)
+  const rHttpRoot = await workerModule.fetch(new Request("http://impastocanvas.com/"), mockEnv);
+  assert(
+    rHttpRoot.status === 301 && rHttpRoot.headers.get("location") === "https://impastocanvas.com/",
+    `HTTP root 301 failed: ${rHttpRoot.status} -> ${rHttpRoot.headers.get("location")}`
+  );
+
+  const rHttpCombo = await workerModule.fetch(
+    new Request("http://www.impastocanvas.com/wholesale-faq?utm_source=test"),
+    mockEnv
+  );
+  assert(
+    rHttpCombo.status === 301 &&
+      rHttpCombo.headers.get("location") === "https://impastocanvas.com/wholesale-faq/?utm_source=test",
+    `Single-hop http+www+no-slash 301 failed: ${rHttpCombo.status} -> ${rHttpCombo.headers.get("location")}`
+  );
+
+  const rLocalDev = await workerModule.fetch(new Request("http://localhost:8787/"), mockEnv);
+  assert(rLocalDev.status === 200, `Local http dev should not redirect, got ${rLocalDev.status}`);
+
   const rWww = await workerModule.fetch(
     new Request("https://www.impastocanvas.com/wholesale-faq?utm_source=test"),
     mockEnv
@@ -510,6 +535,12 @@ async function runWorkerTests() {
     const rHead = await workerModule.fetch(new Request(`https://impastocanvas.com${p}`, { method: "HEAD" }), mockEnv);
     assert(rGet.status === 200 && rHead.status === 200, `GET/HEAD failed for ${p}: ${rGet.status}/${rHead.status}`);
     assert(rGet.headers.get("content-type") === rHead.headers.get("content-type"), `Content-Type mismatch on HEAD for ${p}`);
+    if (p.endsWith("/")) {
+      assert(
+        rGet.headers.get("content-type") === "text/html; charset=utf-8",
+        `HTML Content-Type for ${p} must include charset=utf-8, got ${rGet.headers.get("content-type")}`
+      );
+    }
     if (p === `/${INDEXNOW_KEY}.txt`) {
       const txt = (await rGet.text()).trim();
       assert(txt === INDEXNOW_KEY, `IndexNow route body mismatch: ${txt}`);

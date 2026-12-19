@@ -1,9 +1,32 @@
 # Impasto Canvas robots.txt (Updated 2026-12-17)
-# Search & real-time citation crawlers allowed:
-# Googlebot, Googlebot-Image, Bingbot, OAI-SearchBot, ChatGPT-User,
-# PerplexityBot, Perplexity-User, Claude-SearchBot, Claude-User, Applebot
+# Standard search & real-time AI citation crawlers explicitly allowed
 
 User-agent: *
+Allow: /
+Disallow: /api/
+
+# Explicit allow rules for real-time AI search & citation crawlers
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /api/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /api/
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /api/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /api/
+
+User-agent: Claude-User
 Allow: /
 Disallow: /api/
 

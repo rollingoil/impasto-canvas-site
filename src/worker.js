@@ -566,6 +566,7 @@ function decorateAssetResponse(assetResp, pathname, method) {
 
   const ct = headers.get("Content-Type") || "";
   if (ct.startsWith("text/html")) {
+    headers.set("Content-Type", "text/html; charset=utf-8");
     headers.set("X-Frame-Options", "SAMEORIGIN");
     headers.set("Cache-Control", "public, max-age=0, must-revalidate");
   } else if (pathname.startsWith("/fonts/")) {
@@ -612,10 +613,14 @@ export default {
       return new Response("Method Not Allowed", { status: 405 });
     }
 
-    // 2. Single-hop canonical normalization for www, /index.html, .../index.html, and missing trailing slashes
+    // 2. Single-hop canonical normalization for http, www, /index.html, .../index.html, and missing trailing slashes
     let canonicalHost = url.hostname;
     let canonicalPath = url.pathname;
     let needsRedirect = false;
+
+    if (url.protocol === "http:" && EXPECTED_HOSTNAMES.has(url.hostname)) {
+      needsRedirect = true;
+    }
 
     if (canonicalHost === "www.impastocanvas.com") {
       canonicalHost = "impastocanvas.com";

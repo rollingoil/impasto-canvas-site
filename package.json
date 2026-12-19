@@ -7,6 +7,6 @@
     "verify": "node scripts/verify.mjs",
     "check": "node scripts/build.mjs && node scripts/verify.mjs",
     "indexnow": "node scripts/push-indexnow.mjs",
-    "deploy": "npx wrangler deploy --keep-vars"
+    "deploy": "npx --yes wrangler deploy --keep-vars"
   }
 }
