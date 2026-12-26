@@ -4,10 +4,13 @@
   const TURNSTILE_ACTION = "trade_inquiry";
   const SPEC_STORAGE_KEY = "impasto_spec_sheet_v1";
   const CONSENT_STORAGE_KEY = "impasto_consent_v1";
+  const UTM_STORAGE_KEY = "impasto_utm_v1";
   const GA4_ID = document.documentElement?.dataset?.ga4Id || "";
   const CANONICAL_PATH = document.documentElement?.dataset?.canonicalPath || "";
   const SKU_MAX_LEN = 300;
   const MESSAGE_MAX_LEN = 2500;
+  const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"];
+  let memoryAttribution = null;
 
   function cleanPagePath() {
     return CANONICAL_PATH || window.location.pathname || "/";
@@ -16,6 +19,97 @@
   function cleanPageUrl() {
     return `${window.location.origin}${cleanPagePath()}`;
   }
+
+  function sanitizeUtmToken(val, maxLen = 80) {
+    const raw = String(val ?? "").trim();
+    if (!raw || raw.includes("@")) return "";
+    return raw.replace(/\s+/g, "_").replace(/[^A-Za-z0-9._-]/g, "").slice(0, maxLen);
+  }
+
+  function extractExternalReferrerHost() {
+    try {
+      if (!document.referrer) return "";
+      const ru = new URL(document.referrer);
+      if (ru.protocol !== "https:" && ru.protocol !== "http:") return "";
+      const host = ru.hostname.toLowerCase();
+      if (!host || host.includes("@") || host === window.location.hostname.toLowerCase()) return "";
+      if (host === "impastocanvas.com" || host === "www.impastocanvas.com") return "";
+      return host.slice(0, 120);
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function readStoredAttribution() {
+    try {
+      const raw = window.sessionStorage.getItem(UTM_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          return parsed;
+        }
+      }
+    } catch (_) {}
+    return memoryAttribution;
+  }
+
+  function saveStoredAttribution(attr) {
+    memoryAttribution = attr;
+    try {
+      window.sessionStorage.setItem(UTM_STORAGE_KEY, JSON.stringify(attr));
+    } catch (_) {}
+  }
+
+  function captureSessionAttribution() {
+    const existing = readStoredAttribution();
+    const params = new URLSearchParams(window.location.search || "");
+    const next = {};
+    let hasUtm = false;
+    for (const k of UTM_KEYS) {
+      const v = sanitizeUtmToken(params.get(k));
+      if (v) {
+        next[k] = v;
+        hasUtm = true;
+      }
+    }
+    const extHost = extractExternalReferrerHost();
+    const curPath = cleanPagePath();
+    if (hasUtm) {
+      if (curPath) next.entry_path = curPath;
+      if (extHost) {
+        next.referrer_host = extHost;
+      } else if (existing?.referrer_host) {
+        next.referrer_host = existing.referrer_host;
+      }
+      saveStoredAttribution(next);
+      return next;
+    }
+    if (!existing && extHost) {
+      const refOnly = { referrer_host: extHost, entry_path: curPath };
+      saveStoredAttribution(refOnly);
+      return refOnly;
+    }
+    return existing;
+  }
+
+  function getAttributionPayload() {
+    const attr = captureSessionAttribution();
+    if (!attr || typeof attr !== "object") return null;
+    const out = {};
+    for (const k of UTM_KEYS) {
+      const v = sanitizeUtmToken(attr[k]);
+      if (v) out[k] = v;
+    }
+    if (typeof attr.entry_path === "string" && attr.entry_path.startsWith("/") && !attr.entry_path.includes("@")) {
+      out.entry_path = attr.entry_path.slice(0, 160);
+    }
+    if (typeof attr.referrer_host === "string" && attr.referrer_host && !attr.referrer_host.includes("@")) {
+      out.referrer_host = attr.referrer_host.slice(0, 120);
+    }
+    return Object.keys(out).length > 0 ? out : null;
+  }
+
+  captureSessionAttribution();
 
   const SAFE_SAME_ORIGIN_PATH_RE =
     /^\/($|wholesale-faq\/$|collections\/(abstract-textured-paintings|floral-botanical-paintings|landscape-city-paintings)\/$|trade\/(galleries-frame-shops|interior-designers|hospitality-art)\/$|artworks\/pa-[afl]0[1-8]-[a-z-]+\/$)/;
@@ -1697,6 +1791,7 @@
       finalMessage = `${userMessage}${specBlock}`;
     }
 
+    const attribution = getAttributionPayload();
     const payload = {
       name: document.getElementById("f-name").value.trim(),
       email: document.getElementById("f-email").value.trim(),
@@ -1710,6 +1805,7 @@
       website_hp: document.getElementById("f-hp").value,
       "cf-turnstile-response": token,
       sourceUrl: cleanPageUrl(),
+      ...(attribution ? { utm: attribution } : {}),
     };
 
     submitBtn.disabled = true;
@@ -1739,6 +1835,10 @@
           mounting: payload.mounting,
           spec_count: submittedEntries.length,
           delivery_mode: isKvBackupOnly ? "kv_backup" : "email",
+          ...(attribution?.utm_source ? { utm_source: attribution.utm_source } : {}),
+          ...(attribution?.utm_medium ? { utm_medium: attribution.utm_medium } : {}),
+          ...(attribution?.utm_campaign ? { utm_campaign: attribution.utm_campaign } : {}),
+          ...(attribution?.utm_content ? { utm_content: attribution.utm_content } : {}),
         });
         formEl.reset();
         const defType = formEl.dataset.defaultBuyerType;

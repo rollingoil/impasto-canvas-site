@@ -811,6 +811,97 @@ async function runWorkerTests() {
       );
       const jFail = await rFail.json();
       assert(rFail.status === 502 && jFail.ok === false && jFail.persisted === false, `Total failure expected 502: ${rFail.status} ${JSON.stringify(jFail)}`);
+      assert(!sentMail1?.text?.includes("UTM Source:"), "Direct visit without body.utm must omit UTM lines");
+
+      // Scenario 5: Structured UTM passthrough + strict PII/injection/same-origin rejection
+      const kv5 = createStrictKvStore();
+      let sentMail5 = null;
+      const envUtm = {
+        ASSETS: baseAssets,
+        TURNSTILE_SECRET: "mock-secret",
+        EMAIL: {
+          async send(msg) {
+            sentMail5 = msg;
+            return { messageId: "mock-msg-5" };
+          },
+        },
+        INQUIRY_BACKUPS: kv5.binding,
+      };
+      const rUtm = await workerModule.fetch(
+        new Request("https://impastocanvas.com/api/inquiry", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ...validPayload,
+            utm: {
+              utm_source: "facebook",
+              utm_medium: "dot_social",
+              utm_campaign: "impasto_202612\r\nBcc:evil@attacker.test",
+              utm_content: "hospitality_art",
+              utm_term: "pii@leak.example",
+              entry_path: "/trade/hospitality-art/",
+              referrer_host: "https://l.facebook.com/l.php?u=secret@leak.test",
+            },
+          }),
+        }),
+        envUtm
+      );
+      const jUtm = await rUtm.json();
+      assert(rUtm.status === 200 && jUtm.ok === true && jUtm.persisted === true, `UTM scenario failed: ${rUtm.status}`);
+      const inqKey5 = [...kv5.store.keys()].find((k) => k.startsWith("inquiry:"));
+      const savedAttr = kv5.store.get(inqKey5)?.value?.attribution;
+      assert(savedAttr?.utm_source === "facebook", `UTM source mismatch: ${JSON.stringify(savedAttr)}`);
+      assert(savedAttr?.utm_medium === "dot_social", `UTM medium mismatch: ${JSON.stringify(savedAttr)}`);
+      assert(!savedAttr?.utm_campaign, `UTM campaign containing '@' must be dropped: ${JSON.stringify(savedAttr)}`);
+      assert(savedAttr?.utm_content === "hospitality_art", `UTM content mismatch: ${JSON.stringify(savedAttr)}`);
+      assert(!savedAttr?.utm_term, `UTM term containing '@' must be dropped: ${JSON.stringify(savedAttr)}`);
+      assert(savedAttr?.entry_path === "/trade/hospitality-art/", `UTM entry_path mismatch: ${JSON.stringify(savedAttr)}`);
+      assert(savedAttr?.referrer_host === "l.facebook.com", `UTM referrer_host mismatch: ${JSON.stringify(savedAttr)}`);
+      assert(
+        sentMail5?.text?.includes("UTM Source: facebook\nUTM Medium: dot_social\nUTM Content: hospitality_art\nEntry Landing Path: /trade/hospitality-art/\nExternal Referrer: l.facebook.com"),
+        `Email text missing expected sanitized UTM block:\n${sentMail5?.text}`
+      );
+      assert(
+        !sentMail5?.text?.includes("pii@leak.example") && !sentMail5?.text?.includes("evil@attacker.test"),
+        "Email text leaked rejected UTM PII payload"
+      );
+      assert(sentMail5?.html?.includes("Traffic Attribution"), "Email HTML missing Traffic Attribution row");
+
+      // Scenario 5b: Reject same-origin referrer & non-canonical entry_path
+      const kv5b = createStrictKvStore();
+      let sentMail5b = null;
+      const rUtmBad = await workerModule.fetch(
+        new Request("https://impastocanvas.com/api/inquiry", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ...validPayload,
+            utm: {
+              utm_source: "houzz.com",
+              utm_campaign: "impasto_seo",
+              entry_path: "/artworks/13800000000/",
+              referrer_host: "www.impastocanvas.com",
+            },
+          }),
+        }),
+        {
+          ...envUtm,
+          INQUIRY_BACKUPS: kv5b.binding,
+          EMAIL: {
+            async send(msg) {
+              sentMail5b = msg;
+              return { messageId: "mock-msg-5b" };
+            },
+          },
+        }
+      );
+      assert(rUtmBad.status === 200, `UTM bad-ref scenario failed: ${rUtmBad.status}`);
+      const inqKey5b = [...kv5b.store.keys()].find((k) => k.startsWith("inquiry:"));
+      const savedAttr5b = kv5b.store.get(inqKey5b)?.value?.attribution;
+      assert(savedAttr5b?.utm_source === "houzz.com" && savedAttr5b?.utm_campaign === "impasto_seo", "Valid houzz UTM missing");
+      assert(!savedAttr5b?.entry_path, `Non-canonical entry_path must be dropped: ${JSON.stringify(savedAttr5b)}`);
+      assert(!savedAttr5b?.referrer_host, `Same-origin referrer_host must be dropped: ${JSON.stringify(savedAttr5b)}`);
+      assert(sentMail5b?.text?.includes("UTM Source: houzz.com\nUTM Campaign: impasto_seo"), "Email text missing houzz UTM");
     } finally {
       console.log = origLog;
     }

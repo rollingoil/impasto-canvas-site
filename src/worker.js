@@ -146,6 +146,81 @@ function sanitizeSourceUrl(raw) {
   return cleaned.split("?")[0].split("#")[0].slice(0, 240) || "https://impastocanvas.com/";
 }
 
+function sanitizeUtmToken(val, maxLen = 80) {
+  const raw = String(val ?? "").trim();
+  if (!raw || raw.includes("@")) return "";
+  return raw.replace(/\s+/g, "_").replace(/[^A-Za-z0-9._-]/g, "").slice(0, maxLen);
+}
+
+function sanitizeReferrerHost(val) {
+  const raw = String(val ?? "").trim().toLowerCase();
+  if (!raw) return "";
+  let host = raw;
+  if (raw.includes("://")) {
+    try {
+      const u = new URL(raw);
+      if ((u.protocol !== "https:" && u.protocol !== "http:") || u.username || u.password) return "";
+      host = u.hostname.toLowerCase();
+    } catch (_) {
+      return "";
+    }
+  }
+  host = host.replace(/\.$/, "");
+  if (!host || host.includes("@") || host.length > 120 || EXPECTED_HOSTNAMES.has(host)) return "";
+  if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/.test(host)) {
+    return "";
+  }
+  return host;
+}
+
+function sanitizeAttribution(rawUtm) {
+  if (!rawUtm || typeof rawUtm !== "object" || Array.isArray(rawUtm)) return null;
+  const out = {};
+  for (const k of ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"]) {
+    const v = sanitizeUtmToken(rawUtm[k]);
+    if (v) out[k] = v;
+  }
+  const rawEntry = sanitizeLine(rawUtm.entry_path, 180).split("?")[0].split("#")[0];
+  if (rawEntry && !rawEntry.includes("@")) {
+    const normalizedEntry = rawEntry === "/index.html" ? "/" : rawEntry;
+    if (KNOWN_CANONICAL_PATHS.has(normalizedEntry)) {
+      out.entry_path = normalizedEntry;
+    } else if (KNOWN_CANONICAL_PATHS.has(`${normalizedEntry}/`)) {
+      out.entry_path = `${normalizedEntry}/`;
+    }
+  }
+  const refHost = sanitizeReferrerHost(rawUtm.referrer_host);
+  if (refHost) out.referrer_host = refHost;
+  return Object.keys(out).length > 0 ? out : null;
+}
+
+function formatAttributionTextLines(attribution) {
+  if (!attribution) return [];
+  const lines = [];
+  if (attribution.utm_source) lines.push(`UTM Source: ${attribution.utm_source}`);
+  if (attribution.utm_medium) lines.push(`UTM Medium: ${attribution.utm_medium}`);
+  if (attribution.utm_campaign) lines.push(`UTM Campaign: ${attribution.utm_campaign}`);
+  if (attribution.utm_content) lines.push(`UTM Content: ${attribution.utm_content}`);
+  if (attribution.utm_term) lines.push(`UTM Term: ${attribution.utm_term}`);
+  if (attribution.entry_path) lines.push(`Entry Landing Path: ${attribution.entry_path}`);
+  if (attribution.referrer_host) lines.push(`External Referrer: ${attribution.referrer_host}`);
+  return lines;
+}
+
+function formatAttributionHtmlRow(attribution) {
+  if (!attribution) return "";
+  const parts = [];
+  if (attribution.utm_source) parts.push(`source=${attribution.utm_source}`);
+  if (attribution.utm_medium) parts.push(`medium=${attribution.utm_medium}`);
+  if (attribution.utm_campaign) parts.push(`campaign=${attribution.utm_campaign}`);
+  if (attribution.utm_content) parts.push(`content=${attribution.utm_content}`);
+  if (attribution.utm_term) parts.push(`term=${attribution.utm_term}`);
+  if (attribution.entry_path) parts.push(`entry=${attribution.entry_path}`);
+  if (attribution.referrer_host) parts.push(`ref=${attribution.referrer_host}`);
+  if (parts.length === 0) return "";
+  return `        <tr><td style="padding:7px 0;color:#57534E;">Traffic Attribution</td><td style="padding:7px 0;font-family:monospace;font-size:12.5px;">${escapeHtml(parts.join(" · "))}</td></tr>`;
+}
+
 function escapeHtml(str) {
   return String(str)
     .replace(/&/g, "&amp;")
@@ -297,6 +372,7 @@ async function handleInquiry(request, env) {
   const skus = sanitizeLine(body.skus, 300) || "General Catalog / Not Specified";
   const message = sanitizeMultiline(body.message, 2500);
   const sourceUrl = sanitizeSourceUrl(body.sourceUrl);
+  const attribution = sanitizeAttribution(body.utm);
   const token = body["cf-turnstile-response"];
 
   if (!name || !isValidEmail(email) || !company || !buyerType || !country || !quantity || !message) {
@@ -331,6 +407,7 @@ async function handleInquiry(request, env) {
     market: ALLOWED_MARKETS.has(country) ? country : "other",
     buyerType: ALLOWED_BUYER_TYPES.has(buyerType) ? buyerType : "other",
     sourcePath: safeLogSourcePath(sourceUrl),
+    hasAttribution: Boolean(attribution),
   };
 
   const baseBackupRecord = {
@@ -338,6 +415,7 @@ async function handleInquiry(request, env) {
     submittedAt,
     sourceChannel: "website_form",
     sourceUrl,
+    ...(attribution ? { attribution } : {}),
     cfCountry,
     buyer: {
       name,
@@ -373,6 +451,9 @@ async function handleInquiry(request, env) {
     }
   }
 
+  const attributionTextLines = formatAttributionTextLines(attribution);
+  const attributionHtmlRow = formatAttributionHtmlRow(attribution);
+
   const textBody = [
     "NEW WEBSITE TRADE INQUIRY — IMPASTO CANVAS",
     "==========================================",
@@ -381,6 +462,7 @@ async function handleInquiry(request, env) {
     `Source URL: ${sourceUrl}`,
     `Submitted At (UTC): ${submittedAt}`,
     `Visitor CF Country: ${cfCountry}`,
+    ...attributionTextLines,
     "",
     `Buyer Name: ${name}`,
     `Buyer Email (Reply-To): ${email}`,
@@ -417,7 +499,7 @@ async function handleInquiry(request, env) {
         <tr><td style="padding:7px 0;color:#57534E;">Destination Market</td><td style="padding:7px 0;">${escapeHtml(country)}</td></tr>
         <tr><td style="padding:7px 0;color:#57534E;">Estimated Volume</td><td style="padding:7px 0;">${escapeHtml(quantity)}</td></tr>
         <tr><td style="padding:7px 0;color:#57534E;">Preferred Mounting</td><td style="padding:7px 0;">${escapeHtml(mounting)}</td></tr>
-        <tr><td style="padding:7px 0;color:#57534E;">Selected SKUs</td><td style="padding:7px 0;">${escapeHtml(skus)}</td></tr>
+        <tr><td style="padding:7px 0;color:#57534E;">Selected SKUs</td><td style="padding:7px 0;">${escapeHtml(skus)}</td></tr>${attributionHtmlRow ? `\n${attributionHtmlRow}` : ""}
       </table>
       <div style="margin-top:18px;padding:16px;background:#FAF8F4;border:1px solid #E5DED2;border-radius:6px;white-space:pre-wrap;font-size:14px;line-height:1.6;">${escapeHtml(message)}</div>
       <p style="margin:18px 0 0;font-size:12px;color:#78716C;">
