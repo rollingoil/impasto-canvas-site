@@ -84,6 +84,18 @@ const EXACT_CONTENT_TYPES = {
   [`/${INDEXNOW_KEY}.txt`]: "text/plain; charset=utf-8",
 };
 
+// Structural legacy URLs still tracked in Bing/external backlinks -> single-hop 301 to current canonical targets
+const LEGACY_REDIRECTS = {
+  "/all-paintings": "/",
+  "/all-paintings/": "/",
+  "/home": "/",
+  "/home/": "/",
+  "/about": "/",
+  "/about/": "/",
+  "/get-in-touch": "/#inquiry",
+  "/get-in-touch/": "/#inquiry",
+};
+
 function jsonResp(body, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -696,10 +708,18 @@ export default {
       return new Response("Method Not Allowed", { status: 405 });
     }
 
-    // 2. Single-hop canonical normalization for http, www, /index.html, .../index.html, and missing trailing slashes
+    // 2. Single-hop canonical normalization for legacy URLs, http, www, /index.html, .../index.html, and missing trailing slashes
     let canonicalHost = url.hostname;
     let canonicalPath = url.pathname;
     let needsRedirect = false;
+
+    const legacyTarget = LEGACY_REDIRECTS[canonicalPath.toLowerCase()];
+    if (legacyTarget) {
+      const [targetPath, targetHash] = legacyTarget.split("#");
+      const hashPart = targetHash ? `#${targetHash}` : "";
+      const targetOrigin = EXPECTED_HOSTNAMES.has(url.hostname) ? "https://impastocanvas.com" : url.origin;
+      return Response.redirect(`${targetOrigin}${targetPath}${url.search}${hashPart}`, 301);
+    }
 
     if (url.protocol === "http:" && EXPECTED_HOSTNAMES.has(url.hostname)) {
       needsRedirect = true;

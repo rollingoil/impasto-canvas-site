@@ -41,23 +41,30 @@ const payload = {
   urlList,
 };
 
+const endpoints = [
+  "https://api.indexnow.org/indexnow",
+  "https://www.bing.com/indexnow",
+];
+
 if (dryRun) {
-  console.log(JSON.stringify({ dryRun: true, endpoint: "https://api.indexnow.org/indexnow", count: urlList.length, keyLocation, sample: urlList.slice(0, 5) }, null, 2));
+  console.log(JSON.stringify({ dryRun: true, endpoints, count: urlList.length, keyLocation, sample: urlList.slice(0, 5) }, null, 2));
   process.exit(0);
 }
 
-const resp = await fetch("https://api.indexnow.org/indexnow", {
-  method: "POST",
-  headers: { "Content-Type": "application/json; charset=utf-8" },
-  signal: AbortSignal.timeout(15_000),
-  body: JSON.stringify(payload),
-});
-
-const bodyText = await resp.text().catch(() => "");
-if (resp.status === 200 || resp.status === 202) {
-  console.log(`IndexNow PASS: HTTP ${resp.status} submitted ${urlList.length} URLs for ${host} (keyLocation=${keyLocation})`);
-  process.exit(0);
-} else {
-  console.error(`IndexNow FAILED: HTTP ${resp.status} ${bodyText}`);
-  process.exit(1);
+let allOk = true;
+for (const endpoint of endpoints) {
+  const resp = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json; charset=utf-8" },
+    signal: AbortSignal.timeout(15_000),
+    body: JSON.stringify(payload),
+  });
+  const bodyText = await resp.text().catch(() => "");
+  if (resp.status === 200 || resp.status === 202) {
+    console.log(`IndexNow PASS [${endpoint}]: HTTP ${resp.status} submitted ${urlList.length} URLs for ${host}`);
+  } else {
+    console.error(`IndexNow FAILED [${endpoint}]: HTTP ${resp.status} ${bodyText}`);
+    allOk = false;
+  }
 }
+process.exit(allOk ? 0 : 1);

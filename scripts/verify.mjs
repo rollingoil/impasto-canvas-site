@@ -492,6 +492,21 @@ async function runWorkerTests() {
     assert(rReg.headers.get("cache-control") === "no-store", "/api/region must return Cache-Control: no-store");
   }
 
+  // Legacy 2019-2023 structural URL 301s (single-hop)
+  for (const [legacyUrl, expectedLoc] of [
+    ["http://www.impastocanvas.com/all-paintings", "https://impastocanvas.com/"],
+    ["https://impastocanvas.com/all-paintings/", "https://impastocanvas.com/"],
+    ["https://impastocanvas.com/home", "https://impastocanvas.com/"],
+    ["https://impastocanvas.com/about", "https://impastocanvas.com/"],
+    ["https://impastocanvas.com/get-in-touch?utm_source=bing", "https://impastocanvas.com/?utm_source=bing#inquiry"],
+  ]) {
+    const rLeg = await workerModule.fetch(new Request(legacyUrl), mockEnv);
+    assert(
+      rLeg.status === 301 && rLeg.headers.get("location") === expectedLoc,
+      `Legacy 301 failed for ${legacyUrl}: ${rLeg.status} -> ${rLeg.headers.get("location")}`
+    );
+  }
+
   // Single-hop 301s (including HTTP -> HTTPS)
   const rHttpRoot = await workerModule.fetch(new Request("http://impastocanvas.com/"), mockEnv);
   assert(
