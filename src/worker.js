@@ -79,6 +79,7 @@ const EXACT_CONTENT_TYPES = {
   "/robots.txt": "text/plain; charset=utf-8",
   "/sitemap.xml": "application/xml; charset=utf-8",
   "/catalog.json": "application/json; charset=utf-8",
+  "/favicon.ico": "image/x-icon",
   "/favicon.svg": "image/svg+xml; charset=utf-8",
   [`/${INDEXNOW_KEY}.txt`]: "text/plain; charset=utf-8",
 };
@@ -733,8 +734,12 @@ export default {
       return new Response("Static assets binding unavailable", { status: 503 });
     }
 
-    // Block direct /404.html or /_headers access with true 404
-    if (url.pathname === "/404.html" || url.pathname === "/_headers") {
+    // Block direct /404.html, /_headers, /.assetsignore, and hidden dotfiles (e.g. /.DS_Store) with true 404
+    if (
+      url.pathname === "/404.html" ||
+      url.pathname === "/_headers" ||
+      (/(^|\/)\.[^/]+/.test(url.pathname) && !url.pathname.startsWith("/.well-known/"))
+    ) {
       return render404(env, request, url);
     }
 

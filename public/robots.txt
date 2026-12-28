@@ -30,20 +30,27 @@ User-agent: Claude-User
 Allow: /
 Disallow: /api/
 
-# Model-training crawlers restricted to protect original artwork imagery
+# Model-training crawlers: trade text allowed, original artwork images & API restricted
 User-agent: GPTBot
-Disallow: /
+Allow: /
+Disallow: /images/
+Disallow: /api/
 
 User-agent: ClaudeBot
-Disallow: /
+Allow: /
+Disallow: /images/
+Disallow: /api/
 
+User-agent: Google-Extended
+Allow: /
+Disallow: /images/
+Disallow: /api/
+
+# Bulk scrape archives & Apple extended training restricted
 User-agent: CCBot
 Disallow: /
 
 User-agent: Applebot-Extended
-Disallow: /
-
-User-agent: Google-Extended
 Disallow: /
 
 Sitemap: https://impastocanvas.com/sitemap.xml

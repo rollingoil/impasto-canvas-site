@@ -273,6 +273,7 @@ function renderHead({
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}" />
   ${noindex ? '<meta name="robots" content="noindex, follow" />' : `<link rel="canonical" href="${esc(canonical)}" />`}
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
   <meta property="og:type" content="${esc(ogType)}" />
@@ -2215,6 +2216,15 @@ function buildRobots() {
     .map((bot) => `User-agent: ${bot}\nAllow: /\nDisallow: /api/`)
     .join("\n\n");
 
+  const textOnlyTrainingCrawlers = [
+    "GPTBot",
+    "ClaudeBot",
+    "Google-Extended",
+  ];
+  const textOnlyBlocks = textOnlyTrainingCrawlers
+    .map((bot) => `User-agent: ${bot}\nAllow: /\nDisallow: /images/\nDisallow: /api/`)
+    .join("\n\n");
+
   const txt = `# Impasto Canvas robots.txt (Updated ${business.updatedAt})
 # Standard search & real-time AI citation crawlers explicitly allowed
 
@@ -2225,20 +2235,14 @@ Disallow: /api/
 # Explicit allow rules for real-time AI search & citation crawlers
 ${allowBlocks}
 
-# Model-training crawlers restricted to protect original artwork imagery
-User-agent: GPTBot
-Disallow: /
+# Model-training crawlers: trade text allowed, original artwork images & API restricted
+${textOnlyBlocks}
 
-User-agent: ClaudeBot
-Disallow: /
-
+# Bulk scrape archives & Apple extended training restricted
 User-agent: CCBot
 Disallow: /
 
 User-agent: Applebot-Extended
-Disallow: /
-
-User-agent: Google-Extended
 Disallow: /
 
 Sitemap: ${SITE_URL}/sitemap.xml
@@ -2337,6 +2341,10 @@ function buildHeadersFile() {
 
 /app.js
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+  X-Content-Type-Options: nosniff
+
+/favicon.ico
+  Cache-Control: public, max-age=86400
   X-Content-Type-Options: nosniff
 
 /favicon.svg

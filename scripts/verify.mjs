@@ -349,10 +349,30 @@ for (const bot of ["OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Perplexity
     `robots.txt missing explicit Allow + /api/ Disallow for ${bot}`
   );
 }
-for (const bot of ["GPTBot", "ClaudeBot", "CCBot", "Applebot-Extended", "Google-Extended"]) {
+for (const bot of ["GPTBot", "ClaudeBot", "Google-Extended"]) {
+  assert(
+    robotsTxt.includes(`User-agent: ${bot}\nAllow: /\nDisallow: /images/\nDisallow: /api/`),
+    `robots.txt missing text-allow / images+api-disallow rule for ${bot}`
+  );
+}
+for (const bot of ["CCBot", "Applebot-Extended"]) {
   assert(robotsTxt.includes(`User-agent: ${bot}\nDisallow: /`), `robots.txt missing Disallow for ${bot}`);
 }
 assert(robotsTxt.includes(`Sitemap: ${SITE_URL}/sitemap.xml`), "robots.txt missing sitemap declaration");
+
+const assetsIgnorePath = path.join(PUBLIC_DIR, ".assetsignore");
+assert(
+  fs.existsSync(assetsIgnorePath) && fs.readFileSync(assetsIgnorePath, "utf8").includes(".DS_Store"),
+  "public/.assetsignore must exist and exclude .DS_Store from Wrangler asset uploads"
+);
+
+// Verify favicon.ico binary exists and starts with valid ICO header (00 00 01 00)
+const faviconIcoPath = path.join(PUBLIC_DIR, "favicon.ico");
+assert(fs.existsSync(faviconIcoPath), "Missing public/favicon.ico");
+if (fs.existsSync(faviconIcoPath)) {
+  const icoMagic = fs.readFileSync(faviconIcoPath).subarray(0, 4).toString("hex");
+  assert(icoMagic === "00000100", `Invalid ICO magic bytes in public/favicon.ico: ${icoMagic}`);
+}
 
 // 6. Verify llms.txt exact Markdown link URL set covers all 32 canonical pages
 const llmsTxt = fs.readFileSync(path.join(PUBLIC_DIR, "llms.txt"), "utf8");
@@ -419,8 +439,10 @@ assert(
   "wrangler.jsonc must bind INQUIRY_BACKUPS to a valid 32-hex Cloudflare KV namespace ID"
 );
 assert(
-  Array.isArray(wranglerCfg.assets?.run_worker_first) && wranglerCfg.assets.run_worker_first.includes("!/fonts/*"),
-  "wrangler.jsonc assets.run_worker_first must exclude !/fonts/*"
+  Array.isArray(wranglerCfg.assets?.run_worker_first) &&
+    wranglerCfg.assets.run_worker_first.includes("!/fonts/*") &&
+    wranglerCfg.assets.run_worker_first.includes("!/favicon.ico"),
+  "wrangler.jsonc assets.run_worker_first must exclude !/fonts/* and !/favicon.ico"
 );
 
 // 8. Unit-test Worker routing, IndexNow, region API, safe image headers, KV backup & fallback, and /api/inquiry guards
@@ -520,6 +542,10 @@ async function runWorkerTests() {
   assert(r404Direct.status === 404, `/404.html direct expected 404, got ${r404Direct.status}`);
   const rHeadersDirect = await workerModule.fetch(new Request("https://impastocanvas.com/_headers"), mockEnv);
   assert(rHeadersDirect.status === 404, `/_headers direct expected 404, got ${rHeadersDirect.status}`);
+  const rDsStore = await workerModule.fetch(new Request("https://impastocanvas.com/.DS_Store"), mockEnv);
+  assert(rDsStore.status === 404, `/.DS_Store direct expected 404, got ${rDsStore.status}`);
+  const rAssetsIgnore = await workerModule.fetch(new Request("https://impastocanvas.com/.assetsignore"), mockEnv);
+  assert(rAssetsIgnore.status === 404, `/.assetsignore direct expected 404, got ${rAssetsIgnore.status}`);
 
   // GET/HEAD parity including IndexNow key file
   for (const p of [
@@ -529,6 +555,7 @@ async function runWorkerTests() {
     "/llms.txt",
     "/robots.txt",
     "/sitemap.xml",
+    "/favicon.ico",
     `/${INDEXNOW_KEY}.txt`,
   ]) {
     const rGet = await workerModule.fetch(new Request(`https://impastocanvas.com${p}`), mockEnv);
@@ -540,6 +567,9 @@ async function runWorkerTests() {
         rGet.headers.get("content-type") === "text/html; charset=utf-8",
         `HTML Content-Type for ${p} must include charset=utf-8, got ${rGet.headers.get("content-type")}`
       );
+    }
+    if (p === "/favicon.ico") {
+      assert(rGet.headers.get("content-type") === "image/x-icon", `Unexpected /favicon.ico Content-Type: ${rGet.headers.get("content-type")}`);
     }
     if (p === `/${INDEXNOW_KEY}.txt`) {
       const txt = (await rGet.text()).trim();
