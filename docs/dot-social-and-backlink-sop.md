@@ -62,7 +62,7 @@
 ### 2. 各平台落地动作要点
 - **YouTube 品牌频道（Priority 1）**：
   - 频道简介挂 5 条核心深链：官网首页、酒店采购页、画廊/框店页、设计师页、免费尺寸换算工具页；
-  - 先发 `video-demo/renders/` 已渲染的横/竖版视频，并尽快按 `video-demo/dongguan_studio_shotlist.md` 补录东莞画师自然光刮刀厚涂、侧光看肌理高度、自然光打包质检 30–60 秒实拍；
+  - 先发 `/Users/jayce/impasto-canvas-social/renders/` 已渲染的横/竖版视频，并尽快按 `/Users/jayce/impasto-canvas-social/docs/studio_shotlist.md` 补录东莞画师自然光刮刀厚涂、侧光看肌理高度、自然光打包质检 30–60 秒实拍；
   - 每条视频简介第 1 行放对应落地页深链，联系邮箱仅填 `trade@impastocanvas.com`。
 - **Pinterest Business（Priority 1）**：
   - 认领官网域名（Claim Website）；建 4 个公开 Board：`Abstract Heavy Impasto Canvas Art`、`3D Floral & Botanical Oil Paintings`、`Panoramic Landscape & Cityscape Impasto`、`Hotel & Interior Wall Art Sizing Guide`；
