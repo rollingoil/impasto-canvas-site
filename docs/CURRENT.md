@@ -8,12 +8,12 @@
 ## 一、当前已就绪状态
 - **官方独立站**：`https://impastocanvas.com` 已上线（Cloudflare Worker `impasto-canvas`，37 个规范页 + 404），含多页 B2B 架构、24 幅画详情页、免费墙面尺寸换算工具、CC-BY-4.0 数据集、Turnstile + Cloudflare Email Sending + KV 留底；`npm run check` 为发布门禁。
 - **油画视频生产已解耦独立**：原 `video-demo/` 资产与模板已独立迁移至 `/Users/jayce/impasto-canvas-social/` 并通过双画幅隔离重渲验收（0 FAIL），旧冷备目录已清理，本仓恢复轻量纯净官网结构。
-- **站外实体与外链台账**：`docs/offsite-links-ledger.csv` 已建档，`hospitalitydesignmarketplace.com` 已 `LIVE`（Dot 提交），YouTube / Pinterest / Facebook / Instagram / LinkedIn / Behance 处于首批待上线状态。
+- **站外实体与外链台账（4 个已 `LIVE`）**：`docs/offsite-links-ledger.csv` 已同步——`hospitalitydesignmarketplace.com`（Dot 提交）、YouTube（`@ImpastoCanvas`，4 条公开视频）、Pinterest Business（`/impastocanvas/`，域名已通过 `p:domain_verify` 认领，4 画板 27 Pin）、Facebook Business Page（`/impastocanvas/`，4 条 B2B 图文贴）均已 `LIVE`；三大官方社媒已写入 `content/business.json -> sameAs` 并完成全站 JSON-LD 接线。Instagram / LinkedIn / Behance / Houzz / Archiproducts 为 `TODO`。
 
 ## 二、下一步待办（按优先级）
-1. **YouTube 品牌频道上线**：上传 `/Users/jayce/impasto-canvas-social/renders/` 已验收的横/竖版成片，上线后回写 `docs/offsite-links-ledger.csv`。
-2. **站外矩阵回写 `sameAs`**：待 YouTube + Pinterest + Facebook/Instagram 中至少 3 个主页上线且各发 ≥3 条真实内容后，集中回写 `content/business.json -> sameAs` 并全站部署。
-3. **配合油画实拍补齐**：东莞画室按 `/Users/jayce/impasto-canvas-social/docs/studio_shotlist.md` 补齐实拍后，在官网对应页面按需嵌入已公开的 YouTube 工艺视频 `VideoObject`。
+1. **配合东莞画室实拍补齐与工艺视频回嵌**：待 `/Users/jayce/impasto-canvas-social/` 按 `docs/studio_shotlist.md` 补齐 S01–S10 实拍并发布工艺证明片后，在官网对应页面按需嵌入已公开 YouTube 工艺视频 `VideoObject`。
+2. **补齐剩余官方实体（`jayce_main`）**：推进 Instagram Business（上线并满 ≥3 条 Reels 后追加至 `sameAs`）、LinkedIn（先固定网络攒 10–15 真实行业好友再建公司页）与 Behance（3 组厚涂系列作品集）。
+3. **持续推进设计/酒店目录外链（`dot`）**：按 `docs/dot-social-and-backlink-sop.md` 推进 Houzz、Archiproducts 等目录并补齐 `hospitalitydesignmarketplace.com` 精确 `live_url`。
 
 ## 三、跨会话勿忘硬要求
 - 公开邮箱唯一使用 `trade@impastocanvas.com`，绝不暴露内部转发邮箱或混入喷墨信息。
