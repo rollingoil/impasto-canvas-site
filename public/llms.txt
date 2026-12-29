@@ -2,7 +2,7 @@
 
 > Family-run hand-painting studio in Shilong Town, Dongguan, Guangdong, China, backed by an experienced network of veteran painters. Hand-painted heavy-body oil and acrylic impasto on primed canvas, sculpted with steel palette knives and bristle brushes. We supply art galleries, custom frame shops, interior designers, and hospitality projects across United States, Canada, United Kingdom, Australia, Germany, France, Netherlands.
 
-## Verified Trade Facts (Updated 2026-12-17)
+## Verified Trade Facts (Updated 2026-12-29)
 
 - **Studio Location**: Shilong Town, Dongguan, Guangdong, China
 - **Craft & Materials**: 100% painted by human artists (no digital giclée base layer or machine gel overprint). Heavy-body oil and acrylic impasto sculpted with steel palette knives and bristle brushes.
@@ -22,6 +22,14 @@
 - [Interior Designers, Stylists & Home Stagers](https://impastocanvas.com/trade/interior-designers/): Specify hand-painted impasto paintings by wall size, colour palette, and float-frame finish. Preview real scale in furnished rooms and request custom trade quotes.
 - [Hotel FF&E Buyers, Resorts & Commercial Spaces](https://impastocanvas.com/trade/hospitality-art/): Direct studio supply of hand-painted textured canvas art for hotel guestrooms, suites, corridors, and lobbies. Paid approval samples, daylight batch QC, FOB Shenzhen/Shanghai.
 - [Wholesale FAQ, Sizes & Mounting Guide](https://impastocanvas.com/wholesale-faq/): 20 direct procurement Q&As, 14 standard sizes in inches and centimetres, mounting comparison, and export workflow.
+
+## Procurement Decision Guides & Open Reference Tools
+
+- [Wall Art Sizing, 60%–75% Proportion & Export Mounting Reference](https://impastocanvas.com/tools/wall-art-sizing-packing-reference/): Interactive 60%–75% wall-art sizing calculator, 14 standard sizes & mounting suitability tables, plus CC BY 4.0 datasets ([CSV](https://impastocanvas.com/downloads/impasto-trade-wall-art-sizing-reference.csv), [JSON](https://impastocanvas.com/downloads/impasto-trade-wall-art-sizing-reference.json)).
+- [Hand-Painted Heavy Impasto vs. Giclée Print with Gel Overprint](https://impastocanvas.com/guides/impasto-vs-giclee-gel-overprint/): A practical daylight inspection checklist for separating genuine human-painted heavy impasto from digital prints coated with clear acrylic gel.
+- [Stretched Gallery Wrap vs. Rolled Canvas in Tubes: Trade Shipping Guide](https://impastocanvas.com/guides/stretched-canvas-vs-rolled-tube-shipping/): How galleries, custom frame shops, and project buyers choose between ready-to-hang stretched cartons and rolled tubes—plus which deep 3D reliefs must never ship rolled.
+- [Hotel Guestroom, Corridor & Lobby Wall Art Sizing and FF&E Guide](https://impastocanvas.com/guides/hotel-wall-art-sizing-ffe-guide/): Practical FF&E wall-proportion math, eye-level placement standards, humidity notes, and phased studio scheduling for hotel guestrooms, corridors, and public spaces.
+- [How to Source 10–200 Hand-Painted Canvases Without Color Drift](https://impastocanvas.com/guides/wholesale-batch-qc-color-consistency/): How our Guangdong workshop balances authentic hand-painted brushwork with repeatable palette accuracy, daylight QC sign-off, and honest production scheduling.
 
 ## Artwork Collections
 

@@ -48,6 +48,11 @@ const KNOWN_CANONICAL_PATHS = new Set([
   "/trade/interior-designers/",
   "/trade/hospitality-art/",
   "/wholesale-faq/",
+  "/guides/impasto-vs-giclee-gel-overprint/",
+  "/guides/stretched-canvas-vs-rolled-tube-shipping/",
+  "/guides/hotel-wall-art-sizing-ffe-guide/",
+  "/guides/wholesale-batch-qc-color-consistency/",
+  "/tools/wall-art-sizing-packing-reference/",
   "/artworks/pa-a01-spectrum-mosaic/",
   "/artworks/pa-a02-blue-current/",
   "/artworks/pa-a03-gilded-mosaic/",
@@ -81,6 +86,8 @@ const EXACT_CONTENT_TYPES = {
   "/catalog.json": "application/json; charset=utf-8",
   "/favicon.ico": "image/x-icon",
   "/favicon.svg": "image/svg+xml; charset=utf-8",
+  "/downloads/impasto-trade-wall-art-sizing-reference.csv": "text/csv; charset=utf-8",
+  "/downloads/impasto-trade-wall-art-sizing-reference.json": "application/json; charset=utf-8",
   [`/${INDEXNOW_KEY}.txt`]: "text/plain; charset=utf-8",
 };
 
@@ -672,7 +679,7 @@ function decorateAssetResponse(assetResp, pathname, method) {
     headers.set("Cache-Control", "public, max-age=604800, stale-while-revalidate=86400");
   } else if (pathname === "/llms.txt" || pathname === "/robots.txt" || pathname === "/sitemap.xml") {
     headers.set("Cache-Control", "public, max-age=1800, stale-while-revalidate=3600");
-  } else if (pathname === `/${INDEXNOW_KEY}.txt`) {
+  } else if (pathname === `/${INDEXNOW_KEY}.txt` || pathname.startsWith("/downloads/")) {
     headers.set("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
   } else if (!headers.has("Cache-Control")) {
     headers.set("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");

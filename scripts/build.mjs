@@ -13,6 +13,10 @@ const SRC_DIR = path.join(ROOT, "src");
 const business = JSON.parse(fs.readFileSync(path.join(CONTENT_DIR, "business.json"), "utf8"));
 const artworks = JSON.parse(fs.readFileSync(path.join(CONTENT_DIR, "artworks.json"), "utf8"));
 const pages = JSON.parse(fs.readFileSync(path.join(CONTENT_DIR, "pages.json"), "utf8"));
+const guidesData = JSON.parse(fs.readFileSync(path.join(CONTENT_DIR, "guides.json"), "utf8"));
+const guides = guidesData.guides;
+const refTool = guidesData.referenceTool;
+const guideById = new Map(guides.map((g) => [g.id, g]));
 
 const SITE_URL = business.siteUrl.replace(/\/$/, "");
 const INDEXNOW_KEY = String(business.indexNowKey || "").trim();
@@ -180,6 +184,7 @@ function orgNode() {
       addressCountry: "CN",
     },
     areaServed: business.studio.markets,
+    ...(Array.isArray(business.sameAs) && business.sameAs.length > 0 ? { sameAs: business.sameAs } : {}),
     contactPoint: {
       "@type": "ContactPoint",
       contactType: "sales",
@@ -234,7 +239,7 @@ function renderAnalyticsBootstrap(canonicalPath, disableAnalytics = false) {
   const safeId = GA4_ID.replace(/[^A-Za-z0-9_-]/g, "");
   const safePath = JSON.stringify(canonicalPath || "/");
   const safePathReSrc = JSON.stringify(
-    "^/($|wholesale-faq/$|collections/(abstract-textured-paintings|floral-botanical-paintings|landscape-city-paintings)/$|trade/(galleries-frame-shops|interior-designers|hospitality-art)/$|artworks/pa-[afl]0[1-8]-[a-z-]+/$)"
+    "^/($|wholesale-faq/$|tools/wall-art-sizing-packing-reference/$|guides/(impasto-vs-giclee-gel-overprint|stretched-canvas-vs-rolled-tube-shipping|hotel-wall-art-sizing-ffe-guide|wholesale-batch-qc-color-consistency)/$|collections/(abstract-textured-paintings|floral-botanical-paintings|landscape-city-paintings)/$|trade/(galleries-frame-shops|interior-designers|hospitality-art)/$|artworks/pa-[afl]0[1-8]-[a-z-]+/$)"
   );
   return `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',region:['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IS','IE','IT','LV','LI','LT','LU','MT','NL','NO','PL','PT','RO','SK','SI','ES','SE','GB','CH'],wait_for_update:500});gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});try{var c=localStorage.getItem('impasto_consent_v1');if(c==='granted'||c==='denied'){gtag('consent','update',{analytics_storage:c,ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});}}catch(e){}var cp=${safePath};var cr='';try{if(document.referrer){var ru=new URL(document.referrer);if(ru.protocol==='https:'||ru.protocol==='http:'){var rp=ru.pathname;if(ru.hostname===location.hostname&&!new RegExp(${safePathReSrc}).test(rp)){rp='/';}cr=ru.origin+rp;}}}catch(e){}gtag('js',new Date());gtag('config','${safeId}',{anonymize_ip:true,page_location:location.origin+cp,page_path:cp,page_referrer:cr});</script>`;
 }
@@ -329,8 +334,41 @@ function renderHeader(activePath = "/") {
     .map((t) => `<a href="${esc(t.url)}">${esc(t.label)}</a>`)
     .join("\n          ");
 
+  const guideLinks = guides
+    .map((g) => {
+      const activeCls = activePath === g.url ? ' class="is-active"' : "";
+      const shortLabel =
+        g.id === "impasto-vs-giclee"
+          ? "Impasto vs. Giclée Guide"
+          : g.id === "stretched-vs-rolled"
+            ? "Stretched vs. Rolled Shipping"
+            : g.id === "hotel-ffe-sizing"
+              ? "Hotel FF&E Sizing Guide"
+              : "Batch QC & Colour Control";
+      return `<a href="${esc(g.url)}"${activeCls}>${esc(shortLabel)}</a>`;
+    })
+    .join("\n            ");
+
+  const mobileGuideLinks = guides
+    .map((g) => {
+      const shortLabel =
+        g.id === "impasto-vs-giclee"
+          ? "Impasto vs. Giclée Guide"
+          : g.id === "stretched-vs-rolled"
+            ? "Stretched vs. Rolled Shipping"
+            : g.id === "hotel-ffe-sizing"
+              ? "Hotel FF&E Sizing Guide"
+              : "Batch QC & Colour Control";
+      return `<a href="${esc(g.url)}">${esc(shortLabel)}</a>`;
+    })
+    .join("\n          ");
+
   const isHome = activePath === "/";
   const is404 = activePath === "/404";
+  const isGuideSection =
+    activePath === "/wholesale-faq/" ||
+    activePath === refTool.url ||
+    activePath.startsWith("/guides/");
   const studioHref = isHome ? "#studio" : "/#studio";
   const inquiryHref = is404 ? "/#inquiry" : "#inquiry";
 
@@ -356,7 +394,14 @@ function renderHeader(activePath = "/") {
           </div>
         </div>
         <a href="${studioHref}">The Studio</a>
-        <a href="/wholesale-faq/"${activePath === "/wholesale-faq/" ? ' class="is-active"' : ""}>FAQ</a>
+        <div class="nav-group">
+          <a href="/wholesale-faq/" class="nav-trigger${isGuideSection ? " is-active" : ""}">Guides &amp; FAQ <span class="nav-caret" aria-hidden="true">&#9662;</span></a>
+          <div class="nav-dropdown nav-dropdown-wide">
+            <a href="${esc(refTool.url)}"${activePath === refTool.url ? ' class="is-active"' : ""}><span>Sizing &amp; Packing Tool</span><small>Tool</small></a>
+            ${guideLinks}
+            <a href="/wholesale-faq/" class="nav-drop-all${activePath === "/wholesale-faq/" ? " is-active" : ""}"><span>Wholesale FAQ</span><small>20 Q&amp;As</small></a>
+          </div>
+        </div>
         <a href="${inquiryHref}">Trade Desk</a>
       </nav>
       <div class="header-right">
@@ -390,11 +435,13 @@ function renderHeader(activePath = "/") {
         <div class="mobile-nav-col">
           <div class="mobile-nav-label">For Trade Buyers</div>
           ${mobileTradeLinks}
+          <a href="${esc(refTool.url)}">Sizing &amp; Packing Tool</a>
         </div>
         <div class="mobile-nav-col">
-          <div class="mobile-nav-label">Studio &amp; Ordering</div>
-          <a href="${studioHref}">The Studio Craft</a>
+          <div class="mobile-nav-label">Guides &amp; Ordering</div>
+          ${mobileGuideLinks}
           <a href="/wholesale-faq/">Wholesale FAQ &amp; Sizes</a>
+          <a href="${studioHref}">The Studio Craft</a>
           <a href="${inquiryHref}">Trade Desk Inquiry</a>
         </div>
       </div>
@@ -636,6 +683,117 @@ ${buyerOptions}
     </section>`;
 }
 
+function renderQuickBriefWidget({
+  defaultBuyerType = "Art Gallery / Retail Shop",
+  defaultVolume = "10-25 pcs (Initial Wholesale MOQ)",
+  defaultMounting = "Gallery-Wrapped Stretched Canvas (Standard · Ready to Hang)",
+  defaultSizeBand = 'Feature 24×36"–36×54"',
+  pageLabel = "Studio Homepage",
+  chapterTag = "3-Step Quick Trade Brief",
+  headingHtml = "Configure a <em>10-Second Trade Brief.</em>",
+  introCopy = "Pick your order tier, mounting format, and target size band to pre-fill the inquiry form below or message Jayce on WhatsApp with exact project context.",
+}) {
+  const buyerOptions = [
+    "Art Gallery / Retail Shop",
+    "Interior Designer / Home Staging",
+    "Frame Shop / Art Wholesaler",
+    "Hospitality / Contract Project",
+    "Online Wall Art Brand / Dropship",
+    "Other Trade Buyer",
+  ];
+  const volumeOptions = [
+    { label: "1–2 Paid Samples", value: "1-2 pcs (Paid Sample Evaluation)" },
+    { label: "10–25 Assorted MOQ", value: "10-25 pcs (Initial Wholesale MOQ)" },
+    { label: "26–100 Bulk / Rooms", value: "26-100 pcs (Bulk / Multi-Room Order)" },
+    { label: "100+ Project Schedule", value: "100+ pcs (Confirm Studio Schedule)" },
+  ];
+  const mountOptions = [
+    { label: "Gallery Wrap (Standard)", value: "Gallery-Wrapped Stretched Canvas (Standard · Ready to Hang)" },
+    { label: "Rolled Canvas (Tube)", value: "Unstretched Rolled Canvas (Protective Tube)" },
+    { label: "Optional Float Frame", value: "Optional Outer Float Frame (Custom Quote)" },
+  ];
+  const sizeOptions = [
+    'Accent 8×10"–16×24"',
+    'Feature 24×36"–36×54"',
+    'Panoramic 48×24"–60×30"',
+    "Custom / Multi-Room",
+  ];
+
+  const initialWa = waUrl(
+    `Hi Jayce, I visited impastocanvas.com (${pageLabel}) and would like private FOB wholesale pricing, mounting options, and studio schedule details.`
+  );
+
+  return `    <section class="quick-brief-band grain-surface theme-linen" id="quick-brief" data-quick-brief data-page-label="${esc(pageLabel)}">
+      <div class="container">
+        <div class="qb-shell">
+          <div class="qb-head">
+            <div>
+              <div class="chapter-tag">${esc(chapterTag)}</div>
+              <h2 class="qb-title">${headingHtml}</h2>
+            </div>
+            <p class="qb-intro">${esc(introCopy)}</p>
+          </div>
+
+          <div class="qb-steps">
+            <div class="qb-step">
+              <div class="qb-step-label">01 · Profile &amp; Volume</div>
+              <label class="sr-only" for="qb-buyer-select">Business Profile</label>
+              <select class="qb-select" id="qb-buyer-select" data-qb-buyer>
+${buyerOptions
+  .map((opt) => `                <option value="${esc(opt)}"${opt === defaultBuyerType ? " selected" : ""}>${esc(opt)}</option>`)
+  .join("\n")}
+              </select>
+              <div class="qb-chips" role="group" aria-label="Select estimated order volume">
+${volumeOptions
+  .map(
+    (v) =>
+      `                <button class="qb-chip${v.value === defaultVolume ? " active" : ""}" type="button" data-qb-volume="${esc(v.value)}" aria-pressed="${v.value === defaultVolume ? "true" : "false"}">${esc(v.label)}</button>`
+  )
+  .join("\n")}
+              </div>
+            </div>
+
+            <div class="qb-step">
+              <div class="qb-step-label">02 · Mounting Format</div>
+              <div class="qb-chips qb-chips-stack" role="group" aria-label="Select preferred mounting format">
+${mountOptions
+  .map(
+    (m) =>
+      `                <button class="qb-chip${m.value === defaultMounting ? " active" : ""}" type="button" data-qb-mount="${esc(m.value)}" aria-pressed="${m.value === defaultMounting ? "true" : "false"}">${esc(m.label)}</button>`
+  )
+  .join("\n")}
+              </div>
+            </div>
+
+            <div class="qb-step">
+              <div class="qb-step-label">03 · Target Size Band</div>
+              <div class="qb-chips" role="group" aria-label="Select target canvas size band">
+${sizeOptions
+  .map(
+    (s) =>
+      `                <button class="qb-chip${s === defaultSizeBand ? " active" : ""}" type="button" data-qb-size="${esc(s)}" aria-pressed="${s === defaultSizeBand ? "true" : "false"}">${esc(s)}</button>`
+  )
+  .join("\n")}
+              </div>
+              <a class="qb-tool-link" href="${esc(refTool.url)}">Need exact wall math? Open 60%–75% Sizing Tool &rarr;</a>
+            </div>
+          </div>
+
+          <div class="qb-foot">
+            <p class="qb-summary" data-qb-summary><strong>Selected Brief:</strong> ${esc(defaultBuyerType)} · ${esc(defaultVolume)} · ${esc(defaultMounting)} · ${esc(defaultSizeBand)}</p>
+            <div class="qb-actions">
+              <button class="btn btn-sienna" type="button" data-qb-apply>Pre-Fill Inquiry Form &darr;</button>
+              <a class="btn btn-ghost-light" data-qb-wa href="${esc(initialWa)}" target="_blank" rel="noopener noreferrer">Send Brief on WhatsApp &rarr;</a>
+            </div>
+          </div>
+          <noscript>
+            <p class="field-note" style="margin:12px 0 0;">JavaScript is required for interactive brief pre-fill. Use the WhatsApp link above or email <a href="mailto:${esc(business.contact.publicEmail)}" class="inline-text-link">${esc(business.contact.publicEmail)}</a> with your specs.</p>
+          </noscript>
+        </div>
+      </div>
+    </section>`;
+}
+
 function renderFooter({ includeConsentLink = true } = {}) {
   const colLinks = business.collectionsMeta
     .map((c) => `          <a href="${esc(c.url)}">${esc(c.label)}</a>`)
@@ -659,8 +817,10 @@ ${colLinks}
           <a href="/#archive">All ${artworks.length} Studio Works</a>
         </div>
         <div class="footer-col">
-          <h4>Trade Buyers &amp; Guide</h4>
+          <h4>Trade Buyers &amp; Guides</h4>
 ${tradeLinks}
+          <a href="${esc(refTool.url)}">Sizing &amp; Packing Tool</a>
+          <a href="/guides/impasto-vs-giclee-gel-overprint/">Procurement Guides</a>
           <a href="/wholesale-faq/">Wholesale FAQ &amp; Sizes</a>
         </div>
         <div class="footer-col">
@@ -1012,6 +1172,14 @@ ${renderHeader("/")}
       </div>
     </section>
 
+${renderQuickBriefWidget({
+  defaultBuyerType: "Art Gallery / Retail Shop",
+  defaultVolume: "10-25 pcs (Initial Wholesale MOQ)",
+  defaultMounting: "Gallery-Wrapped Stretched Canvas (Standard · Ready to Hang)",
+  defaultSizeBand: 'Feature 24×36"–36×54"',
+  pageLabel: "Studio Homepage",
+})}
+
     <!-- CHAPTER 01 · THREE SERIES IN TEXTURE -->
     <section class="chapter grain-surface theme-linen" id="series">
       <div class="container">
@@ -1073,6 +1241,34 @@ ${renderArchiveEmpty()}
 
         <div class="trade-pathway-grid">
 ${tradeCardsHtml}
+        </div>
+
+        <div class="guides-strip-block">
+          <div class="guides-strip-head">
+            <div>
+              <div class="chapter-tag">Trade Guides &amp; Reference Tool</div>
+              <h3 class="guides-strip-title">Verify Craft, Sizing &amp; <em>Export Specs.</em></h3>
+            </div>
+            <a class="link-rule" href="${esc(refTool.url)}">Open Wall Sizing &amp; Packing Tool &rarr;</a>
+          </div>
+          <div class="guides-strip-grid">
+            <article class="guide-mini-card guide-mini-featured">
+              <div class="trade-pathway-num">Tool</div>
+              <h4><a href="${esc(refTool.url)}">60%–75% Wall Sizing Calculator &amp; Mounting Matrix</a></h4>
+              <p>Convert inches to centimetres, match 14 standard sizes to sofas, king beds, and corridors, and download CC-BY-4.0 CSV/JSON tables.</p>
+              <a class="link-rule" href="${esc(refTool.url)}">Launch Tool &rarr;</a>
+            </article>
+${guides
+  .map(
+    (g, idx) => `            <article class="guide-mini-card">
+              <div class="trade-pathway-num">0${idx + 1}</div>
+              <h4><a href="${esc(g.url)}">${esc(g.h1)}</a></h4>
+              <p>${esc(g.summary)}</p>
+              <a class="link-rule" href="${esc(g.url)}" aria-label="Read guide: ${esc(g.h1)}">Read Guide &rarr;</a>
+            </article>`
+  )
+  .join("\n")}
+          </div>
         </div>
       </div>
     </section>
@@ -1510,6 +1706,25 @@ ${tp.sampleSchedule
         </div>`
       : "";
 
+    const tpQuickDefaults =
+      tp.id === "hospitality"
+        ? {
+            defaultVolume: "26-100 pcs (Bulk / Multi-Room Order)",
+            defaultMounting: "Gallery-Wrapped Stretched Canvas (Standard · Ready to Hang)",
+            defaultSizeBand: 'Panoramic 48×24"–60×30"',
+          }
+        : tp.id === "designers"
+          ? {
+              defaultVolume: "1-2 pcs (Paid Sample Evaluation)",
+              defaultMounting: "Optional Outer Float Frame (Custom Quote)",
+              defaultSizeBand: 'Feature 24×36"–36×54"',
+            }
+          : {
+              defaultVolume: "10-25 pcs (Initial Wholesale MOQ)",
+              defaultMounting: "Gallery-Wrapped Stretched Canvas (Standard · Ready to Hang)",
+              defaultSizeBand: 'Feature 24×36"–36×54"',
+            };
+
     const tpHeroArt = artworkByImage.get(tp.heroImage);
     const html = `${renderHead({
       title: tp.seoTitle,
@@ -1539,7 +1754,7 @@ ${renderHeader(tp.url)}
             <p class="sub-hero-lead">${esc(tp.lead)}</p>
             <div class="hero-actions">
               <a class="btn btn-sienna" href="#inquiry">${esc(tp.ctaHeading)}</a>
-              <a class="link-rule" href="/wholesale-faq/">Read Trade Terms &amp; FAQ &rarr;</a>
+              <a class="link-rule" href="${esc(refTool.url)}">Sizing &amp; Packing Tool &rarr;</a>
             </div>
           </div>
           <div class="sub-hero-summary">
@@ -1550,6 +1765,16 @@ ${tp.factsSummary.map((f) => `              <div><dt>${esc(f.k)}</dt><dd>${esc(f
         </div>
       </div>
     </section>
+
+${renderQuickBriefWidget({
+  defaultBuyerType: tp.defaultBuyerType,
+  defaultVolume: tpQuickDefaults.defaultVolume,
+  defaultMounting: tpQuickDefaults.defaultMounting,
+  defaultSizeBand: tpQuickDefaults.defaultSizeBand,
+  pageLabel: tp.eyebrow.replace(/^For /, ""),
+  chapterTag: "Fast Project Qualification",
+  headingHtml: "3-Step <em>Trade Brief</em> for Your Team.",
+})}
 
     <section class="chapter grain-surface theme-linen">
       <div class="container">
@@ -2092,6 +2317,595 @@ ${renderScripts({ includeTurnstile: true })}`;
 }
 
 // ============================================================
+// 5B. BUILD 4 PROCUREMENT DECISION GUIDES (/guides/.../)
+// ============================================================
+function buildGuidePages() {
+  for (const g of guides) {
+    const canonical = absUrl(g.url);
+    const heroArt = artworkByImage.get(g.heroImage) || artworks[0];
+    const recWorks = (g.recommendedSkus || []).map((sku) => artworkBySku.get(sku)).filter(Boolean);
+    const relatedGuides = (g.relatedGuides || []).map((id) => guideById.get(id)).filter(Boolean);
+
+    const graph = [
+      orgNode(),
+      websiteNode(),
+      {
+        "@type": "Article",
+        "@id": `${canonical}#article`,
+        mainEntityOfPage: { "@type": "WebPage", "@id": `${canonical}#webpage`, url: canonical },
+        headline: g.h1,
+        description: g.metaDescription,
+        inLanguage: "en",
+        datePublished: g.datePublished || business.updatedAt,
+        dateModified: business.updatedAt,
+        author: { "@id": `${SITE_URL}/#organization` },
+        publisher: { "@id": `${SITE_URL}/#organization` },
+        image: {
+          "@type": "ImageObject",
+          url: absUrl(g.heroImage),
+          width: heroArt?.width || 1000,
+          height: heroArt?.height || 930,
+        },
+      },
+      breadcrumbNode(canonical, [
+        { name: "Home", url: `${SITE_URL}/` },
+        { name: "Wholesale FAQ & Guides", url: `${SITE_URL}/wholesale-faq/` },
+        { name: g.h1, url: canonical },
+      ]),
+      faqNode(canonical, g.faqs),
+    ];
+
+    const tableHtml = g.comparisonTable
+      ? `        <div class="schedule-block">
+          <h2>${esc(g.comparisonTable.caption)}</h2>
+          <div class="table-scroll">
+            <table class="trade-table">
+              <thead>
+                <tr>
+${g.comparisonTable.headers.map((h) => `                  <th>${esc(h)}</th>`).join("\n")}
+                </tr>
+              </thead>
+              <tbody>
+${g.comparisonTable.rows
+  .map(
+    (row) => `                <tr>
+${row.map((cell, ci) => `                  <td>${ci === 0 ? `<strong>${esc(cell)}</strong>` : esc(cell)}</td>`).join("\n")}
+                </tr>`
+  )
+  .join("\n")}
+              </tbody>
+            </table>
+          </div>
+        </div>`
+      : "";
+
+    const html = `${renderHead({
+      title: g.seoTitle,
+      description: g.metaDescription,
+      canonicalPath: g.url,
+      ogImage: g.heroImage,
+      ogImageAlt: heroArt?.imageAlt || g.h1,
+      ogWidth: heroArt?.width || 1000,
+      ogHeight: heroArt?.height || 930,
+      ogType: "article",
+      jsonLdGraph: graph,
+    })}
+<body>
+${renderHeader(g.url)}
+
+  <main id="top">
+    <section class="sub-hero grain-surface theme-dark">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/wholesale-faq/">Guides &amp; FAQ</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">${esc(g.eyebrow)}</span>
+        </nav>
+        <div class="sub-hero-grid">
+          <div>
+            <div class="chapter-tag">${esc(g.eyebrow)}</div>
+            <h1 class="sub-hero-title">${esc(g.h1)}</h1>
+            <p class="sub-hero-lead">${esc(g.summary)}</p>
+            <div class="hero-actions">
+              <a class="btn btn-sienna" href="#inquiry">Request Private Trade Quote</a>
+              <a class="link-rule" href="${esc(refTool.url)}">Open 60%–75% Sizing Tool &rarr;</a>
+            </div>
+          </div>
+          <div class="sub-hero-summary">
+            <dl class="quick-fact-list">
+${g.keyTakeaways.map((f) => `              <div><dt>${esc(f.k)}</dt><dd>${esc(f.v)}</dd></div>`).join("\n")}
+              <div><dt>Verified Date</dt><dd>${esc(business.updatedAt)}</dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter grain-surface theme-linen">
+      <div class="container">
+${tableHtml}
+
+        <div class="guide-sections-stack">
+${g.sections
+  .map(
+    (s, idx) => `          <article class="trade-article-card">
+            <div class="trade-pathway-num">0${idx + 1}</div>
+            <h2>${esc(s.title)}</h2>
+            <p>${esc(s.body)}</p>
+          </article>`
+  )
+  .join("\n")}
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter archive-section grain-surface theme-linen">
+      <div class="container">
+        <div class="chapter-header">
+          <div>
+            <div class="chapter-tag">Reference Studio Works</div>
+            <h2 class="chapter-title">Inspect Works Cited in <em>This Guide.</em></h2>
+          </div>
+          <p class="chapter-note">Open any canvas for 2.6&times; brushwork inspection, calibrated room previews, and matched trade proportions.</p>
+        </div>
+
+        <div class="archive-grid related-grid">
+${recWorks.map(renderArtworkCard).join("\n")}
+        </div>
+
+        <div class="sub-faq-block">
+          <h3>Guide Procurement FAQ</h3>
+          <div class="faq-list">
+${g.faqs
+  .map(
+    (f) => `            <article class="faq-item">
+              <h4>${esc(f.q)}</h4>
+              <p>${esc(f.a)}</p>
+            </article>`
+  )
+  .join("\n")}
+          </div>
+        </div>
+
+        <div class="cross-links-bar">
+          <div>
+            <span class="micro" style="color:var(--ink-muted);">Related Guides &amp; Tool:</span>
+            <a class="cross-pill" href="${esc(refTool.url)}">Sizing &amp; Packing Tool</a>
+            ${relatedGuides.map((rg) => `<a class="cross-pill" href="${esc(rg.url)}">${esc(rg.h1)}</a>`).join("\n            ")}
+          </div>
+          <div>
+            <span class="micro" style="color:var(--ink-muted);">Trade Programs:</span>
+            ${business.tradePages.map((t) => `<a class="cross-pill" href="${esc(t.url)}">${esc(t.label)}</a>`).join("\n            ")}
+            <a class="cross-pill" href="/wholesale-faq/">Full Wholesale FAQ</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+${renderInquirySection({
+  chapterTag: g.eyebrow,
+  headingHtml: "Discuss Your <em>Project Specification.</em>",
+  defaultBuyerType: g.defaultBuyerType,
+  waText: `Hi Jayce, I read "${g.h1}" on impastocanvas.com and would like private FOB wholesale pricing and sample details.`,
+})}
+  </main>
+
+${renderFooter()}
+${renderInteractiveOverlays()}
+${renderScripts({ includeTurnstile: true })}`;
+
+    writeOut(path.join("guides", g.slug, "index.html"), html);
+  }
+}
+
+// ============================================================
+// 5C. BUILD REFERENCE TOOL PAGE + CC-BY-4.0 DATASET DOWNLOADS
+// ============================================================
+function classifySizeOrientation(w, h) {
+  if (w === h) return { ratioGroup: "square", label: "Square (1:1)" };
+  if (w > h) return w / h >= 1.8 ? { ratioGroup: "panoramic", label: "Panoramic (2:1)" } : { ratioGroup: "landscape", label: "Landscape" };
+  return h / w >= 1.8 ? { ratioGroup: "slim-vertical", label: "Slim Vertical (1:2)" } : { ratioGroup: "portrait", label: "Portrait" };
+}
+
+function buildStandardSizeReferenceRows() {
+  return business.standardSizes.map((s) => {
+    const orient = classifySizeOrientation(s.w, s.h);
+    const wCm = inchToCm(s.w);
+    const hCm = inchToCm(s.h);
+    const minFurnIn = Math.round(s.w / 0.75);
+    const maxFurnIn = Math.round(s.w / 0.6);
+    const matchingSkus = artworks
+      .filter((a) => a.ratioGroup === orient.ratioGroup)
+      .map((a) => a.code);
+    const rolledPolicy =
+      orient.ratioGroup === "slim-vertical"
+        ? "Stretched carton recommended for deep 3D reliefs (PA-A08); confirm rolled-tube eligibility by SKU"
+        : orient.ratioGroup === "portrait"
+          ? "Gallery-wrapped stretched standard; rolled tubes available except deep 3D relief PA-F04"
+          : orient.ratioGroup === "landscape"
+            ? "Gallery-wrapped stretched carton recommended for deep-relief PA-F06 (Golden Branch); confirm rolled-tube eligibility before ordering"
+            : orient.ratioGroup === "square"
+              ? "Gallery-wrapped stretched standard; confirm rolled-tube eligibility on heavy knife-ridge pieces such as PA-A01 before ordering"
+              : "Gallery-wrapped stretched standard; unstretched rolled tube available for frame shops and urgent air";
+    return {
+      size_key: s.key,
+      width_in: s.w,
+      height_in: s.h,
+      width_cm: wCm,
+      height_cm: hCm,
+      aspect_ratio_decimal: Number((s.w / s.h).toFixed(2)),
+      orientation: orient.label,
+      ratio_group: orient.ratioGroup,
+      ideal_furniture_or_wall_width_in: `${minFurnIn}-${maxFurnIn}`,
+      ideal_furniture_or_wall_width_cm: `${inchToCm(minFurnIn)}-${inchToCm(maxFurnIn)}`,
+      matching_catalog_skus: matchingSkus.join("; "),
+      recommended_export_mode: rolledPolicy,
+      stretcher_bar_depth_industry_ref_in: "1.25-1.50 (industry ref; exact studio bar confirmed on PI)",
+      carton_cbm_and_gross_weight: "quoted_per_order_schedule",
+    };
+  });
+}
+
+function csvEscape(val) {
+  const str = String(val ?? "");
+  return /[",\r\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+}
+
+function buildDatasetDownloads() {
+  const rows = buildStandardSizeReferenceRows();
+  const cols = Object.keys(rows[0]);
+  const csvLines = [
+    cols.join(","),
+    ...rows.map((r) => cols.map((c) => csvEscape(r[c])).join(",")),
+  ];
+  writeOut("downloads/impasto-trade-wall-art-sizing-reference.csv", `${csvLines.join("\n")}\n`);
+
+  const jsonPayload = {
+    title: "Impasto Canvas B2B Wall Art Sizing, 60%-75% Proportion & Export Mounting Reference",
+    publisher: business.siteName,
+    sourceUrl: absUrl(refTool.url),
+    license: refTool.datasetLicense,
+    updatedAt: business.updatedAt,
+    notes: {
+      proportionRule: "Interior design 60% to 75% furniture/wall width guideline; eye-level center 57 to 60 inches (145-152 cm) for standalone walls and corridors.",
+      stretcherBarReference: refTool.stretcherReferenceNote,
+      deepReliefException: "Deep 3D sculptural works PA-F04 (Porcelain Garden) and PA-A08 (Botanical Relief) should ship stretched in corner-protected cartons, not rolled in tubes.",
+      pricingPolicy: "Strictly B2B private FOB Shenzhen / Shanghai price sheets; no public retail prices.",
+    },
+    standardTradeSizes: rows,
+    furnitureProportionGuide: refTool.furnitureRules,
+    environmentMountingMatrix: refTool.environmentMatrix,
+  };
+  writeOut("downloads/impasto-trade-wall-art-sizing-reference.json", `${JSON.stringify(jsonPayload, null, 2)}\n`);
+}
+
+function buildReferenceToolPage() {
+  const canonical = absUrl(refTool.url);
+  const heroArt = artworkByImage.get(refTool.heroImage) || artworks[0];
+  const sizeRefRows = buildStandardSizeReferenceRows();
+
+  const graph = [
+    orgNode(),
+    websiteNode(),
+    {
+      "@type": "WebPage",
+      "@id": `${canonical}#webpage`,
+      url: canonical,
+      name: refTool.h1,
+      description: refTool.metaDescription,
+      inLanguage: "en",
+      dateModified: business.updatedAt,
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+      mainEntity: { "@id": `${canonical}#dataset` },
+    },
+    {
+      "@type": "Dataset",
+      "@id": `${canonical}#dataset`,
+      name: "Impasto Canvas B2B Wall Art Sizing, 60%–75% Proportion & Mounting Reference Dataset",
+      description:
+        "Machine-readable B2B wall-art sizing reference covering 14 standard wholesale canvas dimensions in inches and centimetres, 60%–75% furniture proportion ranges, matched impasto catalog SKUs, and gallery-wrap vs. rolled-tube export suitability.",
+      url: canonical,
+      license: refTool.datasetLicense,
+      dateModified: business.updatedAt,
+      inLanguage: "en",
+      creator: { "@id": `${SITE_URL}/#organization` },
+      keywords: [
+        "wholesale canvas sizes inches to cm",
+        "60 to 75 percent wall art sizing rule",
+        "hotel FF&E artwork dimensions",
+        "gallery wrap vs rolled canvas shipping",
+        "hand-painted impasto oil painting specifications",
+      ],
+      variableMeasured: [
+        "Canvas width and height (inches and centimetres)",
+        "Natural aspect ratio and orientation group",
+        "Recommended 60%–75% furniture or wall span",
+        "Export mounting and rolled-tube suitability",
+      ],
+      distribution: [
+        {
+          "@type": "DataDownload",
+          encodingFormat: "text/csv",
+          contentUrl: absUrl(refTool.datasetCsvPath),
+        },
+        {
+          "@type": "DataDownload",
+          encodingFormat: "application/json",
+          contentUrl: absUrl(refTool.datasetJsonPath),
+        },
+      ],
+    },
+    breadcrumbNode(canonical, [
+      { name: "Home", url: `${SITE_URL}/` },
+      { name: "Sizing & Packing Reference Tool", url: canonical },
+    ]),
+    faqNode(canonical, refTool.faqs),
+  ];
+
+  const html = `${renderHead({
+    title: refTool.seoTitle,
+    description: refTool.metaDescription,
+    canonicalPath: refTool.url,
+    ogImage: refTool.heroImage,
+    ogImageAlt: heroArt?.imageAlt || refTool.h1,
+    ogWidth: heroArt?.width || 1000,
+    ogHeight: heroArt?.height || 930,
+    jsonLdGraph: graph,
+  })}
+<body>
+${renderHeader(refTool.url)}
+
+  <main id="top">
+    <section class="sub-hero grain-surface theme-dark">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">Sizing &amp; Packing Tool</span>
+        </nav>
+        <div class="sub-hero-grid">
+          <div>
+            <div class="chapter-tag">${esc(refTool.eyebrow)}</div>
+            <h1 class="sub-hero-title">${esc(refTool.h1)}</h1>
+            <p class="sub-hero-lead">${esc(refTool.lead)}</p>
+            <div class="hero-actions">
+              <a class="btn btn-sienna" href="#wall-calc-root">Use Wall Sizing Calculator &darr;</a>
+              <a class="link-rule" href="#open-dataset">Download CSV / JSON (CC BY 4.0) &rarr;</a>
+            </div>
+          </div>
+          <div class="sub-hero-summary">
+            <dl class="quick-fact-list">
+              <div><dt>Proportion Formula</dt><dd>60% to 75% of sofa, headboard, credenza, or blank wall width</dd></div>
+              <div><dt>Eye-Level Standard</dt><dd>57–60 in (145–152 cm) floor-to-center on standalone corridor walls</dd></div>
+              <div><dt>Standard Trade Sizes</dt><dd>14 FOB price-sheet dimensions + custom widths &amp; diptychs</dd></div>
+              <div><dt>Open License</dt><dd>CC BY 4.0 CSV &amp; JSON tables · Updated ${esc(business.updatedAt)}</dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter grain-surface theme-linen" id="wall-calc-root">
+      <div class="container">
+        <div class="chapter-header">
+          <div>
+            <div class="chapter-tag">Interactive Calculator</div>
+            <h2 class="chapter-title">60%–75% Wall &amp; Furniture <em>Sizing Calculator.</em></h2>
+          </div>
+          <p class="chapter-note">Works for residential sofas, hotel king/queen headboards, dining credenzas, and blank corridor walls in inches or centimetres.</p>
+        </div>
+
+        <div class="calc-card" data-wall-calc>
+          <div class="calc-controls">
+            <div class="calc-field">
+              <label for="calc-space">Space Preset</label>
+              <select id="calc-space" class="qb-select">
+                <option value="sofa84" data-width-in="84" data-hang="Bottom edge 6–10 in (15–25 cm) above sofa backrest." selected>Standard 3-Seater Sofa (84 in / 213 cm)</option>
+                <option value="king78" data-width-in="78" data-hang="Bottom edge 8–10 in (20–25 cm) above king headboard.">Hotel King Headboard (78 in / 198 cm)</option>
+                <option value="queen60" data-width-in="60" data-hang="Bottom edge 8–10 in (20–25 cm) above queen headboard.">Queen Bed Headboard (60 in / 152 cm)</option>
+                <option value="console72" data-width-in="72" data-hang="Bottom edge 6–8 in (15–20 cm) above console surface.">Dining Credenza / Console (72 in / 183 cm)</option>
+                <option value="corridor54" data-width-in="54" data-hang="Center artwork at universal eye level: 57–60 in (145–152 cm) from floor.">Hotel Corridor End-Wall (54 in / 137 cm)</option>
+                <option value="custom" data-width-in="96" data-hang="Keep total artwork width (including 2–3 in diptych gaps) within 60%–75% of wall or furniture span.">Custom Width Entry</option>
+              </select>
+            </div>
+
+            <div class="calc-field">
+              <label for="calc-width">Furniture or Wall Width</label>
+              <div class="calc-input-row">
+                <input id="calc-width" class="calc-number-input" type="number" min="11" max="240" step="1" value="84" />
+                <div class="calc-unit-group" role="group" aria-label="Choose measurement unit">
+                  <button class="qb-chip active" type="button" data-calc-unit="in" aria-pressed="true">Inches</button>
+                  <button class="qb-chip" type="button" data-calc-unit="cm" aria-pressed="false">cm</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="calc-output" id="calc-output" aria-live="polite">
+            <div class="calc-result-grid">
+              <div class="calc-stat">
+                <span class="micro" style="color:var(--ink-muted);">60%–75% Ideal Art Width</span>
+                <strong id="calc-range-in">50 – 63 in</strong>
+                <small id="calc-range-cm">127 – 160 cm</small>
+              </div>
+              <div class="calc-stat">
+                <span class="micro" style="color:var(--ink-muted);">Vertical Hanging Rule</span>
+                <strong id="calc-hang-rule" style="font-size:16px;font-family:var(--font-sans);font-weight:600;">Bottom edge 6–10 in (15–25 cm) above sofa backrest.</strong>
+              </div>
+              <div class="calc-stat">
+                <span class="micro" style="color:var(--ink-muted);">Matched Studio Formats</span>
+                <strong id="calc-matched-sizes" style="font-size:16px;font-family:var(--font-sans);font-weight:600;">60×30" standard panoramic · 58×29" custom panoramic · or 2× 24×36" diptych (50" incl. 2" gap)</strong>
+              </div>
+            </div>
+            <div class="calc-cta-row">
+              <button class="btn btn-sienna" type="button" id="calc-to-form">Pre-Fill This Size in Inquiry Form &darr;</button>
+              <a class="btn btn-ghost-light" id="calc-to-wa" href="${esc(waUrl("Hi Jayce, I used the Wall Art Sizing & Packing Reference Tool on impastocanvas.com and would like private FOB pricing and sizing recommendations."))}" target="_blank" rel="noopener noreferrer">Send Sizing Result on WhatsApp &rarr;</a>
+            </div>
+            <noscript>
+              <p class="field-note" style="margin:12px 0 0;">JavaScript is required for live custom width calculations. Use the static 60%–75% reference tables below or email <a href="mailto:${esc(business.contact.publicEmail)}" class="inline-text-link">${esc(business.contact.publicEmail)}</a>.</p>
+            </noscript>
+          </div>
+        </div>
+
+        <div class="dataset-bar" id="open-dataset">
+          <div>
+            <div class="micro" style="color:var(--brass-dark);">Open Structured Reference · CC BY 4.0</div>
+            <p>Download the clean machine-readable sizing, aspect ratio, and mounting suitability dataset for your FF&amp;E templates or procurement spreadsheets.</p>
+          </div>
+          <div class="dataset-actions">
+            <a class="btn btn-sienna btn-sm" href="${esc(refTool.datasetCsvPath)}" download>Download CSV</a>
+            <a class="btn btn-ghost-light btn-sm" href="${esc(refTool.datasetJsonPath)}" download>Download JSON</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter archive-section grain-surface theme-linen" id="reference-tables">
+      <div class="container">
+        <div class="schedule-block" style="margin-top:0;">
+          <h2>01 · Furniture &amp; Wall Span 60%–75% Proportion Table</h2>
+          <p class="schedule-note">Standard interior-design proportions for residential rooms, hotel suites, and commercial corridors.</p>
+          <div class="table-scroll">
+            <table class="trade-table">
+              <thead>
+                <tr>
+                  <th>Space / Furniture Anchor</th>
+                  <th>Anchor Width</th>
+                  <th>60%–75% Target Width</th>
+                  <th>Hanging Placement</th>
+                  <th>Recommended Studio Sizes</th>
+                  <th>Example SKUs</th>
+                </tr>
+              </thead>
+              <tbody>
+${refTool.furnitureRules
+  .map(
+    (r) => `                <tr>
+                  <td><strong>${esc(r.space)}</strong></td>
+                  <td>${esc(r.anchorIn)} (${esc(r.anchorCm)})</td>
+                  <td>${esc(r.targetIn)} (${esc(r.targetCm)})</td>
+                  <td>${esc(r.hangRule)}</td>
+                  <td>${esc(r.recommendedSizes)}</td>
+                  <td>${r.exampleSkus.map((sku) => {
+                    const a = artworkBySku.get(sku);
+                    return a ? `<a class="inline-text-link" href="${esc(artworkUrl(a))}">${esc(sku)}</a>` : esc(sku);
+                  }).join(", ")}</td>
+                </tr>`
+  )
+  .join("\n")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="schedule-block">
+          <h2>02 · 14 Standard Trade Canvas Sizes &amp; Export Mounting Matrix</h2>
+          <p class="schedule-note">${esc(refTool.stretcherReferenceNote)}</p>
+          <div class="table-scroll">
+            <table class="trade-table">
+              <thead>
+                <tr>
+                  <th>Inches (W &times; H)</th>
+                  <th>Centimetres</th>
+                  <th>Orientation</th>
+                  <th>Ideal Furniture / Wall Span</th>
+                  <th>Matched Studio SKUs</th>
+                  <th>Export Packing Guidance</th>
+                </tr>
+              </thead>
+              <tbody>
+${sizeRefRows
+  .map(
+    (r) => `                <tr>
+                  <td><strong>${r.width_in} &times; ${r.height_in}&Prime;</strong></td>
+                  <td>${r.width_cm} &times; ${r.height_cm} cm</td>
+                  <td>${esc(r.orientation)}</td>
+                  <td>${esc(r.ideal_furniture_or_wall_width_in)} in (${esc(r.ideal_furniture_or_wall_width_cm)} cm)</td>
+                  <td>${esc(r.matching_catalog_skus)}</td>
+                  <td>${esc(r.recommended_export_mode)}</td>
+                </tr>`
+  )
+  .join("\n")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="schedule-block">
+          <h2>03 · Environment &amp; Buyer Profile &times; Mounting Suitability Matrix</h2>
+          <div class="table-scroll">
+            <table class="trade-table">
+              <thead>
+                <tr>
+                  <th>Project / Buyer Scenario</th>
+                  <th>Recommended Mounting</th>
+                  <th>Freight Mode</th>
+                  <th>Heavy 3D Relief Safety</th>
+                  <th>Specification Note</th>
+                </tr>
+              </thead>
+              <tbody>
+${refTool.environmentMatrix
+  .map(
+    (m) => `                <tr>
+                  <td><strong>${esc(m.scenario)}</strong></td>
+                  <td>${esc(m.recommendedMount)}</td>
+                  <td>${esc(m.freightMode)}</td>
+                  <td>${esc(m.deepReliefSafe)}</td>
+                  <td>${esc(m.specNote)}</td>
+                </tr>`
+  )
+  .join("\n")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="sub-faq-block">
+          <h3>Sizing &amp; Packing Reference FAQ</h3>
+          <div class="faq-list">
+${refTool.faqs
+  .map(
+    (f) => `            <article class="faq-item">
+              <h4>${esc(f.q)}</h4>
+              <p>${esc(f.a)}</p>
+            </article>`
+  )
+  .join("\n")}
+          </div>
+        </div>
+
+        <div class="cross-links-bar">
+          <div>
+            <span class="micro" style="color:var(--ink-muted);">Procurement Decision Guides:</span>
+            ${guides.map((g) => `<a class="cross-pill" href="${esc(g.url)}">${esc(g.h1)}</a>`).join("\n            ")}
+          </div>
+          <div>
+            <span class="micro" style="color:var(--ink-muted);">Trade Buyer Programs:</span>
+            ${business.tradePages.map((t) => `<a class="cross-pill" href="${esc(t.url)}">${esc(t.label)}</a>`).join("\n            ")}
+          </div>
+        </div>
+      </div>
+    </section>
+
+${renderInquirySection({
+  chapterTag: "Sizing & Quote Desk",
+  headingHtml: "Send Your Wall Dimensions for <em>FOB &amp; Packing Quotes.</em>",
+  defaultBuyerType: refTool.defaultBuyerType,
+  waText: "Hi Jayce, I used the Wall Art Sizing & Packing Reference Tool on impastocanvas.com and would like private FOB pricing and carton packing details for my size schedule.",
+})}
+  </main>
+
+${renderFooter()}
+${renderInteractiveOverlays()}
+${renderScripts({ includeTurnstile: true })}`;
+
+  writeOut(path.join("tools", "wall-art-sizing-packing-reference", "index.html"), html);
+}
+
+// ============================================================
 // 6. BUILD 404 PAGE
 // ============================================================
 function build404Page() {
@@ -2157,7 +2971,7 @@ function buildCatalogJson() {
 }
 
 // ============================================================
-// 8. BUILD sitemap.xml (32 CANONICAL URLS + IMAGE EXTENSIONS)
+// 8. BUILD sitemap.xml (37 CANONICAL URLS + IMAGE EXTENSIONS)
 // ============================================================
 function buildSitemap() {
   const staticUrls = [
@@ -2165,6 +2979,8 @@ function buildSitemap() {
     ...pages.collections.map((c) => ({ loc: absUrl(c.url), lastmod: business.updatedAt })),
     ...pages.trade.map((t) => ({ loc: absUrl(t.url), lastmod: business.updatedAt })),
     { loc: absUrl(pages.faqPage.url), lastmod: business.updatedAt },
+    ...guides.map((g) => ({ loc: absUrl(g.url), lastmod: business.updatedAt })),
+    { loc: absUrl(refTool.url), lastmod: business.updatedAt },
   ];
 
   const staticEntries = staticUrls
@@ -2265,6 +3081,10 @@ function buildLlmsTxt() {
     .map((t) => `- [${t.eyebrow.replace(/^For /, "")}](${absUrl(t.url)}): ${t.metaDescription}`)
     .join("\n");
 
+  const guideLines = guides
+    .map((g) => `- [${g.h1}](${absUrl(g.url)}): ${g.summary}`)
+    .join("\n");
+
   const artLines = artworks
     .map(
       (a) =>
@@ -2296,6 +3116,11 @@ function buildLlmsTxt() {
 - [Studio Homepage & Full Archive](${SITE_URL}/): Overview of studio craft, 24 reference artworks, 14 standard sizes, and Trade Desk inquiry form.
 ${tradeLines}
 - [Wholesale FAQ, Sizes & Mounting Guide](${absUrl(pages.faqPage.url)}): 20 direct procurement Q&As, 14 standard sizes in inches and centimetres, mounting comparison, and export workflow.
+
+## Procurement Decision Guides & Open Reference Tools
+
+- [${refTool.h1}](${absUrl(refTool.url)}): Interactive 60%–75% wall-art sizing calculator, 14 standard sizes & mounting suitability tables, plus CC BY 4.0 datasets ([CSV](${absUrl(refTool.datasetCsvPath)}), [JSON](${absUrl(refTool.datasetJsonPath)})).
+${guideLines}
 
 ## Artwork Collections
 
@@ -2365,12 +3190,16 @@ function buildHeadersFile() {
   Content-Type: application/xml; charset=utf-8
   Cache-Control: public, max-age=1800, stale-while-revalidate=3600
   X-Content-Type-Options: nosniff
+
+/downloads/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+  X-Content-Type-Options: nosniff
 ${indexNowBlock}`;
   writeOut("_headers", txt);
 }
 
 function cleanGeneratedDirs() {
-  for (const dir of ["collections", "trade", "artworks", "wholesale-faq"]) {
+  for (const dir of ["collections", "trade", "artworks", "wholesale-faq", "guides", "tools", "downloads"]) {
     const full = path.join(PUBLIC_DIR, dir);
     if (fs.existsSync(full)) {
       fs.rmSync(full, { recursive: true, force: true });
@@ -2394,11 +3223,14 @@ function writeOut(relPath, content) {
 
 cleanGeneratedDirs();
 buildCatalogJson();
+buildDatasetDownloads();
 buildHomePage();
 buildCollectionPages();
 buildTradePages();
 buildFaqPage();
 buildArtworkPages();
+buildGuidePages();
+buildReferenceToolPage();
 build404Page();
 buildSitemap();
 buildRobots();
@@ -2407,5 +3239,5 @@ buildIndexNowKey();
 buildHeadersFile();
 
 console.log(
-  `Built 32 canonical pages + 404.html + sitemap.xml + robots.txt + llms.txt + IndexNow + catalog.json (CSS=${CSS_VER}, JS=${JS_VER}, GA4=${GA4_ID || "disabled"})`
+  `Built 37 canonical pages + 404.html + CC-BY-4.0 datasets + sitemap.xml + robots.txt + llms.txt + IndexNow + catalog.json (CSS=${CSS_VER}, JS=${JS_VER}, GA4=${GA4_ID || "disabled"})`
 );

@@ -1,0 +1,385 @@
+{
+  "guides": [
+    {
+      "id": "impasto-vs-giclee",
+      "slug": "impasto-vs-giclee-gel-overprint",
+      "url": "/guides/impasto-vs-giclee-gel-overprint/",
+      "datePublished": "2026-12-29",
+      "eyebrow": "Procurement Guide 01 · Craft Verification",
+      "h1": "Hand-Painted Heavy Impasto vs. Giclée Print with Gel Overprint",
+      "seoTitle": "Hand-Painted Impasto vs. Giclée Gel Overprint | Trade Buyer Guide",
+      "metaDescription": "How galleries, frame shops, and hotel FF&E buyers verify genuine palette-knife impasto against printed giclée canvas with machine gel overprints before placing wholesale orders.",
+      "heroImage": "/images/PA-A04.webp",
+      "defaultBuyerType": "Art Gallery / Retail Shop",
+      "summary": "A practical daylight inspection checklist for separating genuine human-painted heavy impasto from digital prints coated with clear acrylic gel.",
+      "keyTakeaways": [
+        { "k": "Primary Risk", "v": "Printed giclée canvases coated with clear gel mimic texture online but look flat and glossy under side window light." },
+        { "k": "Fastest Check", "v": "Inspect an angled daylight photo and a 10× close-up for opaque pigment ridges versus repeating halftone dots." },
+        { "k": "Edge Test", "v": "Real palette-knife paintings carry continuous hand-painted colour around gallery-wrapped sides without ink bleed lines." },
+        { "k": "Pre-Order Rule", "v": "Approve 1 to 2 paid evaluation samples in natural daylight before committing to a 10+ piece assortment." }
+      ],
+      "comparisonTable": {
+        "caption": "Trade Comparison: Hand-Painted Impasto vs. Printed Gel-Overprint Wall Art",
+        "headers": ["Inspection Point", "100% Hand-Painted Impasto (Our Studio)", "Digital Giclée + Clear Gel Overprint"],
+        "rows": [
+          ["Base Layer", "Raw primed canvas mapped in charcoal, then built in tonal bristle underpainting.", "Inkjet-printed photographic file sprayed onto blank canvas."],
+          ["Surface Relief", "Opaque heavy-body oil and acrylic ridges sculpted with steel palette knives; shadows shift as lighting moves.", "Translucent gel streaks brushed or stamped over flat colour; texture rarely aligns with painted shapes."],
+          ["Close-Up Magnification", "Continuous pigment blend, organic knife edges, natural micro-variation across repeat SKUs.", "Visible CMYK ink dot patterns beneath clear acrylic medium; identical image across every copy."],
+          ["Side Lighting Behaviour", "Matte-to-satin mineral pigment catches raking light naturally without plastic glare.", "Uniform glossy sheen across clear gel strokes, especially noticeable near hotel windows."],
+          ["Retail Positioning", "Supports gallery, interior design, and boutique hotel trade margins with authentic tactile value.", "Competes directly with mass-market online decor prints and suffers heavy price erosion."]
+        ]
+      },
+      "sections": [
+        {
+          "title": "Why Online Listing Photos Hide Gel-Coated Prints",
+          "body": "Front-lit product photography flattens surface depth and hides halftone ink dots. Many wholesale catalogues advertise hand-embellished canvas, which in practice means a digital inkjet print topped with ten minutes of clear gel medium. The shortcut shows immediately once a buyer hangs the canvas beside a side window or under warm gallery spotlights: the clear gel reflects light uniformly while the colour underneath sits flat on the weave."
+        },
+        {
+          "title": "Four Physical Checks to Run on Any Evaluation Sample",
+          "body": "First, tilt the sample 30 degrees toward a natural window and examine whether raised ridges belong to the actual pigment colour rather than a clear layer sitting on top. Second, inspect an area of soft grey or blush at close range with a loupe or macro phone lens; real brushwork shows blended pigment particles, whereas digital prints reveal microscopic ink dots. Third, check the wrapped canvas edges and corners for genuine hand-brushed paint thickness. Fourth, compare two pieces of the same SKU side by side—human painters preserve composition and palette while showing slight natural variation in individual knife strokes."
+        },
+        {
+          "title": "How Our Dongguan Studio Documents Genuine Hand-Painting",
+          "body": "Every painting in our 24-work archive starts on raw primed canvas with zero digital print underlayer. Each veteran painter completes roughly 4 to 5 canvases per day depending on relief density and size. Before export carton packing, we photograph finished pieces in natural daylight—including angled surface views—so your gallery or project team signs off on real paint thickness prior to dispatch from Shenzhen or Shanghai."
+        }
+      ],
+      "recommendedSkus": ["PA-A04", "PA-F04", "PA-A03", "PA-A08"],
+      "faqs": [
+        {
+          "q": "Does Impasto Canvas ever use a digital print base under the texture?",
+          "a": "No. Every canvas is painted 100% by human artists from raw primed canvas through tonal underpainting and steel palette-knife relief. We never print giclée layers or apply machine gel overprints."
+        },
+        {
+          "q": "Can we inspect surface texture closely before placing a 10-piece wholesale order?",
+          "a": "Yes. Use the 2.6x texture loupe on any artwork page first, then order 1 to 2 paid evaluation samples (sample price plus air courier freight) to inspect real knife relief under your own showroom lighting."
+        },
+        {
+          "q": "Why do repeat pieces of the same SKU show minor brushstroke variation?",
+          "a": "Because every canvas is sculpted by hand rather than reproduced by printer. We hold tight consistency on composition, proportion, and colour harmony while letting each painting keep authentic hand-painted character."
+        }
+      ],
+      "relatedGuides": ["wholesale-batch-qc", "stretched-vs-rolled"]
+    },
+    {
+      "id": "stretched-vs-rolled",
+      "slug": "stretched-canvas-vs-rolled-tube-shipping",
+      "url": "/guides/stretched-canvas-vs-rolled-tube-shipping/",
+      "datePublished": "2026-12-29",
+      "eyebrow": "Procurement Guide 02 · Framing & Logistics",
+      "h1": "Stretched Gallery Wrap vs. Rolled Canvas in Tubes: Trade Shipping Guide",
+      "seoTitle": "Stretched Canvas vs. Rolled Tube Wholesale Shipping | Impasto Canvas",
+      "metaDescription": "Compare ready-to-hang gallery-wrapped stretched canvases against unstretched rolled canvas in protective tubes for air courier, LCL sea freight, and local framing.",
+      "heroImage": "/images/PA-L08.webp",
+      "defaultBuyerType": "Frame Shop / Art Wholesaler",
+      "summary": "How galleries, custom frame shops, and project buyers choose between ready-to-hang stretched cartons and rolled tubes—plus which deep 3D reliefs must never ship rolled.",
+      "keyTakeaways": [
+        { "k": "Studio Standard", "v": "Gallery-wrapped canvas stretched over kiln-dried solid wood bars with painted sides and hanging hooks, ready to hang." },
+        { "k": "Rolled Tube Advantage", "v": "Cuts dimensional air courier volume sharply on oversized canvases (such as 36×54\" or 60×30\") for buyers who stretch locally." },
+        { "k": "Deep-Relief Exception", "v": "Sculptural 3D works (PA-F04 Porcelain Garden and PA-A08 Botanical Relief) must ship stretched in rigid cartons to prevent cracking." },
+        { "k": "Mixed Orders Allowed", "v": "You can combine stretched and rolled SKUs within the same 10-piece wholesale order when specified upfront." }
+      ],
+      "comparisonTable": {
+        "caption": "Mounting & Freight Decision Matrix for B2B Art Buyers",
+        "headers": ["Factor", "Gallery-Wrapped Stretched (Standard)", "Unstretched Rolled Canvas (Tube)", "Optional Outer Float Frame"],
+        "rows": [
+          ["Ready on Arrival", "Yes — back-stapled on kiln-dried solid wood bars, painted sides, metal hangers mounted.", "No — requires local stretching on wood bars or custom framing after delivery.", "Yes — gallery-wrapped canvas seated in slim matte black, champagne, or oak float frame."],
+          ["Best Buyer Profile", "Retail galleries, home stagers, and hotel rooms needing immediate wall installation.", "Custom frame shops, regional framers, and urgent air-freight shipments.", "Interior designers and hospitality suites specifying crisp architectural framing."],
+          ["Preferred Freight", "LCL or FCL sea consolidation from Shenzhen / Shanghai; air courier for 1–2 samples.", "International air courier for oversized widths where carton volumetric weight dominates.", "LCL or FCL sea freight in reinforced corner-protected export cartons."],
+          ["Heavy 3D Impasto Safety", "Safest option for all 24 studio works including deep sculptural reliefs.", "Suitable for moderate impasto (e.g. PA-F05, PA-L08); NOT advised for PA-F04 or PA-A08.", "Safest option with rigid perimeter protection; quoted separately by size."],
+          ["Pricing Basis", "Included in our private 14-size FOB wholesale price sheet.", "Quoted cleanly per size without wood stretcher bars.", "Quoted separately by canvas dimension and frame finish."]
+        ]
+      },
+      "sections": [
+        {
+          "title": "Why Dimensional Weight Decides Air vs. Sea Strategy",
+          "body": "Stretched canvases are lightweight relative to their carton volume, so international air couriers bill them on volumetric (dimensional) weight rather than scale weight. On a 1–2 piece paid sample order, air shipping stretched canvas is straightforward and lets you evaluate our solid wood bar joinery directly. On a 15-piece urgent air shipment of 60x30 inch panoramics, shipping unstretched rolled canvases inside heavy-duty protective tubes reduces volumetric air freight substantially—provided your shop has stretching capacity on arrival."
+        },
+        {
+          "title": "Which Impasto Works Should Always Ship Stretched",
+          "body": "Not every thick painting tolerates rolling. Moderate palette-knife landscapes and florals—such as Sunset Wave (PA-L08), Magnolia (PA-F05), and Rainy Boulevard (PA-L01)—flex safely around a wide protective tube once fully cured. By contrast, high-relief sculptural canvases such as Porcelain Garden (PA-F04) and Botanical Relief (PA-A08) carry thick raised plaster-like petals and veined leaves that can crack if bent. We recommend shipping deep 3D reliefs stretched in corner-protected export cartons by LCL/FCL ocean consolidation or dedicated air carton."
+        },
+        {
+          "title": "Stretcher Bar Depth & Outer Float Frame Planning",
+          "body": "Across North American and European retail listings, gallery-wrapped textured oil canvases typically use solid wood stretcher bars between 1.25 inches and 1.5 inches (roughly 3.0 to 3.8 cm) deep, with deeper 1.5 to 2.0 inch profiles used on oversized spans to keep large frames square. If your frame shop plans to drop stretched canvases into local float frames, confirm the exact bar depth and outer rabbet clearance in writing on your proforma invoice before production starts."
+        }
+      ],
+      "recommendedSkus": ["PA-L08", "PA-F04", "PA-A08", "PA-L01"],
+      "faqs": [
+        {
+          "q": "How much extra canvas border do you leave on unstretched rolled paintings?",
+          "a": "When ordered rolled for local stretching, our studio paints sufficient wrap margin around all four sides so your framer can gallery-wrap cleanly around standard solid wood bars. Specify your local bar depth when ordering."
+        },
+        {
+          "q": "Can a frame shop mix stretched pieces and rolled tubes in one MOQ 10 order?",
+          "a": "Yes. List which SKUs should ship gallery-wrapped and which should ship rolled inside tubes so we quote packing and FOB Shenzhen / Shanghai dispatch accurately."
+        },
+        {
+          "q": "Are optional outer float frames included in standard FOB pricing?",
+          "a": "No. Standard wholesale tiers cover unframed gallery-wrapped canvas ready to hang. Slim matte black, champagne, and natural oak outer float frames are quoted separately by dimension."
+        }
+      ],
+      "relatedGuides": ["impasto-vs-giclee", "hotel-ffe-sizing"]
+    },
+    {
+      "id": "hotel-ffe-sizing",
+      "slug": "hotel-wall-art-sizing-ffe-guide",
+      "url": "/guides/hotel-wall-art-sizing-ffe-guide/",
+      "datePublished": "2026-12-29",
+      "eyebrow": "Procurement Guide 03 · Hospitality FF&E",
+      "h1": "Hotel Guestroom, Corridor & Lobby Wall Art Sizing and FF&E Guide",
+      "seoTitle": "Hotel Wall Art Sizing & FF&E Procurement Guide | Impasto Canvas",
+      "metaDescription": "Interior proportion rules (60%–75% width standard), eye-level hanging heights, coastal humidity considerations, and sample-first scheduling for hotel canvas art.",
+      "heroImage": "/images/PA-F06.webp",
+      "defaultBuyerType": "Hospitality / Contract Project",
+      "summary": "Practical FF&E wall-proportion math, eye-level placement standards, humidity notes, and phased studio scheduling for hotel guestrooms, corridors, and public spaces.",
+      "keyTakeaways": [
+        { "k": "Furniture Ratio", "v": "Span 60% to 75% of headboard or sofa width so guestroom artwork anchors the wall cleanly." },
+        { "k": "Eye-Level Center", "v": "Center corridor and standalone pieces at 57 to 60 inches (145–152 cm) from the finished floor." },
+        { "k": "Model Room First", "v": "Approve 1 to 2 paid physical samples under actual hotel lighting before locking full-floor production." },
+        { "k": "Transparent Output", "v": "Veteran painters average 4–5 canvases/painter/day; multi-room timelines are confirmed in writing before deposit." }
+      ],
+      "comparisonTable": {
+        "caption": "Hospitality Space Wall-Proportion & Mounting Quick Reference",
+        "headers": ["Hotel Space", "Typical Anchor Width", "60%–75% Target Art Width", "Suggested Impasto Sizes", "Recommended Mounting"],
+        "rows": [
+          ["King Guestroom Headboard", "76–80 in (193–203 cm)", "46–60 in (117–152 cm)", "48×24\" custom or 60×30\" standard panoramic", "Gallery Wrap or Champagne Float Frame; bottom 8–10 in above headboard"],
+          ["Queen Guestroom Headboard", "60 in (152 cm)", "36–45 in (91–114 cm)", "40×20\" custom or 36×28\" landscape", "Gallery Wrap; pair calm neutral abstracts or soft botanicals"],
+          ["Suite Living Sofa", "84–86 in (213–218 cm)", "50–64 in (127–163 cm)", "60×30\" panoramic, 58×29\" custom, or 2× 24×36\" diptych (50\" incl. 2\" gap)", "Gallery Wrap or Matte Black Float Frame; bottom 6–10 in above sofa back"],
+          ["Corridor End-Wall", "40–60 in wall span", "24–45 in wide (tall ratio)", "24×48\" or 29×58\" slim vertical; 28×40\" or 36×54\" portrait", "Gallery Wrap stretched; center 57–60 in from floor"],
+          ["Lobby & Lounge Feature", "96–144 in feature wall", "58–108 in single or diptych", "60×30\" wide single, 2× 36×54\" pair (74\" incl. 2\" gap), or custom diptych", "Custom Outer Float Frame quoted to spec; confirm security hangers if required"]
+        ]
+      },
+      "sections": [
+        {
+          "title": "Applying the 60%–75% Proportion Rule Without Cropping",
+          "body": "Undersized artwork over a king bed or lobby credenza looks disconnected, while stretching a portrait design across a wide horizontal headboard ruins the brushwork. Measure the headboard, sofa, or blank corridor wall first, calculate 60% to 75% of that span, and pick a painting whose natural orientation matches the target ratio. Use our free Wall Art Sizing & Packing Reference Tool to test exact inches and centimetres against our 14 standard sizes before issuing your FF&E schedule."
+        },
+        {
+          "title": "Humidity, Lighting & Commercial Hardware Planning",
+          "body": "Coastal resorts, spa corridors, and high-traffic lobbies expose canvas to higher ambient humidity and warm directional downlights. Kiln-dried solid wood stretcher bars and fully cured heavy-body oil and acrylic paint hold stability far better than thin unsealed frames, while matte-to-satin textured brushwork avoids harsh glass glare opposite guestroom windows. Standard gallery-wrapped pieces ship with rear metal hangers installed; if your property requires commercial security T-screws or cleat hardware, specify it in your project brief so we quote compatible backing."
+        },
+        {
+          "title": "Running Model Room Approval & Staged Shipments",
+          "body": "Hospitality teams eliminate costly surprises by separating model room sign-off from full production. Order 1 to 2 paid approval samples by air courier to inspect impasto height, colour balance under your actual room bulbs, and optional float-frame joinery. Once ownership signs off, we assign painters based on real daily output (~4–5 canvases per painter per day), factor drying time for heavy impasto, send natural daylight QC photos for each completed batch, and arrange staged FOB Shenzhen or Shanghai dispatches aligned with your floor handover dates."
+        }
+      ],
+      "recommendedSkus": ["PA-F06", "PA-A03", "PA-A08", "PA-L08"],
+      "faqs": [
+        {
+          "q": "How should a hotel FF&E buyer format an artwork schedule for the fastest quote?",
+          "a": "List room or area type, target SKU or palette direction, exact width and height in inches or cm, piece count per room type, mounting or outer float-frame preference, destination port, and target handover window."
+        },
+        {
+          "q": "Can you recompose a design into a custom headboard width or matching diptych?",
+          "a": "Yes. Our painters recompose custom proportions and two-panel or three-panel sets by hand rather than cropping an existing composition."
+        },
+        {
+          "q": "Can large hotel orders ship in phases by floor?",
+          "a": "Yes. We agree on phased painter schedules, daylight QC photo checkpoints, and staged FOB Shenzhen or Shanghai shipments in writing before deposit."
+        }
+      ],
+      "relatedGuides": ["wholesale-batch-qc", "stretched-vs-rolled"]
+    },
+    {
+      "id": "wholesale-batch-qc",
+      "slug": "wholesale-batch-qc-color-consistency",
+      "url": "/guides/wholesale-batch-qc-color-consistency/",
+      "datePublished": "2026-12-29",
+      "eyebrow": "Procurement Guide 04 · Quality & Scheduling",
+      "h1": "How to Source 10–200 Hand-Painted Canvases Without Color Drift",
+      "seoTitle": "Wholesale Hand-Painted Oil Painting QC & Color Control | Impasto Canvas",
+      "metaDescription": "A realistic B2B workflow for controlling palette consistency, curing time, natural daylight photo sign-off, and painter allocation on 10 to 200+ hand-painted canvases.",
+      "heroImage": "/images/PA-A06.webp",
+      "defaultBuyerType": "Interior Designer / Home Staging",
+      "summary": "How our Guangdong workshop balances authentic hand-painted brushwork with repeatable palette accuracy, daylight QC sign-off, and honest production scheduling.",
+      "keyTakeaways": [
+        { "k": "Sample Anchor", "v": "Paid 1–2 piece evaluation samples lock the physical palette and relief benchmark for repeat batches." },
+        { "k": "Daylight Sign-Off", "v": "Completed canvases are photographed in natural daylight (not warm studio bulbs) before export packing." },
+        { "k": "Curing Discipline", "v": "Heavy palette-knife ridges need genuine curing time before surface separation and corner-protected boxing." },
+        { "k": "Honest Lead Times", "v": "15–25 days typical based on real painter allocation (~4–5 pcs/painter/day), confirmed in writing before deposit." }
+      ],
+      "comparisonTable": {
+        "caption": "5-Stage Batch Quality Control Workflow (10 to 200+ Canvases)",
+        "headers": ["Stage", "What Happens in Studio", "What the Buyer Confirms"],
+        "rows": [
+          ["01 · Brief & Palette Lock", "Review SKUs, dimensions, mounting format, and any fabric/paint colour references.", "Written proforma invoice with confirmed FOB pricing, mounting spec, and painter window."],
+          ["02 · Paid Sample (Optional)", "Paint 1–2 physical reference canvases and dispatch via air courier.", "Approve real impasto depth, wood bar tension, and colour tone in target lighting."],
+          ["03 · Batch Painting", "Veteran painters produce batch against approved reference (~4–5 pcs/painter/day).", "Staged progress confirmation on large multi-room orders."],
+          ["04 · Curing & Daylight QC", "Allow thick impasto to cure fully; photograph completed batch in natural daylight.", "Buyer reviews daylight batch photos and approves release for packing."],
+          ["05 · Export Packing & FOB", "Surface separation sheets, rigid corner guards, export cartons or protective tubes.", "Loading and handover at FOB Shenzhen or Shanghai (air, LCL, or FCL)."]
+        ]
+      },
+      "sections": [
+        {
+          "title": "Why Warm Indoor Lighting Causes Colour Surprises",
+          "body": "Many buyer disputes over warm whites turning yellow or slate blues turning muddy trace back to factory QC photos shot under harsh fluorescent tubes or tinted phone filters. Neutral architectural abstracts such as Neutral Study (PA-A06) and Blue Current (PA-A02) depend on subtle chalk white, sand taupe, and charcoal balance. Reviewing finished canvases in natural daylight before packing catches tonal drift while adjustments are still simple."
+        },
+        {
+          "title": "Managing Natural Hand-Painted Variation Across Multi-Room Orders",
+          "body": "Human artists do not produce pixel-identical clones—and that tactile authenticity is precisely why galleries and designers choose hand-painted impasto over flat prints. To keep 40 guestroom canvases coherent across a hotel floor, our studio assigns matched painters to the same SKU family, mixes unified palette batches, and checks finished canvases side by side in daylight before clearing them to cure."
+        },
+        {
+          "title": "Why Realistic Painter Capacity Beats Artificial Flat Lead-Time Promises",
+          "body": "Thick palette-knife ridges cannot be rushed into plastic wrap overnight without flattening the texture or sticking to protective paper. Rather than promising an unrealistic flat turnaround regardless of volume, our family-run studio calculates real painter availability—averaging 4 to 5 canvases per painter per day across our veteran network—plus proper curing time. Standard 10-to-small-batch orders typically complete in 15 to 25 days, and large project schedules are always locked in writing before any deposit is taken."
+        }
+      ],
+      "recommendedSkus": ["PA-A06", "PA-A02", "PA-F03", "PA-A03"],
+      "faqs": [
+        {
+          "q": "Can we request tonal adjustments if daylight QC photos look slightly too warm or dark?",
+          "a": "Yes. Reviewing natural daylight QC images before export packing exists specifically so minor tonal adjustments can be handled in studio prior to shipping."
+        },
+        {
+          "q": "Why does heavy impasto require extra drying time before packing?",
+          "a": "Thick oil and acrylic ridges cure from the outside inward. Packing before the relief sets risks surface impressions during international transit, so we build genuine curing days into every confirmed production window."
+        },
+        {
+          "q": "Is the 15–25 day timeframe inclusive of ocean or air transit?",
+          "a": "No. 15 to 25 days refers to typical studio production and curing time (confirmed in writing before deposit). International air courier or ocean freight transit from Shenzhen or Shanghai is quoted separately."
+        }
+      ],
+      "relatedGuides": ["impasto-vs-giclee", "hotel-ffe-sizing"]
+    }
+  ],
+  "referenceTool": {
+    "url": "/tools/wall-art-sizing-packing-reference/",
+    "eyebrow": "Free Trade Reference Tool & Open Dataset",
+    "h1": "Wall Art Sizing, 60%–75% Proportion & Export Mounting Reference",
+    "seoTitle": "Wall Art Sizing Calculator & Trade Mounting Reference | Impasto Canvas",
+    "metaDescription": "Free B2B wall-art sizing calculator (inches & cm), 60%–75% furniture proportion table, 14 standard wholesale canvas dimensions, mounting suitability matrix, and downloadable CC-BY-4.0 CSV/JSON dataset.",
+    "heroImage": "/images/PA-A03.webp",
+    "defaultBuyerType": "Interior Designer / Home Staging",
+    "lead": "Enter a sofa, king headboard, credenza, or corridor wall width to calculate the interior-design 60%–75% artwork span, match our 14 standard trade canvas dimensions in inches and centimetres, and compare stretched gallery wrap versus rolled tube shipping.",
+    "datasetCsvPath": "/downloads/impasto-trade-wall-art-sizing-reference.csv",
+    "datasetJsonPath": "/downloads/impasto-trade-wall-art-sizing-reference.json",
+    "datasetLicense": "https://creativecommons.org/licenses/by/4.0/",
+    "stretcherReferenceNote": "Industry Planning Reference: Across North American and European trade listings, gallery-wrapped textured canvases typically use solid wood stretcher bars between 1.25\" and 1.5\" (3.0–3.8 cm) deep (up to 1.5\"–2.0\" on oversized spans). Exact studio bar profile, export carton piece count, and gross/volumetric freight weight are confirmed in writing on your formal proforma invoice prior to deposit.",
+    "furnitureRules": [
+      {
+        "space": "Loveseat / Compact Sofa",
+        "anchorIn": "60 in",
+        "anchorCm": "152 cm",
+        "targetIn": "36–45 in wide",
+        "targetCm": "91–114 cm wide",
+        "hangRule": "Bottom edge 6–10 in (15–25 cm) above back cushion",
+        "recommendedSizes": "36×28\" landscape, 40×20\" panoramic, or 2× 20×24\" pair (42\" incl. 2\" gap)",
+        "exampleSkus": ["PA-F06", "PA-A07", "PA-A06"]
+      },
+      {
+        "space": "Standard 3-Seater Sofa",
+        "anchorIn": "84–86 in",
+        "anchorCm": "213–218 cm",
+        "targetIn": "50–64 in wide",
+        "targetCm": "127–163 cm wide",
+        "hangRule": "Bottom edge 6–10 in (15–25 cm) above sofa back",
+        "recommendedSizes": "60×30\" standard panoramic, 58×29\" custom panoramic, or 2× 24×36\" diptych (50\" incl. 2\" gap)",
+        "exampleSkus": ["PA-L08", "PA-L01", "PA-L04"]
+      },
+      {
+        "space": "Large Sectional / Lobby Sofa",
+        "anchorIn": "108–120 in",
+        "anchorCm": "274–305 cm",
+        "targetIn": "65–90 in wide",
+        "targetCm": "165–229 cm wide",
+        "hangRule": "Bottom edge 6–10 in above backrest; 2–3 in gap between panels",
+        "recommendedSizes": "2× 36×36\" diptych (74\" incl. 2\" gap), 3× 24×36\" triptych (76\" incl. 2\" gaps), or custom 72–84\" panoramic",
+        "exampleSkus": ["PA-A03", "PA-A07", "PA-L08"]
+      },
+      {
+        "space": "Queen Bed Headboard",
+        "anchorIn": "60 in",
+        "anchorCm": "152 cm",
+        "targetIn": "36–45 in wide",
+        "targetCm": "91–114 cm wide",
+        "hangRule": "Bottom edge 8–10 in (20–25 cm) above top of headboard",
+        "recommendedSizes": "40×20\" panoramic, 36×36\" square, or 40×32\" landscape",
+        "exampleSkus": ["PA-F06", "PA-A03", "PA-L02"]
+      },
+      {
+        "space": "King Bed Headboard (Hotel Standard)",
+        "anchorIn": "76–80 in",
+        "anchorCm": "193–203 cm",
+        "targetIn": "46–60 in wide",
+        "targetCm": "117–152 cm wide",
+        "hangRule": "Bottom edge 8–10 in (20–25 cm) above headboard",
+        "recommendedSizes": "48×24\" custom panoramic, 60×30\" standard panoramic, or 2× 24×36\" pair (50\" incl. 2\" gap)",
+        "exampleSkus": ["PA-F06", "PA-L08", "PA-A02"]
+      },
+      {
+        "space": "Dining Credenza / Console Table",
+        "anchorIn": "72 in",
+        "anchorCm": "183 cm",
+        "targetIn": "43–54 in wide",
+        "targetCm": "109–137 cm wide",
+        "hangRule": "Bottom edge 6–8 in (15–20 cm) above console surface",
+        "recommendedSizes": "48×24\" panoramic, 48×36\" landscape, or 2× 20×40\" vertical pair (43\" incl. 3\" gap)",
+        "exampleSkus": ["PA-A06", "PA-F03", "PA-L06"]
+      },
+      {
+        "space": "Hotel Corridor End-Wall / Foyer Column",
+        "anchorIn": "40–60 in wall",
+        "anchorCm": "102–152 cm wall",
+        "targetIn": "24–45 in wide (tall)",
+        "targetCm": "61–114 cm wide (tall)",
+        "hangRule": "Center artwork at universal eye level: 57–60 in (145–152 cm) from floor",
+        "recommendedSizes": "24×48\" or 29×58\" slim vertical; 28×40\" or 36×54\" portrait",
+        "exampleSkus": ["PA-A08", "PA-F04", "PA-A04"]
+      }
+    ],
+    "environmentMatrix": [
+      {
+        "scenario": "Retail Art Gallery / Home Staging",
+        "recommendedMount": "Gallery-Wrapped Stretched Canvas (Standard)",
+        "freightMode": "LCL / FCL Sea Freight (10+ pcs); Air Courier (1–2 samples)",
+        "deepReliefSafe": "Yes — safe for all 24 SKUs",
+        "specNote": "Painted edges + rear metal hangers installed; ready for immediate floor display without outer framing cost."
+      },
+      {
+        "scenario": "Custom Frame Shop / Local Stretcher",
+        "recommendedMount": "Unstretched Rolled Canvas in Heavy-Duty Tube",
+        "freightMode": "International Air Courier (cuts volumetric weight on wide pieces)",
+        "deepReliefSafe": "Partial — avoid rolling PA-F04 & PA-A08",
+        "specNote": "Confirm extra painted wrap margin to match your shop's stretcher bar depth (typically 1.25\"–1.5\" industry standard)."
+      },
+      {
+        "scenario": "Coastal Resort / Humid Hotel Corridor",
+        "recommendedMount": "Gallery Wrap on Kiln-Dried Solid Wood Bars (+ Optional Float Frame)",
+        "freightMode": "LCL / FCL Sea Consolidation (FOB Shenzhen / Shanghai)",
+        "deepReliefSafe": "Yes — cured impasto with matte-satin surface avoids glass glare",
+        "specNote": "Avoid unventilated steam zones directly above showers; specify commercial security hardware in brief if required."
+      },
+      {
+        "scenario": "Interior Design Feature / Luxury Suite",
+        "recommendedMount": "Optional Slim Outer Float Frame (Black, Champagne, or Natural Oak)",
+        "freightMode": "LCL / FCL Sea Freight or Reinforced Air Carton",
+        "deepReliefSafe": "Yes — rigid outer perimeter adds transit edge protection",
+        "specNote": "Outer float frames are quoted separately by size; rabbet depth matches stretched canvas thickness."
+      },
+      {
+        "scenario": "Paid Pre-Order Sample Evaluation (1–2 pcs)",
+        "recommendedMount": "Gallery-Wrapped Stretched (same finish as bulk order)",
+        "freightMode": "Direct International Air Courier",
+        "deepReliefSafe": "Yes — lets buyer verify real brushwork, bar tension & weight",
+        "specNote": "1–2 paid samples available at sample pricing plus air freight; natural daylight QC photos sent before dispatch."
+      }
+    ],
+    "faqs": [
+      {
+        "q": "How does the 60%–75% wall art sizing rule work for sofas and hotel headboards?",
+        "a": "Multiply the total width of the sofa, headboard, or credenza by 0.60 and 0.75. For an 84-inch sofa, the target artwork width is 50 to 63 inches—matching our 60x30 inch panoramic canvas or a two-panel 24x36 inch diptych cleanly."
+      },
+      {
+        "q": "What stretcher bar thickness is standard for gallery-wrapped textured canvases?",
+        "a": "Across North American and European retail and trade standards, gallery-wrapped impasto canvases typically use 1.25 to 1.5 inch (3.0–3.8 cm) solid wood stretcher bars, with heavier profiles on oversized spans. Exact bar profile and carton dimensions for your order are confirmed in writing on your proforma invoice."
+      },
+      {
+        "q": "Why are exact carton weights and CBM not hardcoded on this page?",
+        "a": "Carton volume and gross weight vary by mixed-size assortment, outer float frame selection, and heavy impasto paint thickness. Rather than publishing rough estimates that could cause freight surprises, we confirm exact packing lists and FOB Shenzhen or Shanghai volume quotes against your actual SKU schedule."
+      },
+      {
+        "q": "Can interior designers download this sizing reference table for project templates?",
+        "a": "Yes. Both machine-readable CSV and JSON reference files on this page are published under a CC BY 4.0 license with exact inches, centimetres, natural aspect ratios, furniture spans, and mounting notes."
+      }
+    ]
+  }
+}

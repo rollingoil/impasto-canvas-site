@@ -2,11 +2,12 @@
   "siteName": "Impasto Canvas",
   "siteUrl": "https://impastocanvas.com",
   "tagline": "Studio Direct · Trade",
-  "updatedAt": "2026-12-17",
+  "updatedAt": "2026-12-29",
   "indexNowKey": "b430cb7ac183ca955030bb9affb19def",
   "analytics": {
     "ga4MeasurementId": "G-KQSNT5VCWV"
   },
+  "sameAs": [],
   "contact": {
     "publicEmail": "trade@impastocanvas.com",
     "whatsappNumber": "8613652667352",

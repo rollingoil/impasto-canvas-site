@@ -112,7 +112,7 @@
   captureSessionAttribution();
 
   const SAFE_SAME_ORIGIN_PATH_RE =
-    /^\/($|wholesale-faq\/$|collections\/(abstract-textured-paintings|floral-botanical-paintings|landscape-city-paintings)\/$|trade\/(galleries-frame-shops|interior-designers|hospitality-art)\/$|artworks\/pa-[afl]0[1-8]-[a-z-]+\/$)/;
+    /^\/($|wholesale-faq\/$|tools\/wall-art-sizing-packing-reference\/$|guides\/(impasto-vs-giclee-gel-overprint|stretched-canvas-vs-rolled-tube-shipping|hotel-wall-art-sizing-ffe-guide|wholesale-batch-qc-color-consistency)\/$|collections\/(abstract-textured-paintings|floral-botanical-paintings|landscape-city-paintings)\/$|trade\/(galleries-frame-shops|interior-designers|hospitality-art)\/$|artworks\/pa-[afl]0[1-8]-[a-z-]+\/$)/;
 
   function cleanReferrerUrl() {
     try {
@@ -294,6 +294,10 @@
   let detailSelectionDirty = false;
   let skuInputDirty = false;
   let mountingSelectDirty = false;
+  let buyerTypeDirty = false;
+  let qtySelectDirty = false;
+  const qbTouched = { buyer: false, volume: false, mount: false, size: false };
+  const lastManagedBriefLines = new Map();
 
   // Map<sku, { sku, name, image, url, size, mountLabel }>
   const specMap = new Map();
@@ -1190,6 +1194,15 @@
 
   mountingSelect?.addEventListener("change", () => {
     mountingSelectDirty = true;
+    qbTouched.mount = false;
+  });
+  document.getElementById("f-type")?.addEventListener("change", () => {
+    buyerTypeDirty = true;
+    qbTouched.buyer = false;
+  });
+  document.getElementById("f-qty")?.addEventListener("change", () => {
+    qtySelectDirty = true;
+    qbTouched.volume = false;
   });
 
   // Cross-tab & bfcache synchronization (Spec Sheet + Analytics Consent)
@@ -1224,9 +1237,13 @@
             ? "exhibit"
             : waLink.id === "drawer-to-wa"
               ? "drawer"
-              : waLink.classList.contains("header-wa-link")
-                ? "header"
-                : "footer";
+              : waLink.hasAttribute("data-qb-wa")
+                ? "quick_brief"
+                : waLink.id === "calc-to-wa"
+                  ? "sizing_calc"
+                  : waLink.classList.contains("header-wa-link")
+                    ? "header"
+                    : "footer";
       const attributedSku =
         placement === "exhibit"
           ? currentExhibitSku || ""
@@ -1859,6 +1876,13 @@
         }
         skuInputDirty = false;
         mountingSelectDirty = false;
+        buyerTypeDirty = false;
+        qtySelectDirty = false;
+        qbTouched.buyer = false;
+        qbTouched.volume = false;
+        qbTouched.mount = false;
+        qbTouched.size = false;
+        lastManagedBriefLines.clear();
         syncSpecUI({ forceUpdateSkuInput: true });
       }
     } catch (_) {
@@ -1953,11 +1977,357 @@
       });
   }
 
+  // Safe single-line managed brief upsert: NEVER silently truncates or overwrites buyer-edited text
+  function upsertManagedBriefLine(textarea, prefix, contentLine) {
+    if (!textarea || !contentLine) return { ok: false, reason: "invalid" };
+    const managedLine = `${prefix}${contentLine}`;
+    const raw = textarea.value.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+    const prevManaged = lastManagedBriefLines.get(prefix);
+    const lines = raw ? raw.split("\n") : [];
+    const idx = prevManaged ? lines.indexOf(prevManaged) : -1;
+    let nextValue;
+    if (idx !== -1) {
+      lines[idx] = managedLine;
+      nextValue = lines.join("\n");
+    } else if (!raw.trim()) {
+      nextValue = `${managedLine}\n`;
+    } else {
+      nextValue = `${managedLine}\n\n${raw}`;
+    }
+    if (nextValue.length > MESSAGE_MAX_LEN) {
+      return { ok: false, reason: "overflow", overflowChars: nextValue.length - MESSAGE_MAX_LEN };
+    }
+    textarea.value = nextValue;
+    lastManagedBriefLines.set(prefix, managedLine);
+    return { ok: true };
+  }
+
+  // Engine C: 3-Step Quick Trade Brief (Homepage + /trade/* pages)
+  function initQuickBrief() {
+    const root = document.querySelector("[data-quick-brief]");
+    if (!root) return;
+
+    const pageLabel = root.getAttribute("data-page-label") || "Impasto Canvas";
+    const buyerSelect = root.querySelector("[data-qb-buyer]");
+    const volBtns = [...root.querySelectorAll("[data-qb-volume]")];
+    const mountBtns = [...root.querySelectorAll("[data-qb-mount]")];
+    const sizeBtns = [...root.querySelectorAll("[data-qb-size]")];
+    const summaryEl = root.querySelector("[data-qb-summary]");
+    const waLinkEl = root.querySelector("[data-qb-wa]");
+    const applyBtn = root.querySelector("[data-qb-apply]");
+
+    const state = {
+      buyer: buyerSelect ? buyerSelect.value : "Art Gallery / Retail Shop",
+      volume: volBtns.find((b) => b.classList.contains("active"))?.getAttribute("data-qb-volume") || "10-25 pcs (Initial Wholesale MOQ)",
+      mount: mountBtns.find((b) => b.classList.contains("active"))?.getAttribute("data-qb-mount") || "Gallery-Wrapped Stretched Canvas (Standard · Ready to Hang)",
+      size: sizeBtns.find((b) => b.classList.contains("active"))?.getAttribute("data-qb-size") || 'Feature 24×36"–36×54"',
+    };
+    qbTouched.buyer = false;
+    qbTouched.volume = false;
+    qbTouched.mount = false;
+    qbTouched.size = false;
+
+    function syncBrief() {
+      if (summaryEl) {
+        summaryEl.innerHTML = "";
+        const strong = document.createElement("strong");
+        strong.textContent = "Selected Brief: ";
+        summaryEl.appendChild(strong);
+        summaryEl.appendChild(document.createTextNode(`${state.buyer} · ${state.volume} · ${state.mount} · ${state.size}`));
+      }
+      if (waLinkEl) {
+        const msg = `Hi Jayce, trade brief from ${cleanPageUrl()} (${pageLabel}): Profile: ${state.buyer} | Volume: ${state.volume} | Mounting: ${state.mount} | Sizes: ${state.size}. Please share private FOB pricing and studio schedule.`;
+        waLinkEl.href = buildWhatsAppUrl(msg);
+      }
+    }
+
+    function bindGroup(btns, attr, key) {
+      btns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          btns.forEach((b) => {
+            b.classList.remove("active");
+            b.setAttribute("aria-pressed", "false");
+          });
+          btn.classList.add("active");
+          btn.setAttribute("aria-pressed", "true");
+          state[key] = btn.getAttribute(attr) || state[key];
+          qbTouched[key] = true;
+          syncBrief();
+        });
+      });
+    }
+
+    buyerSelect?.addEventListener("change", () => {
+      state.buyer = buyerSelect.value;
+      qbTouched.buyer = true;
+      syncBrief();
+    });
+    bindGroup(volBtns, "data-qb-volume", "volume");
+    bindGroup(mountBtns, "data-qb-mount", "mount");
+    bindGroup(sizeBtns, "data-qb-size", "size");
+
+    applyBtn?.addEventListener("click", () => {
+      const fType = document.getElementById("f-type");
+      const fQty = document.getElementById("f-qty");
+      const fMount = document.getElementById("f-mounting");
+      const fMsg = document.getElementById("f-message");
+      if (fType && (qbTouched.buyer || !buyerTypeDirty)) {
+        fType.value = state.buyer;
+        if (qbTouched.buyer) buyerTypeDirty = true;
+        qbTouched.buyer = false;
+      }
+      if (fQty && (qbTouched.volume || !qtySelectDirty)) {
+        fQty.value = state.volume;
+        if (qbTouched.volume) qtySelectDirty = true;
+        qbTouched.volume = false;
+      }
+      if (fMount && (qbTouched.mount || (!mountingSelectDirty && specMap.size === 0))) {
+        fMount.value = state.mount;
+        if (qbTouched.mount) mountingSelectDirty = true;
+        qbTouched.mount = false;
+      }
+      // Keep mounting strictly in #f-mounting dropdown to prevent conflicting instructions; only sync size band line
+      const briefRes = upsertManagedBriefLine(fMsg, "[Quick Brief] ", `Target Size Band: ${state.size}`);
+      if (!briefRes.ok && briefRes.reason === "overflow") {
+        showStatus(
+          "error",
+          "Your existing inquiry note is near the 2,500-character limit, so we kept your text untouched. Trim it slightly to auto-insert the Quick Brief size line, or paste it manually."
+        );
+      }
+      trackEvent("quick_brief_apply", {
+        buyer_type: fType ? fType.value : state.buyer,
+        volume_tier: fQty ? fQty.value : state.volume,
+        mounting: fMount ? fMount.value : state.mount,
+        size_band: state.size,
+      });
+      document.getElementById("inquiry")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      setTimeout(() => document.getElementById("f-name")?.focus(), 450);
+    });
+
+    syncBrief();
+  }
+
+  // Engine B: 60%-75% Wall & Furniture Sizing Calculator (/tools/wall-art-sizing-packing-reference/)
+  function initWallSizingCalculator() {
+    const root = document.querySelector("[data-wall-calc]");
+    if (!root) return;
+
+    const spaceSelect = document.getElementById("calc-space");
+    const widthInput = document.getElementById("calc-width");
+    const unitBtns = [...root.querySelectorAll("[data-calc-unit]")];
+    const rangeInEl = document.getElementById("calc-range-in");
+    const rangeCmEl = document.getElementById("calc-range-cm");
+    const hangEl = document.getElementById("calc-hang-rule");
+    const matchEl = document.getElementById("calc-matched-sizes");
+    const toFormBtn = document.getElementById("calc-to-form");
+    const toWaEl = document.getElementById("calc-to-wa");
+
+    const MIN_IN = 11;
+    const MAX_IN = 240;
+    const MIN_CM = Math.round(MIN_IN * 2.54);
+    const MAX_CM = Math.round(MAX_IN * 2.54);
+    const FALLBACK_WA_MSG =
+      "Hi Jayce, I used the Wall Art Sizing & Packing Reference Tool on impastocanvas.com and would like private FOB pricing and sizing recommendations.";
+
+    // All 14 standard catalog formats plus custom single-piece & multi-panel candidates (exact horizontal widths in inches)
+    const SINGLE_FORMATS = [
+      { w: 8, label: '8×10" standard portrait', tall: true, standard: true },
+      { w: 11, label: '11×14" standard portrait', tall: true, standard: true },
+      { w: 12, label: '12×16" standard portrait', tall: true, standard: true },
+      { w: 16, label: '16×24" standard portrait', tall: true, standard: true },
+      { w: 16, label: '16×12" standard landscape', tall: false, standard: true },
+      { w: 20, label: '20×20" standard square', tall: false, standard: true },
+      { w: 20, label: '20×24" standard portrait', tall: true, standard: true },
+      { w: 20, label: '20×40" standard slim vertical', tall: true, standard: true },
+      { w: 24, label: '24×36" standard portrait', tall: true, standard: true },
+      { w: 24, label: '24×48" standard slim vertical', tall: true, standard: true },
+      { w: 24, label: '24×20" custom landscape', tall: false, standard: false },
+      { w: 28, label: '28×40" standard portrait', tall: true, standard: true },
+      { w: 29, label: '29×58" standard slim vertical', tall: true, standard: true },
+      { w: 30, label: '30×24" custom landscape', tall: false, standard: false },
+      { w: 30, label: '30×30" custom square', tall: false, standard: false },
+      { w: 36, label: '36×54" standard portrait', tall: true, standard: true },
+      { w: 36, label: '36×28" custom landscape', tall: false, standard: false },
+      { w: 36, label: '36×36" custom square', tall: false, standard: false },
+      { w: 40, label: '40×20" custom panoramic', tall: false, standard: false },
+      { w: 40, label: '40×32" custom landscape', tall: false, standard: false },
+      { w: 48, label: '48×24" custom panoramic', tall: false, standard: false },
+      { w: 48, label: '48×36" custom landscape', tall: false, standard: false },
+      { w: 58, label: '58×29" custom panoramic', tall: false, standard: false },
+      { w: 60, label: '60×30" standard panoramic', tall: false, standard: true },
+    ];
+    const MULTI_FORMATS = [
+      { w: 34, label: '2× 16×24" pair (34" incl. 2" gap)' },
+      { w: 42, label: '2× 20×24" pair (42" incl. 2" gap)' },
+      { w: 43, label: '2× 20×40" vertical pair (43" incl. 3" gap)' },
+      { w: 50, label: '2× 24×36" diptych (50" incl. 2" gap)' },
+      { w: 62, label: '2× 30×30" diptych (62" incl. 2" gap)' },
+      { w: 74, label: '2× 36×36" diptych (74" incl. 2" gap)' },
+      { w: 76, label: '3× 24×36" triptych (76" incl. 2" gaps)' },
+      { w: 94, label: '3× 30×30" triptych (94" incl. 2" gaps)' },
+      { w: 112, label: '3× 36×36" triptych (112" incl. 2" gaps)' },
+    ];
+
+    let unit = "in";
+    let canonicalWidthIn = Number(widthInput?.value) || 84;
+    let lastSummary = "";
+
+    function parseInputWidthIn(rawStr, activeUnit) {
+      const trimmed = String(rawStr ?? "").trim();
+      if (!trimmed) return NaN;
+      const num = Number(trimmed);
+      if (!Number.isFinite(num)) return NaN;
+      if (activeUnit === "cm") {
+        if (num < MIN_CM || num > MAX_CM) return NaN;
+        return Math.min(MAX_IN, Math.max(MIN_IN, num / 2.54));
+      }
+      if (num < MIN_IN || num > MAX_IN) return NaN;
+      return num;
+    }
+
+    function recommendSizes(minIn, maxIn, isCorridor) {
+      const pool = isCorridor
+        ? SINGLE_FORMATS.filter((f) => f.tall && f.w >= minIn && f.w <= maxIn)
+        : SINGLE_FORMATS.filter((f) => f.w >= minIn && f.w <= maxIn);
+      const picked = [];
+      const seen = new Set();
+      // Prefer standard catalog formats first inside [minIn, maxIn], widest fit first
+      const ranked = [...pool].sort((a, b) => Number(b.standard) - Number(a.standard) || b.w - a.w);
+      for (const f of ranked) {
+        if (!seen.has(f.label)) {
+          seen.add(f.label);
+          picked.push(f.label);
+        }
+        if (picked.length >= 3) break;
+      }
+      if (!isCorridor) {
+        const multis = MULTI_FORMATS.filter((m) => m.w >= minIn && m.w <= maxIn).sort((a, b) => b.w - a.w);
+        if (multis.length > 0) {
+          picked.push(multis[0].label);
+        }
+      }
+      if (picked.length === 0) {
+        return `Custom hand-composed canvas or multi-panel set (${minIn}–${maxIn}" / ${inchToCm(minIn)}–${inchToCm(maxIn)} cm wide)`;
+      }
+      return picked.join(" · ");
+    }
+
+    function setInvalidState() {
+      lastSummary = "";
+      if (rangeInEl) rangeInEl.textContent = "—";
+      if (rangeCmEl) rangeCmEl.textContent = `Enter ${MIN_IN}–${MAX_IN} in (${MIN_CM}–${MAX_CM} cm)`;
+      if (hangEl) hangEl.textContent = "Enter a valid wall or furniture width to calculate 60%–75% proportions.";
+      if (matchEl) matchEl.textContent = "Awaiting valid width input";
+      if (toFormBtn) toFormBtn.disabled = true;
+      if (toWaEl) toWaEl.href = buildWhatsAppUrl(FALLBACK_WA_MSG);
+    }
+
+    function renderFromCanonical() {
+      if (!Number.isFinite(canonicalWidthIn) || canonicalWidthIn < MIN_IN || canonicalWidthIn > MAX_IN) {
+        setInvalidState();
+        return;
+      }
+      const widthIn = canonicalWidthIn;
+      const widthInRounded = Math.round(widthIn);
+      const widthCm = Math.round(widthIn * 2.54);
+      const minIn = Math.round(widthIn * 0.6);
+      const maxIn = Math.round(widthIn * 0.75);
+      const minCm = Math.round(widthIn * 2.54 * 0.6);
+      const maxCm = Math.round(widthIn * 2.54 * 0.75);
+
+      const selectedOpt = spaceSelect?.options[spaceSelect.selectedIndex];
+      const hangText =
+        selectedOpt?.getAttribute("data-hang") ||
+        "Keep total artwork span within 60%–75% of furniture or wall width.";
+      const isCorridor = spaceSelect?.value === "corridor54";
+      const matched = recommendSizes(minIn, maxIn, isCorridor);
+
+      if (rangeInEl) rangeInEl.textContent = `${minIn} – ${maxIn} in`;
+      if (rangeCmEl) rangeCmEl.textContent = `${minCm} – ${maxCm} cm`;
+      if (hangEl) hangEl.textContent = hangText;
+      if (matchEl) matchEl.textContent = matched;
+      if (toFormBtn) toFormBtn.disabled = false;
+
+      const spaceLabel = selectedOpt ? selectedOpt.textContent.trim() : "Custom Wall";
+      lastSummary = `Wall/Furniture Width: ${widthInRounded} in (${widthCm} cm) [${spaceLabel}] -> 60%–75% Target Art Width: ${minIn}–${maxIn} in (${minCm}–${maxCm} cm) | Suggested Studio Formats: ${matched}`;
+
+      if (toWaEl) {
+        const waMsg = `Hi Jayce, sizing brief from impastocanvas.com Sizing Calculator: ${lastSummary}. Please share private FOB pricing and carton packing options.`;
+        toWaEl.href = buildWhatsAppUrl(waMsg);
+      }
+    }
+
+    function syncUnitInputBounds() {
+      if (!widthInput) return;
+      widthInput.min = String(unit === "cm" ? MIN_CM : MIN_IN);
+      widthInput.max = String(unit === "cm" ? MAX_CM : MAX_IN);
+    }
+
+    spaceSelect?.addEventListener("change", () => {
+      const opt = spaceSelect.options[spaceSelect.selectedIndex];
+      const presetIn = Number(opt?.getAttribute("data-width-in"));
+      if (presetIn && widthInput) {
+        canonicalWidthIn = presetIn;
+        widthInput.value = String(unit === "cm" ? Math.round(presetIn * 2.54) : presetIn);
+      }
+      renderFromCanonical();
+      trackEvent("sizing_calc_preset", { preset: spaceSelect.value, unit });
+    });
+
+    widthInput?.addEventListener("input", () => {
+      if (spaceSelect) spaceSelect.value = "custom";
+      canonicalWidthIn = parseInputWidthIn(widthInput.value, unit);
+      renderFromCanonical();
+    });
+
+    unitBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextUnit = btn.getAttribute("data-calc-unit");
+        if (!nextUnit || nextUnit === unit) return;
+        unit = nextUnit;
+        syncUnitInputBounds();
+        if (widthInput) {
+          if (Number.isFinite(canonicalWidthIn)) {
+            widthInput.value = String(unit === "cm" ? Math.round(canonicalWidthIn * 2.54) : Math.round(canonicalWidthIn));
+          } else {
+            canonicalWidthIn = parseInputWidthIn(widthInput.value, unit);
+          }
+        }
+        unitBtns.forEach((b) => {
+          const active = b.getAttribute("data-calc-unit") === unit;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+        renderFromCanonical();
+      });
+    });
+
+    toFormBtn?.addEventListener("click", () => {
+      if (!lastSummary) return;
+      const fMsg = document.getElementById("f-message");
+      const calcRes = upsertManagedBriefLine(fMsg, "[Sizing Calculator] ", lastSummary);
+      if (!calcRes.ok && calcRes.reason === "overflow") {
+        showStatus(
+          "error",
+          "Your existing inquiry note is near the 2,500-character limit, so we kept your text untouched. Trim it slightly to auto-insert the sizing summary, or paste it manually."
+        );
+      }
+      trackEvent("sizing_calc_apply", { unit });
+      document.getElementById("inquiry")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      setTimeout(() => document.getElementById("f-name")?.focus(), 450);
+    });
+
+    syncUnitInputBounds();
+    renderFromCanonical();
+  }
+
   // Immediate synchronous hydration from localStorage BEFORE catalog.json finishes (zero race condition)
   refreshFromStorage();
   hydrateDetailFromSpecIfPresent();
   syncSpecUI();
   applyArchiveFilter();
+  initQuickBrief();
+  initWallSizingCalculator();
 
   // Schedule non-critical catalog hydration & GA4 cleanly after first paint
   function scheduleIdleWork() {

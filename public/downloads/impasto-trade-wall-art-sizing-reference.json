@@ -1,0 +1,376 @@
+{
+  "title": "Impasto Canvas B2B Wall Art Sizing, 60%-75% Proportion & Export Mounting Reference",
+  "publisher": "Impasto Canvas",
+  "sourceUrl": "https://impastocanvas.com/tools/wall-art-sizing-packing-reference/",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "updatedAt": "2026-12-29",
+  "notes": {
+    "proportionRule": "Interior design 60% to 75% furniture/wall width guideline; eye-level center 57 to 60 inches (145-152 cm) for standalone walls and corridors.",
+    "stretcherBarReference": "Industry Planning Reference: Across North American and European trade listings, gallery-wrapped textured canvases typically use solid wood stretcher bars between 1.25\" and 1.5\" (3.0–3.8 cm) deep (up to 1.5\"–2.0\" on oversized spans). Exact studio bar profile, export carton piece count, and gross/volumetric freight weight are confirmed in writing on your formal proforma invoice prior to deposit.",
+    "deepReliefException": "Deep 3D sculptural works PA-F04 (Porcelain Garden) and PA-A08 (Botanical Relief) should ship stretched in corner-protected cartons, not rolled in tubes.",
+    "pricingPolicy": "Strictly B2B private FOB Shenzhen / Shanghai price sheets; no public retail prices."
+  },
+  "standardTradeSizes": [
+    {
+      "size_key": "8x10",
+      "width_in": 8,
+      "height_in": 10,
+      "width_cm": 20,
+      "height_cm": 25,
+      "aspect_ratio_decimal": 0.8,
+      "orientation": "Portrait",
+      "ratio_group": "portrait",
+      "ideal_furniture_or_wall_width_in": "11-13",
+      "ideal_furniture_or_wall_width_cm": "28-33",
+      "matching_catalog_skus": "PA-A02; PA-A04; PA-A06; PA-F02; PA-F03; PA-F04; PA-F07; PA-F08; PA-A05; PA-L03; PA-L05; PA-L07",
+      "recommended_export_mode": "Gallery-wrapped stretched standard; rolled tubes available except deep 3D relief PA-F04",
+      "stretcher_bar_depth_industry_ref_in": "1.25-1.50 (industry ref; exact studio bar confirmed on PI)",
+      "carton_cbm_and_gross_weight": "quoted_per_order_schedule"
+    },
+    {
+      "size_key": "11x14",
+      "width_in": 11,
+      "height_in": 14,
+      "width_cm": 28,
+      "height_cm": 36,
+      "aspect_ratio_decimal": 0.79,
+      "orientation": "Portrait",
+      "ratio_group": "portrait",
+      "ideal_furniture_or_wall_width_in": "15-18",
+      "ideal_furniture_or_wall_width_cm": "38-46",
+      "matching_catalog_skus": "PA-A02; PA-A04; PA-A06; PA-F02; PA-F03; PA-F04; PA-F07; PA-F08; PA-A05; PA-L03; PA-L05; PA-L07",
+      "recommended_export_mode": "Gallery-wrapped stretched standard; rolled tubes available except deep 3D relief PA-F04",
+      "stretcher_bar_depth_industry_ref_in": "1.25-1.50 (industry ref; exact studio bar confirmed on PI)",
+      "carton_cbm_and_gross_weight": "quoted_per_order_schedule"
+    },
+    {
+      "size_key": "12x16",
+      "width_in": 12,
+      "height_in": 16,
+      "width_cm": 30,
+      "height_cm": 41,
+      "aspect_ratio_decimal": 0.75,
+      "orientation": "Portrait",
+      "ratio_group": "portrait",
+      "ideal_furniture_or_wall_width_in": "16-20",
+      "ideal_furniture_or_wall_width_cm": "41-51",
+      "matching_catalog_skus": "PA-A02; PA-A04; PA-A06; PA-F02; PA-F03; PA-F04; PA-F07; PA-F08; PA-A05; PA-L03; PA-L05; PA-L07",
+      "recommended_export_mode": "Gallery-wrapped stretched standard; rolled tubes available except deep 3D relief PA-F04",
+      "stretcher_bar_depth_industry_ref_in": "1.25-1.50 (industry ref; exact studio bar confirmed on PI)",
+      "carton_cbm_and_gross_weight": "quoted_per_order_schedule"
+    },
+    {
+      "size_key": "16x12",
+      "width_in": 16,
+      "height_in": 12,
+      "width_cm": 41,
+      "height_cm": 30,
+      "aspect_ratio_decimal": 1.33,
+      "orientation": "Landscape",
+      "ratio_group": "landscape",
+      "ideal_furniture_or_wall_width_in": "21-27",
+      "ideal_furniture_or_wall_width_cm": "53-69",
+      "matching_catalog_skus": "PA-F06",
+      "recommended_export_mode": "Gallery-wrapped stretched carton recommended for deep-relief PA-F06 (Golden Branch); confirm rolled-tube eligibility before ordering",
+      "stretcher_bar_depth_industry_ref_in": "1.25-1.50 (industry ref; exact studio bar confirmed on PI)",
+      "carton_cbm_and_gross_weight": "quoted_per_order_schedule"
+    },
+    {
+      "size_key": "16x24",
+      "width_in": 16,
+      "height_in": 24,
+      "width_cm": 41,
+      "height_cm": 61,
+      "aspect_ratio_decimal": 0.67,
+      "orientation": "Portrait",
+      "ratio_group": "portrait",
+      "ideal_furniture_or_wall_width_in": "21-27",
+      "ideal_furniture_or_wall_width_cm": "53-69",
+      "matching_catalog_skus": "PA-A02; PA-A04; PA-A06; PA-F02; PA-F03; PA-F04; PA-F07; PA-F08; PA-A05; PA-L03; PA-L05; PA-L07",
+      "recommended_export_mode": "Gallery-wrapped stretched standard; rolled tubes available except deep 3D relief PA-F04",
+      "stretcher_bar_depth_industry_ref_in": "1.25-1.50 (industry ref; exact studio bar confirmed on PI)",
+      "carton_cbm_and_gross_weight": "quoted_per_order_schedule"
+    },
+    {
+      "size_key": "20x20",
+      "width_in": 20,
+      "height_in": 20,
+      "width_cm": 51,
+      "height_cm": 51,
+      "aspect_ratio_decimal": 1,
+      "orientation": "Square (1:1)",
+      "ratio_group": "square",
+      "ideal_furniture_or_wall_width_in": "27-33",
+      "ideal_furniture_or_wall_width_cm": "69-84",
+      "matching_catalog_skus": "PA-A01; PA-A03; PA-F01; PA-F05; PA-L02; PA-L06",
+      "recommended_export_mode": "Gallery-wrapped stretched standard; confirm rolled-tube eligibility on heavy knife-ridge pieces such as PA-A01 before ordering",
+      "stretcher_bar_depth_industry_ref_in": "1.25-1.50 (industry ref; exact studio bar confirmed on PI)",
+      "carton_cbm_and_gross_weight": "quoted_per_order_schedule"
+    },
+    {
+      "size_key": "20x24",
+      "width_in": 20,
+      "height_in": 24,
+      "width_cm": 51,
+      "height_cm": 61,
+      "aspect_ratio_decimal": 0.83,
+      "orientation": "Portrait",
+      "ratio_group": "portrait",
+      "ideal_furniture_or_wall_width_in": "27-33",
+      "ideal_furniture_or_wall_width_cm": "69-84",
+      "matching_catalog_skus": "PA-A02; PA-A04; PA-A06; PA-F02; PA-F03; PA-F04; PA-F07; PA-F08; PA-A05; PA-L03; PA-L05; PA-L07",
+      "recommended_export_mode": "Gallery-wrapped stretched standard; rolled tubes available except deep 3D relief PA-F04",
+      "stretcher_bar_depth_industry_ref_in": "1.25-1.50 (industry ref; exact studio bar confirmed on PI)",
+      "carton_cbm_and_gross_weight": "quoted_per_order_schedule"
+    },
+    {
+      "size_key": "20x40",
+      "width_in": 20,
+      "height_in": 40,
+      "width_cm": 51,
+      "height_cm": 102,
+      "aspect_ratio_decimal": 0.5,
+      "orientation": "Slim Vertical (1:2)",
+      "ratio_group": "slim-vertical",
+      "ideal_furniture_or_wall_width_in": "27-33",
+      "ideal_furniture_or_wall_width_cm": "69-84",
+      "matching_catalog_skus": "PA-A08",
+      "recommended_export_mode": "Stretched carton recommended for deep 3D reliefs (PA-A08); confirm rolled-tube eligibility by SKU",
+      "stretcher_bar_depth_industry_ref_in": "1.25-1.50 (industry ref; exact studio bar confirmed on PI)",
+      "carton_cbm_and_gross_weight": "quoted_per_order_schedule"
+    },
+    {
+      "size_key": "24x36",
+      "width_in": 24,
+      "height_in": 36,
+      "width_cm": 61,
+      "height_cm": 91,
+      "aspect_ratio_decimal": 0.67,
+      "orientation": "Portrait",
+      "ratio_group": "portrait",
+      "ideal_furniture_or_wall_width_in": "32-40",
+      "ideal_furniture_or_wall_width_cm": "81-102",
+      "matching_catalog_skus": "PA-A02; PA-A04; PA-A06; PA-F02; PA-F03; PA-F04; PA-F07; PA-F08; PA-A05; PA-L03; PA-L05; PA-L07",
+      "recommended_export_mode": "Gallery-wrapped stretched standard; rolled tubes available except deep 3D relief PA-F04",
+      "stretcher_bar_depth_industry_ref_in": "1.25-1.50 (industry ref; exact studio bar confirmed on PI)",
+      "carton_cbm_and_gross_weight": "quoted_per_order_schedule"
+    },
+    {
+      "size_key": "24x48",
+      "width_in": 24,
+      "height_in": 48,
+      "width_cm": 61,
+      "height_cm": 122,
+      "aspect_ratio_decimal": 0.5,
+      "orientation": "Slim Vertical (1:2)",
+      "ratio_group": "slim-vertical",
+      "ideal_furniture_or_wall_width_in": "32-40",
+      "ideal_furniture_or_wall_width_cm": "81-102",
+      "matching_catalog_skus": "PA-A08",
+      "recommended_export_mode": "Stretched carton recommended for deep 3D reliefs (PA-A08); confirm rolled-tube eligibility by SKU",
+      "stretcher_bar_depth_industry_ref_in": "1.25-1.50 (industry ref; exact studio bar confirmed on PI)",
+      "carton_cbm_and_gross_weight": "quoted_per_order_schedule"
+    },
+    {
+      "size_key": "28x40",
+      "width_in": 28,
+      "height_in": 40,
+      "width_cm": 71,
+      "height_cm": 102,
+      "aspect_ratio_decimal": 0.7,
+      "orientation": "Portrait",
+      "ratio_group": "portrait",
+      "ideal_furniture_or_wall_width_in": "37-47",
+      "ideal_furniture_or_wall_width_cm": "94-119",
+      "matching_catalog_skus": "PA-A02; PA-A04; PA-A06; PA-F02; PA-F03; PA-F04; PA-F07; PA-F08; PA-A05; PA-L03; PA-L05; PA-L07",
+      "recommended_export_mode": "Gallery-wrapped stretched standard; rolled tubes available except deep 3D relief PA-F04",
+      "stretcher_bar_depth_industry_ref_in": "1.25-1.50 (industry ref; exact studio bar confirmed on PI)",
+      "carton_cbm_and_gross_weight": "quoted_per_order_schedule"
+    },
+    {
+      "size_key": "29x58",
+      "width_in": 29,
+      "height_in": 58,
+      "width_cm": 74,
+      "height_cm": 147,
+      "aspect_ratio_decimal": 0.5,
+      "orientation": "Slim Vertical (1:2)",
+      "ratio_group": "slim-vertical",
+      "ideal_furniture_or_wall_width_in": "39-48",
+      "ideal_furniture_or_wall_width_cm": "99-122",
+      "matching_catalog_skus": "PA-A08",
+      "recommended_export_mode": "Stretched carton recommended for deep 3D reliefs (PA-A08); confirm rolled-tube eligibility by SKU",
+      "stretcher_bar_depth_industry_ref_in": "1.25-1.50 (industry ref; exact studio bar confirmed on PI)",
+      "carton_cbm_and_gross_weight": "quoted_per_order_schedule"
+    },
+    {
+      "size_key": "36x54",
+      "width_in": 36,
+      "height_in": 54,
+      "width_cm": 91,
+      "height_cm": 137,
+      "aspect_ratio_decimal": 0.67,
+      "orientation": "Portrait",
+      "ratio_group": "portrait",
+      "ideal_furniture_or_wall_width_in": "48-60",
+      "ideal_furniture_or_wall_width_cm": "122-152",
+      "matching_catalog_skus": "PA-A02; PA-A04; PA-A06; PA-F02; PA-F03; PA-F04; PA-F07; PA-F08; PA-A05; PA-L03; PA-L05; PA-L07",
+      "recommended_export_mode": "Gallery-wrapped stretched standard; rolled tubes available except deep 3D relief PA-F04",
+      "stretcher_bar_depth_industry_ref_in": "1.25-1.50 (industry ref; exact studio bar confirmed on PI)",
+      "carton_cbm_and_gross_weight": "quoted_per_order_schedule"
+    },
+    {
+      "size_key": "60x30",
+      "width_in": 60,
+      "height_in": 30,
+      "width_cm": 152,
+      "height_cm": 76,
+      "aspect_ratio_decimal": 2,
+      "orientation": "Panoramic (2:1)",
+      "ratio_group": "panoramic",
+      "ideal_furniture_or_wall_width_in": "80-100",
+      "ideal_furniture_or_wall_width_cm": "203-254",
+      "matching_catalog_skus": "PA-A07; PA-L01; PA-L04; PA-L08",
+      "recommended_export_mode": "Gallery-wrapped stretched standard; unstretched rolled tube available for frame shops and urgent air",
+      "stretcher_bar_depth_industry_ref_in": "1.25-1.50 (industry ref; exact studio bar confirmed on PI)",
+      "carton_cbm_and_gross_weight": "quoted_per_order_schedule"
+    }
+  ],
+  "furnitureProportionGuide": [
+    {
+      "space": "Loveseat / Compact Sofa",
+      "anchorIn": "60 in",
+      "anchorCm": "152 cm",
+      "targetIn": "36–45 in wide",
+      "targetCm": "91–114 cm wide",
+      "hangRule": "Bottom edge 6–10 in (15–25 cm) above back cushion",
+      "recommendedSizes": "36×28\" landscape, 40×20\" panoramic, or 2× 20×24\" pair (42\" incl. 2\" gap)",
+      "exampleSkus": [
+        "PA-F06",
+        "PA-A07",
+        "PA-A06"
+      ]
+    },
+    {
+      "space": "Standard 3-Seater Sofa",
+      "anchorIn": "84–86 in",
+      "anchorCm": "213–218 cm",
+      "targetIn": "50–64 in wide",
+      "targetCm": "127–163 cm wide",
+      "hangRule": "Bottom edge 6–10 in (15–25 cm) above sofa back",
+      "recommendedSizes": "60×30\" standard panoramic, 58×29\" custom panoramic, or 2× 24×36\" diptych (50\" incl. 2\" gap)",
+      "exampleSkus": [
+        "PA-L08",
+        "PA-L01",
+        "PA-L04"
+      ]
+    },
+    {
+      "space": "Large Sectional / Lobby Sofa",
+      "anchorIn": "108–120 in",
+      "anchorCm": "274–305 cm",
+      "targetIn": "65–90 in wide",
+      "targetCm": "165–229 cm wide",
+      "hangRule": "Bottom edge 6–10 in above backrest; 2–3 in gap between panels",
+      "recommendedSizes": "2× 36×36\" diptych (74\" incl. 2\" gap), 3× 24×36\" triptych (76\" incl. 2\" gaps), or custom 72–84\" panoramic",
+      "exampleSkus": [
+        "PA-A03",
+        "PA-A07",
+        "PA-L08"
+      ]
+    },
+    {
+      "space": "Queen Bed Headboard",
+      "anchorIn": "60 in",
+      "anchorCm": "152 cm",
+      "targetIn": "36–45 in wide",
+      "targetCm": "91–114 cm wide",
+      "hangRule": "Bottom edge 8–10 in (20–25 cm) above top of headboard",
+      "recommendedSizes": "40×20\" panoramic, 36×36\" square, or 40×32\" landscape",
+      "exampleSkus": [
+        "PA-F06",
+        "PA-A03",
+        "PA-L02"
+      ]
+    },
+    {
+      "space": "King Bed Headboard (Hotel Standard)",
+      "anchorIn": "76–80 in",
+      "anchorCm": "193–203 cm",
+      "targetIn": "46–60 in wide",
+      "targetCm": "117–152 cm wide",
+      "hangRule": "Bottom edge 8–10 in (20–25 cm) above headboard",
+      "recommendedSizes": "48×24\" custom panoramic, 60×30\" standard panoramic, or 2× 24×36\" pair (50\" incl. 2\" gap)",
+      "exampleSkus": [
+        "PA-F06",
+        "PA-L08",
+        "PA-A02"
+      ]
+    },
+    {
+      "space": "Dining Credenza / Console Table",
+      "anchorIn": "72 in",
+      "anchorCm": "183 cm",
+      "targetIn": "43–54 in wide",
+      "targetCm": "109–137 cm wide",
+      "hangRule": "Bottom edge 6–8 in (15–20 cm) above console surface",
+      "recommendedSizes": "48×24\" panoramic, 48×36\" landscape, or 2× 20×40\" vertical pair (43\" incl. 3\" gap)",
+      "exampleSkus": [
+        "PA-A06",
+        "PA-F03",
+        "PA-L06"
+      ]
+    },
+    {
+      "space": "Hotel Corridor End-Wall / Foyer Column",
+      "anchorIn": "40–60 in wall",
+      "anchorCm": "102–152 cm wall",
+      "targetIn": "24–45 in wide (tall)",
+      "targetCm": "61–114 cm wide (tall)",
+      "hangRule": "Center artwork at universal eye level: 57–60 in (145–152 cm) from floor",
+      "recommendedSizes": "24×48\" or 29×58\" slim vertical; 28×40\" or 36×54\" portrait",
+      "exampleSkus": [
+        "PA-A08",
+        "PA-F04",
+        "PA-A04"
+      ]
+    }
+  ],
+  "environmentMountingMatrix": [
+    {
+      "scenario": "Retail Art Gallery / Home Staging",
+      "recommendedMount": "Gallery-Wrapped Stretched Canvas (Standard)",
+      "freightMode": "LCL / FCL Sea Freight (10+ pcs); Air Courier (1–2 samples)",
+      "deepReliefSafe": "Yes — safe for all 24 SKUs",
+      "specNote": "Painted edges + rear metal hangers installed; ready for immediate floor display without outer framing cost."
+    },
+    {
+      "scenario": "Custom Frame Shop / Local Stretcher",
+      "recommendedMount": "Unstretched Rolled Canvas in Heavy-Duty Tube",
+      "freightMode": "International Air Courier (cuts volumetric weight on wide pieces)",
+      "deepReliefSafe": "Partial — avoid rolling PA-F04 & PA-A08",
+      "specNote": "Confirm extra painted wrap margin to match your shop's stretcher bar depth (typically 1.25\"–1.5\" industry standard)."
+    },
+    {
+      "scenario": "Coastal Resort / Humid Hotel Corridor",
+      "recommendedMount": "Gallery Wrap on Kiln-Dried Solid Wood Bars (+ Optional Float Frame)",
+      "freightMode": "LCL / FCL Sea Consolidation (FOB Shenzhen / Shanghai)",
+      "deepReliefSafe": "Yes — cured impasto with matte-satin surface avoids glass glare",
+      "specNote": "Avoid unventilated steam zones directly above showers; specify commercial security hardware in brief if required."
+    },
+    {
+      "scenario": "Interior Design Feature / Luxury Suite",
+      "recommendedMount": "Optional Slim Outer Float Frame (Black, Champagne, or Natural Oak)",
+      "freightMode": "LCL / FCL Sea Freight or Reinforced Air Carton",
+      "deepReliefSafe": "Yes — rigid outer perimeter adds transit edge protection",
+      "specNote": "Outer float frames are quoted separately by size; rabbet depth matches stretched canvas thickness."
+    },
+    {
+      "scenario": "Paid Pre-Order Sample Evaluation (1–2 pcs)",
+      "recommendedMount": "Gallery-Wrapped Stretched (same finish as bulk order)",
+      "freightMode": "Direct International Air Courier",
+      "deepReliefSafe": "Yes — lets buyer verify real brushwork, bar tension & weight",
+      "specNote": "1–2 paid samples available at sample pricing plus air freight; natural daylight QC photos sent before dispatch."
+    }
+  ]
+}
