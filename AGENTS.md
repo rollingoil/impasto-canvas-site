@@ -19,8 +19,7 @@
 1. **严禁跨品牌串台**：绝不混入喷墨站（`PUHUA INKJET` / `puhuainkjet.com` / `trade@puhuainkjet.com`）的任何文案、邮箱、账号、频道或资产。
 2. **严禁触碰外贸中枢**：绝不读写 `/Users/jayce/外贸 V2/` 或 `~/.config/ultra-maximizer/`。
 3. **本仓库只管网站、SEO/GEO 与外链台账**：
-   - 油画宣传片制作、素材与渲染已独立迁至 `/Users/jayce/impasto-canvas-social/`；
-   - 历史遗留的本地 `video-demo/` 仅作只读冷备留存（已在 `.gitignore` 中排除），严禁将大体积音视频资产提交进本官网 Git 仓库。
+   - 油画宣传片制作、素材与渲染已独立迁至 `/Users/jayce/impasto-canvas-social/`，严禁将大体积音视频资产提交进本官网 Git 仓库。
 
 ## 3. 必读文档与高频命令
 

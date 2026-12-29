@@ -7,7 +7,7 @@
 
 ## 一、当前已就绪状态
 - **官方独立站**：`https://impastocanvas.com` 已上线（Cloudflare Worker `impasto-canvas`，37 个规范页 + 404），含多页 B2B 架构、24 幅画详情页、免费墙面尺寸换算工具、CC-BY-4.0 数据集、Turnstile + Cloudflare Email Sending + KV 留底；`npm run check` 为发布门禁。
-- **油画视频生产已解耦独立**：原 `video-demo/` 资产与模板已独立迁移至 `/Users/jayce/impasto-canvas-social/` 并通过双画幅隔离重渲验收（0 FAIL）；旧 `video-demo/` 暂保留为本机只读冷备（已在 `.gitignore` 中排除）。
+- **油画视频生产已解耦独立**：原 `video-demo/` 资产与模板已独立迁移至 `/Users/jayce/impasto-canvas-social/` 并通过双画幅隔离重渲验收（0 FAIL），旧冷备目录已清理，本仓恢复轻量纯净官网结构。
 - **站外实体与外链台账**：`docs/offsite-links-ledger.csv` 已建档，`hospitalitydesignmarketplace.com` 已 `LIVE`（Dot 提交），YouTube / Pinterest / Facebook / Instagram / LinkedIn / Behance 处于首批待上线状态。
 
 ## 二、下一步待办（按优先级）
