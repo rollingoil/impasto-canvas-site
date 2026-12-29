@@ -367,6 +367,17 @@ for (const a of artworks) {
 for (const s of business.standardSizes) {
   assert(homeHtml.includes(`data-preview-size="${s.key}"`), `Homepage raw HTML missing standard size ${s.key}`);
 }
+if (business.pinterestDomainVerify) {
+  assert(
+    homeHtml.includes(`<meta name="p:domain_verify" content="${business.pinterestDomainVerify}" />`),
+    "Homepage missing Pinterest domain verification meta tag"
+  );
+}
+if (Array.isArray(business.sameAs) && business.sameAs.length > 0) {
+  for (const profileUrl of business.sameAs) {
+    assert(homeHtml.includes(`"${profileUrl}"`), `Homepage Organization JSON-LD missing sameAs URL: ${profileUrl}`);
+  }
+}
 
 // 4. Verify sitemap.xml exact 1:1 unique match
 const sitemapXml = fs.readFileSync(path.join(PUBLIC_DIR, "sitemap.xml"), "utf8");

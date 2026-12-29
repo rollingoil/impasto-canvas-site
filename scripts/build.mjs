@@ -276,7 +276,7 @@ function renderHead({
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${esc(title)}</title>
-  <meta name="description" content="${esc(description)}" />
+  <meta name="description" content="${esc(description)}" />${business.pinterestDomainVerify ? `\n  <meta name="p:domain_verify" content="${esc(business.pinterestDomainVerify)}" />` : ""}
   ${noindex ? '<meta name="robots" content="noindex, follow" />' : `<link rel="canonical" href="${esc(canonical)}" />`}
   <link rel="icon" href="/favicon.ico" sizes="32x32" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

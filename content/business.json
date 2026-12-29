@@ -7,7 +7,12 @@
   "analytics": {
     "ga4MeasurementId": "G-KQSNT5VCWV"
   },
-  "sameAs": [],
+  "pinterestDomainVerify": "9ff5466c8cdeb243b9381494b3e1328b",
+  "sameAs": [
+    "https://www.youtube.com/@ImpastoCanvas",
+    "https://www.facebook.com/impastocanvas/",
+    "https://www.pinterest.com/impastocanvas/"
+  ],
   "contact": {
     "publicEmail": "trade@impastocanvas.com",
     "whatsappNumber": "8613652667352",
