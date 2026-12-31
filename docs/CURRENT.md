@@ -6,15 +6,17 @@
 ---
 
 ## 一、当前已就绪状态
-- **官方独立站**：`https://impastocanvas.com` 已上线（Cloudflare Worker `impasto-canvas`，37 个规范页 + 404），含多页 B2B 架构、24 幅画详情页、免费墙面尺寸换算工具、CC-BY-4.0 数据集、Turnstile + Cloudflare Email Sending + KV 留底；`npm run check` 为发布门禁。
-- **油画视频生产已解耦独立**：原 `video-demo/` 资产与模板已独立迁移至 `/Users/jayce/impasto-canvas-social/` 并通过双画幅隔离重渲验收（0 FAIL），旧冷备目录已清理，本仓恢复轻量纯净官网结构。
-- **站外实体与外链台账（5 个已 `LIVE`）**：`docs/offsite-links-ledger.csv` 已同步——`hospitalitydesignmarketplace.com`（Dot 提交）、YouTube（`@ImpastoCanvas`，4 条公开视频）、Pinterest Business（`/impastocanvas/`，域名已通过 `p:domain_verify` 认领，4 画板 27 Pin）、Facebook Business Page（`/impastocanvas/`，4 条 B2B 图文贴）、Behance（`/impastocanvas`，3 组系列作品集覆盖全套 24 幅画）均已 `LIVE`；四大官方社媒/作品集实体已写入 `content/business.json -> sameAs`。Instagram 为 `SUBMITTED`（验证审核中，切勿重复建号），LinkedIn / Houzz / Archiproducts 为 `TODO`。
+- **官方独立站（41 规范页 + 404 已上线）**：`https://impastocanvas.com`（Cloudflare Worker `impasto-canvas`，Version `f5c94246-a2cc-488d-8265-a19836bc5d21`），含首页、3 系列页、3 行业买家页、Wholesale FAQ（20 问）、**8 篇高意图采购决策指南**（已补齐 HS 9701 关税与落地成本、画廊 MOQ 10 混款选品、室内设计师定制配色与连画改构、沿海酒店防潮防眩光与安全挂钩 4 篇新指南）、免费 60%–75% 墙面尺寸计算工具 + CC-BY-4.0 数据集、24 幅画详情页。`npm run check` 为发布门禁。
+- **视频回嵌与 `VideoObject` 闭环**：首页（2 条）、`/trade/hospitality-art/`（`iK8MzyYe9Ho`）与 `/guides/impasto-vs-giclee-gel-overprint/`（`1T1OOujCn7o`）已嵌入隐私增强点击加载 YouTube façade（本地 1280×720 WebP 封面、初始零 `<iframe>` 零第三方 Cookie）及规范 `VideoObject` JSON-LD。
+- **301 收口与强推收录**：基于 Cloudflare Workers Observability 7 天实测 404 日志，已确认绝大部分 404 为 WordPress/env 扫描器探针（保持真 404），并将观察到的 2019–2020 老站有效路径（`/category/paintings/*`、`/cityscape/*`、`/greenery/`、`/sunny-day`、`/coming-back-home/`、`/boat/`、`/contact`、`/shop/` 等）及 `http://www.` 统一收口为单跳 301（Cloudflare Dynamic Redirect 守护静态资源与 `/api/*` + Worker 处理 HTML 规范化）。最新全站 41 页已一次性推送 IndexNow 双端点与 Bing Webmaster API `SubmitUrlBatch`（均 HTTP 200，Bing 剩余月额度 `59/100`）。
+- **GSC / GA4 基线（2026-12-31 实测）**：GSC `sc-domain:impastocanvas.com` 已收录 9 页（含首页、3 系列、3 行业页、FAQ、1 作品页），已出现首批美国自然展示（21 次展示 / 1 次点击），无安全/人工处罚，23 个作品页处于「已发现未索引」；GA4 `G-KQSNT5VCWV` 近 28 天 58 名访客（美国 37 人）、70 浏览，Facebook 与外链目录已开始产生真实互动与 `sku_copy`/`file_download` 事件。
+- **站外实体与外链台账（5 个已 `LIVE`）**：`docs/offsite-links-ledger.csv` 已同步——`hospitalitydesignmarketplace.com`（Dot 提交）、YouTube（`@ImpastoCanvas`，4 条公开视频）、Pinterest Business（`/impastocanvas/`，已认领域名，4 画板 27 Pin）、Facebook Business Page（`/impastocanvas/`，4 贴）、Behance（`/impastocanvas`，3 组作品集覆盖全套 24 幅画）均已 `LIVE`；4 大官方社媒/作品集实体已写入 `Organization.sameAs`。
 
-## 二、下一步待办（按优先级）
-1. **配合东莞画室实拍补齐与工艺视频回嵌**：待 `/Users/jayce/impasto-canvas-social/` 按 `docs/studio_shotlist.md` 补齐 S01–S10 实拍并发布工艺证明片后，在官网对应页面按需嵌入已公开 YouTube 工艺视频 `VideoObject`。
-2. **补齐剩余官方实体（`jayce_main`）**：待 Instagram 验证通过后发布已备好的 4 条首批内容并追加至 `sameAs`；LinkedIn 按黄榜规矩先在固定网络攒 10–15 位真实行业好友再建公司页。
-3. **持续推进设计/酒店目录外链（`dot`）**：按 `docs/dot-social-and-backlink-sop.md` 推进 Houzz、Archiproducts 等目录并补齐 `hospitalitydesignmarketplace.com` 精确 `live_url`。
+## 二、仅剩外部阻塞与下一步待办
+1. **东莞画室真机实拍（待提供 S01–S10 手机素材）**：素材落盘 `/Users/jayce/impasto-canvas-social/assets/studio/` 后，制作首条工艺证明实拍成片并同步升级官网 `VideoObject` 工艺视频。
+2. **Instagram 官方号（`SUBMITTED` 审核中，切勿重复建号）**：待平台验证通过后，立即启用 scratch 目录已备好的 4 条首批物料（1 条 Reel + 3 组无裁切多图）发布并补入 `sameAs`。
+3. **LinkedIn 公司页（黄榜防封规则）**：个人号先在固定网络手动累积 10–15 位真实行业好友，再建公司页并补入 `sameAs`。
+4. **站外设计/酒店目录外链（`dot`）**：按 `docs/dot-social-and-backlink-sop.md` 推进 Houzz、Archiproducts 并补齐 `hospitalitydesignmarketplace.com` 精确 `live_url`。
 
 ## 三、跨会话勿忘硬要求
-- 公开邮箱唯一使用 `trade@impastocanvas.com`，绝不暴露内部转发邮箱或混入喷墨信息。
-- 严禁将大体积音视频资产提交进本官网 Git 仓库。
+- 公开邮箱唯一使用 `trade@impastocanvas.com`，绝不暴露内部转发邮箱或混入喷墨信息；严禁将大体积音视频资产提交进本官网 Git 仓库。
