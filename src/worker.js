@@ -52,6 +52,10 @@ const KNOWN_CANONICAL_PATHS = new Set([
   "/guides/stretched-canvas-vs-rolled-tube-shipping/",
   "/guides/hotel-wall-art-sizing-ffe-guide/",
   "/guides/wholesale-batch-qc-color-consistency/",
+  "/guides/hand-painted-oil-painting-hs-9701-duty-freight-guide/",
+  "/guides/gallery-opening-assortment-moq-10-guide/",
+  "/guides/custom-color-matching-diptych-recomposition/",
+  "/guides/coastal-hotel-wall-art-humidity-glare-hardware/",
   "/tools/wall-art-sizing-packing-reference/",
   "/artworks/pa-a01-spectrum-mosaic/",
   "/artworks/pa-a02-blue-current/",
@@ -91,7 +95,8 @@ const EXACT_CONTENT_TYPES = {
   [`/${INDEXNOW_KEY}.txt`]: "text/plain; charset=utf-8",
 };
 
-// Structural legacy URLs still tracked in Bing/external backlinks -> single-hop 301 to current canonical targets
+// Structural & observed 2019–2020 WordPress legacy URLs -> single-hop 301 to current canonical targets
+// Scanner probes (/wp-login.php, /*.php, /*/feed/, /.env, /wp-includes/*) intentionally remain hard 404.
 const LEGACY_REDIRECTS = {
   "/all-paintings": "/",
   "/all-paintings/": "/",
@@ -99,9 +104,46 @@ const LEGACY_REDIRECTS = {
   "/home/": "/",
   "/about": "/",
   "/about/": "/",
+  "/about-us": "/#studio",
+  "/about-us/": "/#studio",
   "/get-in-touch": "/#inquiry",
   "/get-in-touch/": "/#inquiry",
+  "/contact": "/#inquiry",
+  "/contact/": "/#inquiry",
+  "/contact-us": "/#inquiry",
+  "/contact-us/": "/#inquiry",
+  "/shop": "/#archive",
+  "/shop/": "/#archive",
+  "/paintings": "/#archive",
+  "/paintings/": "/#archive",
+  "/gallery": "/#archive",
+  "/gallery/": "/#archive",
+  "/collections": "/#series",
+  "/collections/": "/#series",
+  "/faq": "/wholesale-faq/",
+  "/faq/": "/wholesale-faq/",
+  "/category/paintings": "/#archive",
+  "/category/paintings/": "/#archive",
+  "/cityscape": "/collections/landscape-city-paintings/",
+  "/cityscape/": "/collections/landscape-city-paintings/",
+  "/cityscape-2": "/collections/landscape-city-paintings/",
+  "/cityscape-2/": "/collections/landscape-city-paintings/",
+  "/sunny-day": "/collections/landscape-city-paintings/",
+  "/sunny-day/": "/collections/landscape-city-paintings/",
+  "/coming-back-home": "/collections/landscape-city-paintings/",
+  "/coming-back-home/": "/collections/landscape-city-paintings/",
+  "/boat": "/collections/landscape-city-paintings/",
+  "/boat/": "/collections/landscape-city-paintings/",
+  "/greenery": "/collections/floral-botanical-paintings/",
+  "/greenery/": "/collections/floral-botanical-paintings/",
 };
+
+function resolveLegacyRedirect(pathname) {
+  const lower = pathname.toLowerCase();
+  if (LEGACY_REDIRECTS[lower]) return LEGACY_REDIRECTS[lower];
+  if (/^\/category\/paintings\/page\/\d+\/?$/.test(lower)) return "/#archive";
+  return null;
+}
 
 function jsonResp(body, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -720,7 +762,15 @@ export default {
     let canonicalPath = url.pathname;
     let needsRedirect = false;
 
-    const legacyTarget = LEGACY_REDIRECTS[canonicalPath.toLowerCase()];
+    if (canonicalPath === "/index.html") {
+      canonicalPath = "/";
+      needsRedirect = true;
+    } else if (canonicalPath.endsWith("/index.html")) {
+      canonicalPath = canonicalPath.slice(0, -"/index.html".length) + "/";
+      needsRedirect = true;
+    }
+
+    const legacyTarget = resolveLegacyRedirect(canonicalPath);
     if (legacyTarget) {
       const [targetPath, targetHash] = legacyTarget.split("#");
       const hashPart = targetHash ? `#${targetHash}` : "";
@@ -737,18 +787,18 @@ export default {
       needsRedirect = true;
     }
 
-    if (canonicalPath === "/index.html") {
-      canonicalPath = "/";
-      needsRedirect = true;
-    } else if (canonicalPath.endsWith("/index.html")) {
-      canonicalPath = canonicalPath.slice(0, -"/index.html".length) + "/";
-      needsRedirect = true;
-    } else if (!canonicalPath.endsWith("/") && !hasFileExtension(canonicalPath) && env.ASSETS) {
+    if (!needsRedirect && !canonicalPath.endsWith("/") && !hasFileExtension(canonicalPath) && env.ASSETS) {
       const probeUrl = new URL(`${canonicalPath}/index.html`, url.origin);
       const probe = await env.ASSETS.fetch(new Request(probeUrl, { method: "HEAD" }));
       if (probe.ok) {
         canonicalPath = `${canonicalPath}/`;
         needsRedirect = true;
+      }
+    } else if (needsRedirect && !canonicalPath.endsWith("/") && !hasFileExtension(canonicalPath) && env.ASSETS) {
+      const probeUrl = new URL(`${canonicalPath}/index.html`, url.origin);
+      const probe = await env.ASSETS.fetch(new Request(probeUrl, { method: "HEAD" }));
+      if (probe.ok) {
+        canonicalPath = `${canonicalPath}/`;
       }
     }
 

@@ -112,7 +112,7 @@
   captureSessionAttribution();
 
   const SAFE_SAME_ORIGIN_PATH_RE =
-    /^\/($|wholesale-faq\/$|tools\/wall-art-sizing-packing-reference\/$|guides\/(impasto-vs-giclee-gel-overprint|stretched-canvas-vs-rolled-tube-shipping|hotel-wall-art-sizing-ffe-guide|wholesale-batch-qc-color-consistency)\/$|collections\/(abstract-textured-paintings|floral-botanical-paintings|landscape-city-paintings)\/$|trade\/(galleries-frame-shops|interior-designers|hospitality-art)\/$|artworks\/pa-[afl]0[1-8]-[a-z-]+\/$)/;
+    /^\/($|wholesale-faq\/$|tools\/wall-art-sizing-packing-reference\/$|guides\/(impasto-vs-giclee-gel-overprint|stretched-canvas-vs-rolled-tube-shipping|hotel-wall-art-sizing-ffe-guide|wholesale-batch-qc-color-consistency|hand-painted-oil-painting-hs-9701-duty-freight-guide|gallery-opening-assortment-moq-10-guide|custom-color-matching-diptych-recomposition|coastal-hotel-wall-art-humidity-glare-hardware)\/$|collections\/(abstract-textured-paintings|floral-botanical-paintings|landscape-city-paintings)\/$|trade\/(galleries-frame-shops|interior-designers|hospitality-art)\/$|artworks\/pa-[afl]0[1-8]-[a-z-]+\/$)/;
 
   function cleanReferrerUrl() {
     try {
@@ -1226,6 +1226,35 @@
 
   // Global Delegated Clicks
   document.addEventListener("click", (e) => {
+    // Click-to-play privacy-enhanced YouTube façade (zero third-party requests until user clicks)
+    const ytBtn = e.target.closest("[data-yt-embed]");
+    if (ytBtn) {
+      const vid = ytBtn.dataset.ytEmbed || ytBtn.getAttribute("data-yt-embed") || "";
+      if (/^[A-Za-z0-9_-]{11}$/.test(vid)) {
+        const stage = ytBtn.closest(".video-stage");
+        const title = ytBtn.dataset.ytTitle || ytBtn.getAttribute("data-yt-title") || "Impasto Canvas studio video";
+        const placement = ytBtn.dataset.ytPlacement || ytBtn.getAttribute("data-yt-placement") || "embed";
+        if (stage) {
+          const iframe = document.createElement("iframe");
+          iframe.className = "video-iframe";
+          iframe.src = `https://www.youtube-nocookie.com/embed/${vid}?autoplay=1&rel=0`;
+          iframe.title = title;
+          iframe.setAttribute("frameborder", "0");
+          iframe.setAttribute(
+            "allow",
+            "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          );
+          iframe.setAttribute("allowfullscreen", "");
+          iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+          stage.innerHTML = "";
+          stage.classList.add("is-playing");
+          stage.appendChild(iframe);
+          trackEvent("video_embed_load", { video_id: vid, placement });
+        }
+      }
+      return;
+    }
+
     // Track outbound WhatsApp & Trade Email clicks (zero PII, accurate SKU attribution)
     const waLink = e.target.closest('a[href*="wa.me"]');
     if (waLink) {

@@ -17,6 +17,8 @@ const guidesData = JSON.parse(fs.readFileSync(path.join(CONTENT_DIR, "guides.jso
 const guides = guidesData.guides;
 const refTool = guidesData.referenceTool;
 const guideById = new Map(guides.map((g) => [g.id, g]));
+const studioVideos = business.studioVideos || [];
+const videoById = new Map(studioVideos.map((v) => [v.id, v]));
 
 const SITE_URL = business.siteUrl.replace(/\/$/, "");
 const INDEXNOW_KEY = String(business.indexNowKey || "").trim();
@@ -234,12 +236,87 @@ function faqNode(pageCanonical, faqItems) {
   };
 }
 
+function videoObjectNode(pageCanonical, v) {
+  return {
+    "@type": "VideoObject",
+    "@id": `${pageCanonical}#video-${v.id}`,
+    name: v.title,
+    description: v.description,
+    url: `https://www.youtube.com/watch?v=${v.id}`,
+    thumbnailUrl: [absUrl(v.poster), `https://i.ytimg.com/vi/${v.id}/maxresdefault.jpg`],
+    uploadDate: v.uploadDate,
+    duration: v.duration,
+    embedUrl: `https://www.youtube-nocookie.com/embed/${v.id}`,
+    inLanguage: "en",
+    isFamilyFriendly: true,
+    publisher: { "@id": `${SITE_URL}/#organization` },
+  };
+}
+
+function renderVideoCard(v, placement) {
+  const watchUrl = `https://www.youtube.com/watch?v=${v.id}`;
+  const chaptersHtml = (v.chapters || [])
+    .map((ch) => `                <li>${esc(ch)}</li>`)
+    .join("\n");
+  return `            <article class="video-card" data-video-id="${esc(v.id)}">
+              <div class="video-stage">
+                <button class="video-poster-btn" type="button" data-yt-embed="${esc(v.id)}" data-yt-title="${esc(v.title)}" data-yt-placement="${esc(placement)}" aria-label="Play studio video: ${esc(v.title)}">
+                  <img src="${esc(imgUrl(v.poster))}" alt="${esc(v.posterAlt)}" width="${v.posterWidth}" height="${v.posterHeight}" loading="lazy" decoding="async" />
+                  <span class="video-play-badge" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
+                    <span>Play Film</span>
+                  </span>
+                  <span class="video-duration-pill">${esc(v.durationDisplay)}</span>
+                </button>
+              </div>
+              <div class="video-meta">
+                <div class="video-eyebrow">${esc(v.eyebrow)}</div>
+                <h3 class="video-title">${esc(v.shortTitle)}</h3>
+                <p class="video-desc">${esc(v.description)}</p>
+                <ul class="video-chapters">
+${chaptersHtml}
+                </ul>
+                <div class="video-foot">
+                  <a class="link-rule" href="${esc(watchUrl)}" target="_blank" rel="noopener noreferrer">Watch on YouTube (${esc(v.durationDisplay)}) &rarr;</a>
+                  <span class="video-privacy-note">Loads only on click · Privacy-enhanced</span>
+                </div>
+              </div>
+            </article>`;
+}
+
+function renderVideoShowcaseSection({
+  videos,
+  chapterTag,
+  headingHtml,
+  introCopy,
+  placement,
+  sectionId = "studio-film",
+}) {
+  const validVideos = (videos || []).filter(Boolean);
+  if (validVideos.length === 0) return "";
+  const gridCls = validVideos.length > 1 ? "video-grid-2" : "video-grid-1";
+  return `    <section class="chapter video-showcase-band grain-surface theme-dark" id="${esc(sectionId)}">
+      <div class="container">
+        <div class="chapter-header">
+          <div>
+            <div class="chapter-tag">${esc(chapterTag)}</div>
+            <h2 class="chapter-title">${headingHtml}</h2>
+          </div>
+          <p class="chapter-note">${esc(introCopy)}</p>
+        </div>
+        <div class="${gridCls}">
+${validVideos.map((v) => renderVideoCard(v, placement)).join("\n")}
+        </div>
+      </div>
+    </section>`;
+}
+
 function renderAnalyticsBootstrap(canonicalPath, disableAnalytics = false) {
   if (!GA4_ID || disableAnalytics) return "";
   const safeId = GA4_ID.replace(/[^A-Za-z0-9_-]/g, "");
   const safePath = JSON.stringify(canonicalPath || "/");
   const safePathReSrc = JSON.stringify(
-    "^/($|wholesale-faq/$|tools/wall-art-sizing-packing-reference/$|guides/(impasto-vs-giclee-gel-overprint|stretched-canvas-vs-rolled-tube-shipping|hotel-wall-art-sizing-ffe-guide|wholesale-batch-qc-color-consistency)/$|collections/(abstract-textured-paintings|floral-botanical-paintings|landscape-city-paintings)/$|trade/(galleries-frame-shops|interior-designers|hospitality-art)/$|artworks/pa-[afl]0[1-8]-[a-z-]+/$)"
+    "^/($|wholesale-faq/$|tools/wall-art-sizing-packing-reference/$|guides/(impasto-vs-giclee-gel-overprint|stretched-canvas-vs-rolled-tube-shipping|hotel-wall-art-sizing-ffe-guide|wholesale-batch-qc-color-consistency|hand-painted-oil-painting-hs-9701-duty-freight-guide|gallery-opening-assortment-moq-10-guide|custom-color-matching-diptych-recomposition|coastal-hotel-wall-art-humidity-glare-hardware)/$|collections/(abstract-textured-paintings|floral-botanical-paintings|landscape-city-paintings)/$|trade/(galleries-frame-shops|interior-designers|hospitality-art)/$|artworks/pa-[afl]0[1-8]-[a-z-]+/$)"
   );
   return `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',region:['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IS','IE','IT','LV','LI','LT','LU','MT','NL','NO','PL','PT','RO','SK','SI','ES','SE','GB','CH'],wait_for_update:500});gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});try{var c=localStorage.getItem('impasto_consent_v1');if(c==='granted'||c==='denied'){gtag('consent','update',{analytics_storage:c,ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});}}catch(e){}var cp=${safePath};var cr='';try{if(document.referrer){var ru=new URL(document.referrer);if(ru.protocol==='https:'||ru.protocol==='http:'){var rp=ru.pathname;if(ru.hostname===location.hostname&&!new RegExp(${safePathReSrc}).test(rp)){rp='/';}cr=ru.origin+rp;}}}catch(e){}gtag('js',new Date());gtag('config','${safeId}',{anonymize_ip:true,page_location:location.origin+cp,page_path:cp,page_referrer:cr});</script>`;
 }
@@ -337,28 +414,14 @@ function renderHeader(activePath = "/") {
   const guideLinks = guides
     .map((g) => {
       const activeCls = activePath === g.url ? ' class="is-active"' : "";
-      const shortLabel =
-        g.id === "impasto-vs-giclee"
-          ? "Impasto vs. Giclée Guide"
-          : g.id === "stretched-vs-rolled"
-            ? "Stretched vs. Rolled Shipping"
-            : g.id === "hotel-ffe-sizing"
-              ? "Hotel FF&E Sizing Guide"
-              : "Batch QC & Colour Control";
+      const shortLabel = g.navLabel || g.h1;
       return `<a href="${esc(g.url)}"${activeCls}>${esc(shortLabel)}</a>`;
     })
     .join("\n            ");
 
   const mobileGuideLinks = guides
     .map((g) => {
-      const shortLabel =
-        g.id === "impasto-vs-giclee"
-          ? "Impasto vs. Giclée Guide"
-          : g.id === "stretched-vs-rolled"
-            ? "Stretched vs. Rolled Shipping"
-            : g.id === "hotel-ffe-sizing"
-              ? "Hotel FF&E Sizing Guide"
-              : "Batch QC & Colour Control";
+      const shortLabel = g.navLabel || g.h1;
       return `<a href="${esc(g.url)}">${esc(shortLabel)}</a>`;
     })
     .join("\n          ");
@@ -1019,6 +1082,7 @@ function buildHomePage() {
     "Family-run studio in Guangdong, China supplying hand-painted heavy-impasto oil and acrylic canvases on gallery-wrapped solid wood bars. MOQ 10 assorted, 1–2 paid samples, FOB Shenzhen/Shanghai.";
   const canonical = `${SITE_URL}/`;
 
+  const homeVideos = [videoById.get("1T1OOujCn7o"), videoById.get("iK8MzyYe9Ho")].filter(Boolean);
   const graph = [
     orgNode(),
     websiteNode(),
@@ -1037,6 +1101,7 @@ function buildHomePage() {
         url: absUrl(c.url),
       })),
     },
+    ...homeVideos.map((v) => videoObjectNode(canonical, v)),
   ];
 
   const plinthSkuLabels = {
@@ -1353,6 +1418,19 @@ ${guides
             </div>
           </div>
         </div>
+
+        <div class="studio-films-block" id="studio-films">
+          <div class="studio-films-head">
+            <div>
+              <div class="chapter-tag">Studio Films · YouTube @ImpastoCanvas</div>
+              <h3 class="studio-films-title">Watch Impasto Relief &amp; <em>Interior Scale.</em></h3>
+            </div>
+            <p class="studio-films-note">Click either preview frame to load the privacy-enhanced 16:9 YouTube film directly, or watch full screen on our channel.</p>
+          </div>
+          <div class="video-grid-2">
+${homeVideos.map((v) => renderVideoCard(v, "homepage")).join("\n")}
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1644,6 +1722,7 @@ function buildTradePages() {
     const recWorks = tp.recommendedSkus.map((sku) => artworkBySku.get(sku)).filter(Boolean);
     const otherTrade = pages.trade.filter((x) => x.id !== tp.id);
 
+    const tpVideo = tp.id === "hospitality" ? videoById.get("iK8MzyYe9Ho") : null;
     const graph = [
       orgNode(),
       websiteNode(),
@@ -1671,6 +1750,7 @@ function buildTradePages() {
         { name: tp.eyebrow.replace(/^For /, ""), url: canonical },
       ]),
       faqNode(canonical, tp.faqs),
+      ...(tpVideo ? [videoObjectNode(canonical, tpVideo)] : []),
     ];
 
     const scheduleHtml = tp.sampleSchedule
@@ -1793,6 +1873,15 @@ ${tp.sections
 ${scheduleHtml}
       </div>
     </section>
+
+${tpVideo ? renderVideoShowcaseSection({
+  videos: [tpVideo],
+  chapterTag: "Hospitality Styling Film",
+  headingHtml: "See Impasto Scale in <em>Suites &amp; Lounges.</em>",
+  introCopy: "Preview how raised palette-knife brushwork and optional champagne float frames carry warm hotel lighting without glass reflection.",
+  placement: "trade_hospitality",
+  sectionId: "hospitality-film",
+}) : ""}
 
     <section class="chapter archive-section grain-surface theme-linen">
       <div class="container">
@@ -2326,6 +2415,7 @@ function buildGuidePages() {
     const recWorks = (g.recommendedSkus || []).map((sku) => artworkBySku.get(sku)).filter(Boolean);
     const relatedGuides = (g.relatedGuides || []).map((id) => guideById.get(id)).filter(Boolean);
 
+    const guideVideo = g.id === "impasto-vs-giclee" ? videoById.get("1T1OOujCn7o") : null;
     const graph = [
       orgNode(),
       websiteNode(),
@@ -2353,6 +2443,7 @@ function buildGuidePages() {
         { name: g.h1, url: canonical },
       ]),
       faqNode(canonical, g.faqs),
+      ...(guideVideo ? [videoObjectNode(canonical, guideVideo)] : []),
     ];
 
     const tableHtml = g.comparisonTable
@@ -2440,6 +2531,15 @@ ${g.sections
         </div>
       </div>
     </section>
+
+${guideVideo ? renderVideoShowcaseSection({
+  videos: [guideVideo],
+  chapterTag: "Surface Relief Film Proof",
+  headingHtml: "Inspect Real Palette-Knife <em>Texture in Motion.</em>",
+  introCopy: "Watch angled raking light move across sculpted oil and acrylic impasto ridges on PA-F06, PA-A03, and PA-F04 before ordering paid samples.",
+  placement: "guide_impasto_vs_giclee",
+  sectionId: "texture-proof-film",
+}) : ""}
 
     <section class="chapter archive-section grain-surface theme-linen">
       <div class="container">
@@ -2971,7 +3071,7 @@ function buildCatalogJson() {
 }
 
 // ============================================================
-// 8. BUILD sitemap.xml (37 CANONICAL URLS + IMAGE EXTENSIONS)
+// 8. BUILD sitemap.xml (ALL CANONICAL URLS + IMAGE EXTENSIONS)
 // ============================================================
 function buildSitemap() {
   const staticUrls = [
@@ -3094,6 +3194,10 @@ function buildLlmsTxt() {
 
   const sizeList = business.standardSizes.map((s) => `${s.w}x${s.h}"`).join(", ");
 
+  const videoLines = studioVideos
+    .map((v) => `- [${v.title}](https://www.youtube.com/watch?v=${v.id}) (${v.durationDisplay}): ${v.description}`)
+    .join("\n");
+
   const md = `# ${business.siteName}
 
 > ${business.studio.identity} ${business.studio.materials} We supply art galleries, custom frame shops, interior designers, and hospitality projects across ${business.studio.markets.join(", ")}.
@@ -3129,6 +3233,10 @@ ${colLines}
 ## Complete 24-Work Studio Archive
 
 ${artLines}
+
+## Official Studio Films (YouTube @ImpastoCanvas)
+
+${videoLines}
 
 ## Direct Trade Contact
 
@@ -3238,6 +3346,8 @@ buildLlmsTxt();
 buildIndexNowKey();
 buildHeadersFile();
 
+const canonicalPageCount =
+  1 + pages.collections.length + pages.trade.length + 1 + guides.length + 1 + artworks.length;
 console.log(
-  `Built 37 canonical pages + 404.html + CC-BY-4.0 datasets + sitemap.xml + robots.txt + llms.txt + IndexNow + catalog.json (CSS=${CSS_VER}, JS=${JS_VER}, GA4=${GA4_ID || "disabled"})`
+  `Built ${canonicalPageCount} canonical pages + 404.html + CC-BY-4.0 datasets + sitemap.xml + robots.txt + llms.txt + IndexNow + catalog.json (CSS=${CSS_VER}, JS=${JS_VER}, GA4=${GA4_ID || "disabled"})`
 );

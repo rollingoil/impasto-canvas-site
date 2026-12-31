@@ -50,7 +50,7 @@ function webpSize(buf) {
   return null;
 }
 
-// 1. Expected 37 canonical pages (32 core + 4 procurement guides + 1 sizing/packing reference tool)
+// 1. Expected 41 canonical pages (32 core + 8 procurement guides + 1 sizing/packing reference tool)
 const expectedPaths = [
   "/",
   ...pages.collections.map((c) => c.url),
@@ -62,7 +62,28 @@ const expectedPaths = [
 ];
 const expectedPathSet = new Set(expectedPaths);
 
-assert(expectedPaths.length === 37, `Expected 37 canonical pages, got ${expectedPaths.length}`);
+assert(expectedPaths.length === 41, `Expected 41 canonical pages, got ${expectedPaths.length}`);
+
+// Expected YouTube VideoObject + privacy-enhanced click-to-play embeds
+const studioVideos = business.studioVideos || [];
+const videoById = new Map(studioVideos.map((v) => [v.id, v]));
+const EXPECTED_PAGE_VIDEOS = new Map([
+  ["/", ["1T1OOujCn7o", "iK8MzyYe9Ho"]],
+  ["/trade/hospitality-art/", ["iK8MzyYe9Ho"]],
+  ["/guides/impasto-vs-giclee-gel-overprint/", ["1T1OOujCn7o"]],
+]);
+
+for (const v of studioVideos) {
+  const posterDisk = path.join(PUBLIC_DIR, v.poster.replace(/^\//, ""));
+  assert(fs.existsSync(posterDisk), `Missing video poster WebP: ${v.poster}`);
+  if (fs.existsSync(posterDisk)) {
+    const psz = webpSize(fs.readFileSync(posterDisk));
+    assert(
+      psz && psz.w === v.posterWidth && psz.h === v.posterHeight,
+      `Video poster dimension mismatch on ${v.id}: actual ${JSON.stringify(psz)} vs ${v.posterWidth}x${v.posterHeight}`
+    );
+  }
+}
 
 // Check self-hosted fonts
 const expectedFonts = [
@@ -243,10 +264,44 @@ for (const urlPath of expectedPaths) {
           "Dataset schema missing exact CC-BY-4.0 CSV & JSON DataDownload contentUrls"
         );
       }
+      if (EXPECTED_PAGE_VIDEOS.has(urlPath)) {
+        const expectedVids = EXPECTED_PAGE_VIDEOS.get(urlPath);
+        const videoNodes = parsed["@graph"].filter((n) => n["@type"] === "VideoObject");
+        assert(
+          videoNodes.length === expectedVids.length,
+          `Expected ${expectedVids.length} VideoObject node(s) on ${urlPath}, got ${videoNodes.length}`
+        );
+        for (const vid of expectedVids) {
+          const expectedMeta = videoById.get(vid);
+          const vNode = videoNodes.find((n) => n.embedUrl === `https://www.youtube-nocookie.com/embed/${vid}`);
+          assert(Boolean(vNode), `Missing VideoObject for YouTube ID ${vid} on ${urlPath}`);
+          if (vNode && expectedMeta) {
+            assert(vNode.uploadDate === expectedMeta.uploadDate, `VideoObject uploadDate mismatch for ${vid} on ${urlPath}`);
+            assert(vNode.duration === expectedMeta.duration, `VideoObject duration mismatch for ${vid} on ${urlPath}`);
+            assert(vNode.url === `https://www.youtube.com/watch?v=${vid}`, `VideoObject url mismatch for ${vid} on ${urlPath}`);
+            assert(
+              !("contentUrl" in vNode),
+              `VideoObject on ${urlPath} must omit contentUrl for YouTube embeds (watch URLs are HTML pages, not direct media files)`
+            );
+            assert(
+              Array.isArray(vNode.thumbnailUrl) && vNode.thumbnailUrl.includes(`${SITE_URL}${expectedMeta.poster}`),
+              `VideoObject thumbnailUrl missing local poster for ${vid} on ${urlPath}`
+            );
+          }
+          assert(html.includes(`data-yt-embed="${vid}"`), `Missing click-to-play facade button for ${vid} on ${urlPath}`);
+          assert(
+            html.includes(`href="https://www.youtube.com/watch?v=${vid}"`),
+            `Missing no-JS YouTube fallback link for ${vid} on ${urlPath}`
+          );
+        }
+      }
     } catch (err) {
       assert(false, `Invalid JSON-LD on ${urlPath}: ${err.message}`);
     }
   }
+
+  // Zero eager <iframe> across ALL canonical pages (guarantees Lighthouse 100 & zero third-party embed load before click)
+  assert(!/<iframe\b/i.test(html), `Raw HTML on ${urlPath} must NOT contain any eager <iframe>`);
 
   if (urlPath === "/" || urlPath.startsWith("/trade/")) {
     assert(
@@ -322,9 +377,10 @@ for (const urlPath of expectedPaths) {
   }
 }
 
-// Verify 404.html links, fonts, zero GA4 (prevents unknown-path PII tracking), and same-page anchors
+// Verify 404.html links, fonts, zero GA4 (prevents unknown-path PII tracking), zero eager iframes, and same-page anchors
 const html404 = fs.readFileSync(path.join(PUBLIC_DIR, "404.html"), "utf8");
 checkSamePageAnchors(html404, "/404.html");
+assert(!/<iframe\b/i.test(html404), "/404.html must NOT contain any eager <iframe>");
 assert(!/fonts\.googleapis\.com|fonts\.gstatic\.com/i.test(html404), "External Google Fonts remaining on /404.html");
 assert(
   !html404.includes("data-ga4-id=") && !html404.includes("gtag(") && (!GA4_ID || !html404.includes(GA4_ID)),
@@ -336,7 +392,7 @@ for (const m of html404.matchAll(/(?:href|src)="(\/[^"]*)"/g)) {
   assert(fs.existsSync(resolvePublicTarget(target)), `Broken internal reference "${target}" on /404.html`);
 }
 
-// Pure <a href> BFS reachability strictly from "/" across all 32 canonical pages
+// Pure <a href> BFS reachability strictly from "/" across all canonical pages
 const visited = new Map([["/", 0]]);
 const queue = ["/"];
 let maxDepth = 0;
@@ -457,7 +513,7 @@ if (fs.existsSync(faviconIcoPath)) {
   assert(icoMagic === "00000100", `Invalid ICO magic bytes in public/favicon.ico: ${icoMagic}`);
 }
 
-// 6. Verify llms.txt exact Markdown link URL set covers all 32 canonical pages
+// 6. Verify llms.txt exact Markdown link URL set covers all canonical pages
 const llmsTxt = fs.readFileSync(path.join(PUBLIC_DIR, "llms.txt"), "utf8");
 const llmsLinks = new Set([...llmsTxt.matchAll(/\]\((https:\/\/[^)\s]+)\)/g)].map((m) => m[1]));
 for (const expected of expectedAbsSet) {
@@ -606,19 +662,45 @@ async function runWorkerTests() {
     assert(rReg.headers.get("cache-control") === "no-store", "/api/region must return Cache-Control: no-store");
   }
 
-  // Legacy 2019-2023 structural URL 301s (single-hop)
+  // Legacy 2019-2023 structural & WordPress URL 301s (single-hop)
   for (const [legacyUrl, expectedLoc] of [
     ["http://www.impastocanvas.com/all-paintings", "https://impastocanvas.com/"],
     ["https://impastocanvas.com/all-paintings/", "https://impastocanvas.com/"],
     ["https://impastocanvas.com/home", "https://impastocanvas.com/"],
     ["https://impastocanvas.com/about", "https://impastocanvas.com/"],
+    ["https://impastocanvas.com/about-us/", "https://impastocanvas.com/#studio"],
     ["https://impastocanvas.com/get-in-touch?utm_source=bing", "https://impastocanvas.com/?utm_source=bing#inquiry"],
+    ["https://impastocanvas.com/contact", "https://impastocanvas.com/#inquiry"],
+    ["https://impastocanvas.com/contact-us/", "https://impastocanvas.com/#inquiry"],
+    ["https://impastocanvas.com/shop/", "https://impastocanvas.com/#archive"],
+    ["https://impastocanvas.com/paintings", "https://impastocanvas.com/#archive"],
+    ["https://impastocanvas.com/paintings/", "https://impastocanvas.com/#archive"],
+    ["https://impastocanvas.com/gallery", "https://impastocanvas.com/#archive"],
+    ["https://impastocanvas.com/gallery/", "https://impastocanvas.com/#archive"],
+    ["https://impastocanvas.com/collections", "https://impastocanvas.com/#series"],
+    ["https://impastocanvas.com/collections/", "https://impastocanvas.com/#series"],
+    ["https://impastocanvas.com/faq", "https://impastocanvas.com/wholesale-faq/"],
+    ["https://impastocanvas.com/category/paintings/", "https://impastocanvas.com/#archive"],
+    ["https://impastocanvas.com/category/paintings/page/2/", "https://impastocanvas.com/#archive"],
+    ["https://impastocanvas.com/cityscape/", "https://impastocanvas.com/collections/landscape-city-paintings/"],
+    ["http://www.impastocanvas.com/cityscape/index.html?utm_source=bing", "https://impastocanvas.com/collections/landscape-city-paintings/?utm_source=bing"],
+    ["https://impastocanvas.com/cityscape-2", "https://impastocanvas.com/collections/landscape-city-paintings/"],
+    ["https://impastocanvas.com/sunny-day", "https://impastocanvas.com/collections/landscape-city-paintings/"],
+    ["https://impastocanvas.com/coming-back-home/", "https://impastocanvas.com/collections/landscape-city-paintings/"],
+    ["https://impastocanvas.com/boat/", "https://impastocanvas.com/collections/landscape-city-paintings/"],
+    ["https://impastocanvas.com/greenery/", "https://impastocanvas.com/collections/floral-botanical-paintings/"],
   ]) {
     const rLeg = await workerModule.fetch(new Request(legacyUrl), mockEnv);
     assert(
       rLeg.status === 301 && rLeg.headers.get("location") === expectedLoc,
       `Legacy 301 failed for ${legacyUrl}: ${rLeg.status} -> ${rLeg.headers.get("location")}`
     );
+  }
+
+  // WordPress / vulnerability scanner probes MUST remain true 404 (never soft-redirected)
+  for (const scannerPath of ["/wp-login.php", "/wp-includes/wlwmanifest.xml", "/boat/feed/", "/.env", "/docker-compose.yml"]) {
+    const rScan = await workerModule.fetch(new Request(`https://impastocanvas.com${scannerPath}`), mockEnv);
+    assert(rScan.status === 404, `Scanner path ${scannerPath} must return 404, got ${rScan.status}`);
   }
 
   // Single-hop 301s (including HTTP -> HTTPS)
@@ -681,6 +763,10 @@ async function runWorkerTests() {
     "/",
     "/wholesale-faq/",
     "/guides/impasto-vs-giclee-gel-overprint/",
+    "/guides/hand-painted-oil-painting-hs-9701-duty-freight-guide/",
+    "/guides/gallery-opening-assortment-moq-10-guide/",
+    "/guides/custom-color-matching-diptych-recomposition/",
+    "/guides/coastal-hotel-wall-art-humidity-glare-hardware/",
     "/tools/wall-art-sizing-packing-reference/",
     "/artworks/pa-l01-rainy-boulevard/",
     "/llms.txt",
@@ -1223,6 +1309,21 @@ function runClientBehaviorTests() {
   // Card spec toggle button (for testing rolled-mount preservation after Quick Brief apply)
   const cardToggleBtn = makeEl("button", { attrs: { "data-toggle-spec": "PA-A01" } });
 
+  // Privacy-enhanced YouTube lite-embed facade button & stage
+  const ytStage = makeEl("div", { classes: ["video-stage"] });
+  const ytBtn = makeEl("button", {
+    attrs: {
+      "data-yt-embed": "1T1OOujCn7o",
+      "data-yt-title": "Hand-Painted Heavy Impasto Canvas Texture",
+      "data-yt-placement": "homepage",
+    },
+  });
+  ytBtn.closest = (sel) => {
+    if (sel === "[data-yt-embed]") return ytBtn;
+    if (sel === ".video-stage") return ytStage;
+    return null;
+  };
+
   const docListeners = new Map();
   const storageMap = new Map();
   const mockStorage = {
@@ -1346,6 +1447,20 @@ function runClientBehaviorTests() {
   calcWidth.value = "27";
   calcWidth.dispatch("input");
   assert(calcToForm.disabled === true, `27 cm input should be rejected`);
+
+  // Test 5: Privacy-enhanced YouTube click-to-play facade stays unloaded before click, mounts youtube-nocookie iframe on click
+  assert(
+    ytStage.children.length === 0 && !ytStage.classList.contains("is-playing"),
+    "YouTube facade must NOT mount any iframe before user click"
+  );
+  doc.dispatchClick(ytBtn);
+  const mountedIframe = ytStage.children.find((c) => c.tagName === "IFRAME");
+  assert(
+    Boolean(mountedIframe) &&
+      mountedIframe.src === "https://www.youtube-nocookie.com/embed/1T1OOujCn7o?autoplay=1&rel=0" &&
+      ytStage.classList.contains("is-playing"),
+    `YouTube click-to-play facade failed to mount privacy-enhanced iframe: ${JSON.stringify(mountedIframe)}`
+  );
 }
 
 await runWorkerTests();

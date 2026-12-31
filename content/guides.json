@@ -2,6 +2,7 @@
   "guides": [
     {
       "id": "impasto-vs-giclee",
+      "navLabel": "Impasto vs. Giclée Guide",
       "slug": "impasto-vs-giclee-gel-overprint",
       "url": "/guides/impasto-vs-giclee-gel-overprint/",
       "datePublished": "2026-12-29",
@@ -58,10 +59,11 @@
           "a": "Because every canvas is sculpted by hand rather than reproduced by printer. We hold tight consistency on composition, proportion, and colour harmony while letting each painting keep authentic hand-painted character."
         }
       ],
-      "relatedGuides": ["wholesale-batch-qc", "stretched-vs-rolled"]
+      "relatedGuides": ["wholesale-batch-qc", "stretched-vs-rolled", "gallery-moq-10-assortment"]
     },
     {
       "id": "stretched-vs-rolled",
+      "navLabel": "Stretched vs. Rolled Shipping",
       "slug": "stretched-canvas-vs-rolled-tube-shipping",
       "url": "/guides/stretched-canvas-vs-rolled-tube-shipping/",
       "datePublished": "2026-12-29",
@@ -118,10 +120,11 @@
           "a": "No. Standard wholesale tiers cover unframed gallery-wrapped canvas ready to hang. Slim matte black, champagne, and natural oak outer float frames are quoted separately by dimension."
         }
       ],
-      "relatedGuides": ["impasto-vs-giclee", "hotel-ffe-sizing"]
+      "relatedGuides": ["hs-9701-import-duty-freight", "impasto-vs-giclee", "hotel-ffe-sizing"]
     },
     {
       "id": "hotel-ffe-sizing",
+      "navLabel": "Hotel FF&E Sizing Guide",
       "slug": "hotel-wall-art-sizing-ffe-guide",
       "url": "/guides/hotel-wall-art-sizing-ffe-guide/",
       "datePublished": "2026-12-29",
@@ -178,10 +181,11 @@
           "a": "Yes. We agree on phased painter schedules, daylight QC photo checkpoints, and staged FOB Shenzhen or Shanghai shipments in writing before deposit."
         }
       ],
-      "relatedGuides": ["wholesale-batch-qc", "stretched-vs-rolled"]
+      "relatedGuides": ["coastal-hotel-humidity-glare-hardware", "custom-palette-diptych-recomposition", "wholesale-batch-qc"]
     },
     {
       "id": "wholesale-batch-qc",
+      "navLabel": "Batch QC & Colour Control",
       "slug": "wholesale-batch-qc-color-consistency",
       "url": "/guides/wholesale-batch-qc-color-consistency/",
       "datePublished": "2026-12-29",
@@ -238,7 +242,251 @@
           "a": "No. 15 to 25 days refers to typical studio production and curing time (confirmed in writing before deposit). International air courier or ocean freight transit from Shenzhen or Shanghai is quoted separately."
         }
       ],
-      "relatedGuides": ["impasto-vs-giclee", "hotel-ffe-sizing"]
+      "relatedGuides": ["custom-palette-diptych-recomposition", "gallery-moq-10-assortment", "impasto-vs-giclee"]
+    },
+    {
+      "id": "hs-9701-import-duty-freight",
+      "navLabel": "HS 9701 Duty & Landed Freight",
+      "slug": "hand-painted-oil-painting-hs-9701-duty-freight-guide",
+      "url": "/guides/hand-painted-oil-painting-hs-9701-duty-freight-guide/",
+      "datePublished": "2027-01-01",
+      "eyebrow": "Procurement Guide 05 · Customs & Landed Cost",
+      "h1": "Hand-Painted Oil Painting HS 9701 Import Duty & Landed Freight Planning",
+      "seoTitle": "Hand-Painted Oil Painting HS 9701 Duty & Freight Guide | Impasto Canvas",
+      "metaDescription": "How art galleries, frame shops, and hospitality buyers classify 100% hand-painted canvas under HS 9701, compare air courier vs. LCL ocean freight, and budget landed import costs.",
+      "heroImage": "/images/PA-L08.webp",
+      "defaultBuyerType": "Frame Shop / Art Wholesaler",
+      "summary": "A practical B2B customs and landed-cost framework covering HS 9701 hand-painted classification, air volumetric weight versus LCL sea freight, and ISPM-15 wood packing rules.",
+      "keyTakeaways": [
+        { "k": "Customs Heading", "v": "Original paintings executed entirely by hand generally classify under WCO HS 9701 (HS 2022 subheading 9701.91), distinct from printed giclée canvas under HS 4911." },
+        { "k": "Broker Verification", "v": "Duty rates, Section 301 or country surcharges, and VAT/GST change by market—always confirm final HTSUS, TARIC, UK, or ABF treatment with your licensed customs broker." },
+        { "k": "Freight Breakpoint", "v": "Air courier bills on volumetric weight and suits 1–2 paid samples or rolled tubes; LCL ocean consolidation fits 10–100+ stretched gallery-wrapped cartons." },
+        { "k": "Export Docs Included", "v": "FOB Shenzhen or Shanghai dispatches include commercial invoice, packing list, and accurate 100% hand-painted craft descriptions." }
+      ],
+      "comparisonTable": {
+        "caption": "Customs & International Freight Planning Matrix (FOB Shenzhen / Shanghai)",
+        "headers": ["Shipment Profile", "Typical Customs Scope", "Best Freight Mode", "Primary Cost Driver", "Buyer Action Before Booking"],
+        "rows": [
+          ["1–2 Paid Evaluation Samples (Stretched)", "Commercial sample entry under HS 9701 (confirm local de minimis & broker rules)", "International Air Courier (DHL / FedEx / UPS)", "Dimensional weight: (L × W × H cm) / 5000", "Confirm air courier quote and local brokerage fee before sample payment."],
+          ["10–30 Rolled Canvases (Frame Shop)", "100% hand-painted unstretched canvas in protective tubes (HS 9701.91)", "Air Courier or Consolidated Air Freight", "Tube length and gross weight (minimal carton volume)", "Verify deep 3D reliefs (PA-F04, PA-A08) ship stretched and confirm PA-F06 eligibility before scheduling rolled."],
+          ["10–100+ Stretched Canvases (Gallery / Hotel)", "Gallery-wrapped hand-painted canvases on kiln-dried solid wood bars (HS 9701.91)", "LCL Ocean Consolidation from Shenzhen / Shanghai", "Total cubic metres (CBM) plus destination port & terminal fees", "Request itemized FOB packing list (carton count & CBM) for your forwarder."],
+          ["200+ Multi-Room Hospitality Rollout", "Phased commercial hand-painted FF&E shipments (optional float frames noted clearly)", "20ft / 40ft FCL Ocean Container or Staged LCL", "Container rate, drayage, customs entry, and site delivery scheduling", "Confirm whether optional wood outer crates need ISPM-15 heat-treatment stamps."]
+        ]
+      },
+      "sections": [
+        {
+          "title": "Why 100% Hand-Painted Provenance Matters Under HS 9701",
+          "body": "Under World Customs Organization guidelines, Heading 9701 covers paintings, drawings, and pastels executed entirely by hand—whether framed or unframed—while digitally printed canvases and gel-coated photographic reproductions fall into printed-matter or manufactured decor chapters such as HS 4911. Because every canvas leaving our Dongguan studio starts on raw primed canvas with zero inkjet print layer, our commercial invoices accurately declare hand-painted oil and acrylic paintings on canvas. Tariff schedules, additional origin surcharges, and import VAT or GST differ sharply across the US, EU, UK, Canada, and Australia, so buyers should always verify final tariff subheadings and duty rates with a licensed customs broker before placing a deposit."
+        },
+        {
+          "title": "Budgeting Real Landed Cost Beyond the FOB Unit Sheet",
+          "body": "Experienced galleries and hospitality procurement teams never judge profitability on FOB unit cost alone. True landed unit cost combines five permanent layers: FOB Shenzhen or Shanghai studio price, international main-leg freight (air volumetric weight or ocean CBM), marine or air cargo insurance, destination port/terminal and customs brokerage charges, and any non-recoverable import duties or origin surcharges. Separate those permanent costs from upfront import VAT or GST cash outlay, which VAT- or GST-registered trade buyers typically recover through local tax filings. Because exact freight charges fluctuate weekly by carrier and seasonal capacity, we do not print guessed shipping dollars on this site; instead, we provide confirmed export carton dimensions and gross weights against your actual SKU schedule so your freight forwarder can quote landed cost accurately."
+        },
+        {
+          "title": "Export Cartons, Kiln-Dried Stretcher Bars & ISPM-15 Rules",
+          "body": "Standard wholesale orders ship in heavy double-walled export cartons with surface separation and rigid corner guards—cardboard packaging is exempt from ISPM-15 solid-wood crating rules. Our stretched canvases use kiln-dried solid wood stretcher bars assembled as part of the finished artwork. If a high-value hospitality project or oversized lobby canvas requires an external timber crate for ocean transit, especially into strict biosecurity markets such as Australia, the United States, the UK, or the EU, let us know upfront so your forwarder or our export packer arranges ISPM-15 compliant plywood or certified heat-treated crating."
+        }
+      ],
+      "recommendedSkus": ["PA-L08", "PA-A03", "PA-F06", "PA-A06"],
+      "faqs": [
+        {
+          "q": "Can Impasto Canvas guarantee 0% import duty into the US, EU, UK, or Australia?",
+          "a": "No supplier can guarantee destination customs duty. While 100% hand-painted oil and acrylic canvases generally align with HS 9701 (9701.91), actual duty rates, origin surcharges, and import VAT or GST are set by your destination customs authority and must be verified with your customs broker."
+        },
+        {
+          "q": "When does LCL sea freight become cheaper than air courier for wholesale paintings?",
+          "a": "For 1 to 2 paid evaluation samples or small batches of unstretched rolled canvases, air courier is typically faster and simpler. Once an order reaches 10 or more stretched gallery-wrapped canvases—especially 24x36, 36x54, or 60x30 inch formats—LCL ocean consolidation from Shenzhen or Shanghai generally lowers per-piece freight cost significantly."
+        },
+        {
+          "q": "Do you provide commercial invoices and packing lists for our freight forwarder?",
+          "a": "Yes. Every FOB Shenzhen or Shanghai shipment includes a matching commercial invoice, carton-by-carton packing list, SKU breakdown, and accurate 100% hand-painted craft description for smooth customs clearance."
+        }
+      ],
+      "relatedGuides": ["stretched-vs-rolled", "gallery-moq-10-assortment", "wholesale-batch-qc"]
+    },
+    {
+      "id": "gallery-moq-10-assortment",
+      "navLabel": "Gallery MOQ 10 Assortment",
+      "slug": "gallery-opening-assortment-moq-10-guide",
+      "url": "/guides/gallery-opening-assortment-moq-10-guide/",
+      "datePublished": "2027-01-01",
+      "eyebrow": "Procurement Guide 06 · Gallery Merchandising",
+      "h1": "Gallery Opening Order Playbook: Building Your First 10-Piece Assorted MOQ",
+      "seoTitle": "Gallery Opening Assortment Guide (MOQ 10 Mixed) | Impasto Canvas",
+      "metaDescription": "A tested 10-piece assorted MOQ buying blueprint for art galleries, frame shops, and home stagers covering style mix, canvas proportions, mounting formats, and paid sample validation.",
+      "heroImage": "/images/PA-A03.webp",
+      "defaultBuyerType": "Art Gallery / Retail Shop",
+      "summary": "How brick-and-mortar galleries, frame shops, and staging studios split their first 10-piece mixed wholesale order across neutrals, 3D florals, and statement panoramics.",
+      "keyTakeaways": [
+        { "k": "Flexible MOQ 10", "v": "Mix any designs, collections, and standard dimensions within one 10-painting order—zero single-SKU bulk lock-in." },
+        { "k": "4-3-3 Style Split", "v": "Opening assortments convert reliably with 4 architectural abstracts, 3 botanical reliefs, and 3 landscapes or cityscapes." },
+        { "k": "Tiered Size Ladder", "v": "Anchor the wall with 2 oversized statements, build volume in 5 mid-to-large feature sizes, and round out with 3 approachable square or entry formats." },
+        { "k": "Sample-First Option", "v": "Test 1 to 2 paid evaluation samples (sample cost plus air courier) before placing your opening 10-piece order." }
+      ],
+      "comparisonTable": {
+        "caption": "Sample 10-Piece Assorted Gallery Opening Matrix (Illustrative Mix)",
+        "headers": ["Slot", "Collection Role", "Suggested SKU", "Target Size", "Suggested Mounting"],
+        "rows": [
+          ["1–2", "Architectural Neutral Anchors", "PA-A06 Neutral Study & PA-A02 Blue Current", "24×36\" (61×91 cm) & 28×40\" (71×102 cm)", "Gallery Wrap · Ready to Hang"],
+          ["3", "Warm Metallic Square Focal", "PA-A03 Gilded Mosaic", "20×20\" standard or 30×30\" custom", "Gallery Wrap (or Optional Champagne Float)"],
+          ["4", "Window Colour Statement", "PA-A07 Carnival", "60×30\" (152×76 cm) standard panoramic", "Gallery Wrap · Ready to Hang"],
+          ["5", "High-Relief 3D Botanical Hero", "PA-F04 Porcelain Garden", "24×36\" (61×91 cm) standard portrait", "Gallery Wrap Stretched (Do Not Roll)"],
+          ["6–7", "Refined Botanical Sellers", "PA-F06 Golden Branch & PA-F03 Gilded Peony", "30×24\" custom & 24×36\" standard", "PA-F06 Gallery Wrap Stretched (deep relief); PA-F03 Gallery Wrap or Rolled"],
+          ["8", "Coastal Panoramic Anchor", "PA-L08 Sunset Wave", "60×30\" (152×76 cm) or 48×24\" custom", "Gallery Wrap or Rolled Tube"],
+          ["9–10", "Luminous Street & Woodland Pair", "PA-L01 Rainy Boulevard & PA-L07 Night Street", "48×24\" custom & 20×24\" (51×61 cm) standard", "Gallery Wrap · Ready to Hang"]
+        ]
+      },
+      "sections": [
+        {
+          "title": "Why Mixed Assortments Outperform Single-SKU Carton Buying",
+          "body": "Traditional wholesale art importers often force independent galleries to buy 10 identical copies of one painting just to qualify for factory pricing. That ties up floor space and leaves buyers stuck if a single colourway moves slowly. Our MOQ 10 assorted policy lets you curate ten distinct SKU and size combinations in one consolidated FOB Shenzhen or Shanghai shipment, giving real walk-in clients and local interior designers immediate visual range from neutral plaster relief to sculpted 3D florals and warm coastal horizons."
+        },
+        {
+          "title": "Balancing Wall-Stopper Statements with Everyday Retail Sizes",
+          "body": "A gallery wall filled exclusively with 16x24 inch canvases rarely commands designer attention, while stocking only 60x30 inch panoramics limits walk-in car-trunk takeaways. Structuring an opening 10-piece order as a size ladder solves both problems: lead with one or two wide 60x30 or 36x54 inch hero canvases to prove genuine steel palette-knife relief across the showroom floor, support them with five bread-and-butter 24x36 and 28x40 inch living-room formats, and include two or three compact 20x20 or 20x24 inch pieces for entryway and gift budgets."
+        },
+        {
+          "title": "Combining Ready-to-Hang Stretched Pieces with Local Framing Upsells",
+          "body": "Retail galleries and home stagers usually order all ten paintings gallery-wrapped on kiln-dried solid wood bars with painted sides and rear hanging hardware mounted, ready to hang straight out of the carton. Custom frame shops can mix formats within the same 10-piece order: receive sculptural 3D pieces like Porcelain Garden (PA-F04) and Botanical Relief (PA-A08) stretched in protective cartons, and specify moderate-impasto SKUs rolled in tubes so your framing bench captures full custom moulding margin locally."
+        }
+      ],
+      "recommendedSkus": ["PA-A06", "PA-F06", "PA-L08", "PA-A03"],
+      "faqs": [
+        {
+          "q": "Can all 10 paintings in my first wholesale order be different SKUs and different sizes?",
+          "a": "Yes. Our 10-piece MOQ counts total canvases across the order, so you can mix up to 10 different designs, collections, and standard or custom dimensions freely."
+        },
+        {
+          "q": "Should we order paid samples before our 10-piece gallery opening order?",
+          "a": "If you are evaluating our Dongguan studio for the first time, ordering 1 to 2 paid samples (sample cost plus air courier freight; no free samples) lets you inspect raised impasto depth, edge wrapping, and solid wood bars under your showroom lights before committing to 10 pieces."
+        },
+        {
+          "q": "How do reorders work once specific SKUs sell through on our floor?",
+          "a": "Every painting keeps its permanent studio SKU code (such as PA-A03 or PA-F06). On reorders, send your fast-moving SKU codes and target sizes; we paint to order against the same palette benchmark and send natural daylight QC photos before packing."
+        }
+      ],
+      "relatedGuides": ["impasto-vs-giclee", "hs-9701-import-duty-freight", "stretched-vs-rolled"]
+    },
+    {
+      "id": "custom-palette-diptych-recomposition",
+      "navLabel": "Custom Colour & Diptych Guide",
+      "slug": "custom-color-matching-diptych-recomposition",
+      "url": "/guides/custom-color-matching-diptych-recomposition/",
+      "datePublished": "2027-01-01",
+      "eyebrow": "Procurement Guide 07 · Bespoke Design Specs",
+      "h1": "Interior Designer Guide to Custom Color Matching & Diptych Recomposition",
+      "seoTitle": "Custom Oil Painting Color Matching & Diptych Guide | Impasto Canvas",
+      "metaDescription": "How interior designers and hospitality studios brief custom impasto colour adaptations, non-standard wall ratios, and multi-panel diptych or triptych recompositions without cropping.",
+      "heroImage": "/images/PA-A06.webp",
+      "defaultBuyerType": "Interior Designer / Home Staging",
+      "summary": "How to submit clean paint-chip references, request hand-recomposed diptychs or triptychs across wide walls, and lock custom tones via natural daylight QC sign-off.",
+      "keyTakeaways": [
+        { "k": "Hand Recomposition", "v": "Custom widths, square formats, and 2- or 3-panel sets are recomposed by hand on raw canvas—never digitally stretched or cropped." },
+        { "k": "Clean Colour Inputs", "v": "Share paint names (e.g. warm greige, chalk white, slate blue), Pantone/NCS codes, or daylight fabric photos alongside a base studio SKU." },
+        { "k": "Diptych Gap Math", "v": "Plan a 2 to 3 inch (5–7.5 cm) spacing gap between panels so total visual span stays inside the 60%–75% furniture width rule." },
+        { "k": "Daylight Sign-Off", "v": "Custom palette canvases are photographed in natural daylight prior to packing so tonal adjustments can be handled before dispatch." }
+      ],
+      "comparisonTable": {
+        "caption": "Custom Specification Inputs: What Gives Accurate Studio Results",
+        "headers": ["Custom Element", "Best Buyer Input", "What to Avoid", "Studio Handling"],
+        "rows": [
+          ["Palette Shift", "Base SKU (e.g. PA-A06) + paint swatch code or daylight linen/stone photo + warm vs. cool direction", "Dim evening room renders with heavy yellow lamp cast", "Painters mix matched pigment batches and confirm tonal balance in natural daylight QC."],
+          ["Non-Standard Single Ratio", "Exact finished outer width × height in inches or cm (specify if float frame adds outer clearance)", "Assuming a tall portrait SKU will simply scale to a 2:1 headboard without recomposition", "Artists remap charcoal proportions on primed canvas to preserve natural brushwork rhythm."],
+          ["Diptych (2 Panels) / Triptych (3 Panels)", "Per-panel size + planned hanging gap (2–3 in) + whether strokes flow continuously across panels", "Giving only total wall width without specifying panel count or gap spacing", "Panels are painted side by side on adjacent easels so horizon lines and relief align cleanly."],
+          ["Outer Float Frame", "Finish preference (matte black, champagne, natural oak) + exact outer wall clearance", "Ordering rolled canvas when a ready-to-hang framed installation is required", "Quoted separately by canvas dimension; standard delivery remains unframed gallery wrap."]
+        ]
+      },
+      "sections": [
+        {
+          "title": "Why Hand Recomposition Beats Cropping on Wide or Narrow Walls",
+          "body": "When a residential dining room or boutique hotel headboard calls for a 72x30 inch span or a tall 24x60 inch stairwell niche, resizing a printed artwork forces awkward edge cropping or distorted proportions. Because our painters build every canvas from raw primed linen/cotton in charcoal first, adapting Neutral Study (PA-A06), Blue Current (PA-A02), or Canopy of Colour (PA-L04) into a custom rectangle or square simply means recomposing the focal rhythm directly for those exact stretcher dimensions."
+        },
+        {
+          "title": "Planning Two-Panel Diptychs and Three-Panel Triptychs",
+          "body": "Large sectionals (108 to 120 inches wide) and lobby lounges often exceed practical single-carton air freight limits or elevator diagonal clearance. Splitting a wide abstract or landscape into a matched two-panel 36x36 inch diptych (74 inches total including a 2-inch gap) or a three-panel 24x36 inch triptych (76 inches total including two 2-inch gaps) makes shipping and on-site installation far easier while adding architectural rhythm. In our studio, matched panels are painted side by side in the same sitting so impasto ridge thickness and colour temperature stay unified across every panel."
+        },
+        {
+          "title": "Running Custom Palette Sign-Off Without Colour Surprises",
+          "body": "Screen calibration varies widely between tablets and monitors, so neutral whites and muted earth tones benefit from clear reference anchors. When briefing a custom palette shift, name the base SKU, state which tones to push warmer, cooler, lighter, or softer, and attach a daylight photograph of the surrounding upholstery or stone. For high-stakes luxury suites or multi-unit residential rollouts, we recommend approving 1 to 2 paid custom samples before locking bulk production. Standard production typically runs 15 to 25 days and is confirmed in writing prior to deposit."
+        }
+      ],
+      "recommendedSkus": ["PA-A06", "PA-A02", "PA-A07", "PA-L04"],
+      "faqs": [
+        {
+          "q": "Can we order a single custom-coloured or custom-sized canvas for a client presentation?",
+          "a": "Yes. Interior designers can order 1 to 2 paid custom evaluation pieces at sample pricing plus international air courier freight. Wholesale tier pricing begins at 10 assorted pieces."
+        },
+        {
+          "q": "How should we size a diptych over an 84-inch sofa or 78-inch king bed?",
+          "a": "Calculate 60% to 75% of the furniture width first, then subtract 2 to 3 inches for the gap between panels. For an 84-inch sofa, two 24x36 inch panels spaced 2 inches apart span 50 inches—landing right inside the balanced proportion zone."
+        },
+        {
+          "q": "Does custom colour matching require a longer production window?",
+          "a": "Minor tonal adaptations typically fit within our standard 15 to 25 day production window depending on curing time and studio painter availability. Any extra sampling or multi-panel drying days are confirmed in writing before deposit."
+        }
+      ],
+      "relatedGuides": ["wholesale-batch-qc", "hotel-ffe-sizing", "gallery-moq-10-assortment"]
+    },
+    {
+      "id": "coastal-hotel-humidity-glare-hardware",
+      "navLabel": "Coastal Humidity & Hardware",
+      "slug": "coastal-hotel-wall-art-humidity-glare-hardware",
+      "url": "/guides/coastal-hotel-wall-art-humidity-glare-hardware/",
+      "datePublished": "2027-01-01",
+      "eyebrow": "Procurement Guide 08 · Commercial Durability",
+      "h1": "Coastal Hotel & Commercial Wall Art: Humidity, Glare & Security Hardware Guide",
+      "seoTitle": "Coastal Hotel Wall Art: Humidity, Glare & Security Hardware | Impasto Canvas",
+      "metaDescription": "Practical FF&E guidance on specifying hand-painted impasto canvases for coastal resorts, sunlit lobbies, and hotel corridors—covering glare control, humidity limits, security brackets, and care.",
+      "heroImage": "/images/PA-A08.webp",
+      "defaultBuyerType": "Hospitality / Contract Project",
+      "summary": "Where hand-painted impasto canvases excel in coastal and commercial interiors, honest environmental limits to avoid, and how to specify commercial security hardware upfront.",
+      "keyTakeaways": [
+        { "k": "Zero Glass Glare", "v": "Matte-to-satin sculpted oil and acrylic brushwork avoids specular reflections opposite coastal balconies and floor-to-ceiling windows." },
+        { "k": "Honest Wet-Zone Limit", "v": "Suitable for air-conditioned guestrooms, lobbies, and corridors; do NOT hang canvas art inside unventilated steam or shower splash zones." },
+        { "k": "Security Hardware Spec", "v": "Standard delivery includes rear metal hanging hooks; specify T-screw security brackets or French cleats upfront for commercial guestrooms." },
+        { "k": "Certification Boundary", "v": "If a contract requires project-specific fire-rating or third-party lab certificates, state exact standards before quoting so feasibility is confirmed honestly." }
+      ],
+      "comparisonTable": {
+        "caption": "Commercial & Coastal Placement Suitability Matrix for Hand-Painted Impasto",
+        "headers": ["Property Zone", "Impasto Suitability", "Lighting & Glare Behaviour", "Mounting & Hardware Guidance", "Housekeeping Care"],
+        "rows": [
+          ["Climate-Controlled Guestrooms & Suites", "High — core commercial application", "Matte-satin ridges catch warm 2700K–3000K bedside light without glass glare.", "Gallery wrap or optional float frame; add T-screw security locks if required by brand standard.", "Dry soft brush or microfiber dusting only."],
+          ["Sunlit Coastal Lobby / Atrium", "High — keep out of prolonged harsh UV glare where possible", "Deep physical relief reads richly across large distances even opposite bright glazing.", "Oversized 60×30\" or multi-panel sets; confirm cleat or security bracket backing upfront.", "Dry dust periodically; keep clear of direct HVAC drip vents."],
+          ["High-Traffic Elevator Lobby & Corridor", "High — mount flush with secure backing", "Directional ceiling downlights accentuate sculpted petals and knife edges.", "Specify flush commercial security hangers on narrow corridors to prevent accidental bumping.", "Avoid bumping with luggage carts; dry dust only."],
+          ["Open Spa Reception / Covered Terrace Lounge", "Conditional — indoor climate-controlled zones only", "Soft ambient warmth pairs well with neutral plaster and botanical reliefs.", "Use kiln-dried solid wood bars and optional protective outer float frame; keep away from salt spray.", "Monitor ambient relative humidity; never wipe with wet cloths."],
+          ["Unventilated Shower / Steam Room / Pool Deck", "Not Recommended", "N/A — direct steam and chlorinated moisture degrade natural canvas and wood bars.", "Specify sealed ceramic, metal, or exterior-rated architectural media instead.", "Do not install unsealed oil/acrylic canvas in wet zones."]
+        ]
+      },
+      "sections": [
+        {
+          "title": "Why Impasto Canvas Solves Window Glare in Coastal Properties",
+          "body": "Oceanfront suites and modern glass-walled lobbies expose framed prints behind glass or acrylic glazing to relentless reflection. During daylight hours, guests often see a bright mirror of the window instead of the artwork. Hand-painted heavy impasto eliminates glazing completely: opaque mineral pigments sculpted with steel palette knives absorb harsh directional glare while casting subtle natural micro-shadows under both coastal daylight and warm evening sconces."
+        },
+        {
+          "title": "Managing Humidity & Respecting Real Material Boundaries",
+          "body": "Natural primed canvas stretched over kiln-dried solid wood bars performs reliably across climate-controlled hotels, coastal resorts, and restaurants. However, honest FF&E specification requires clear boundaries: avoid mounting stretched canvases directly above steam-heavy bathtubs, inside unventilated spa wet zones, or directly beneath dripping air-conditioning diffusers. Good air circulation and dry soft-bristle housekeeping—never chemical window sprays or damp rags—keep heavy oil and acrylic impasto crisp for years of commercial service."
+        },
+        {
+          "title": "Specifying Commercial Security Hangers & Project Compliance Upfront",
+          "body": "Every standard gallery-wrapped painting leaves our Dongguan studio with painted sides and rear metal hanging hooks installed. Many hospitality operators require anti-theft T-screw security hardware, aluminum French cleats, or deeper outer float frames that lock flush to the drywall. List your exact hardware standard—as well as any municipal or brand-mandated fire-spread testing requirements—in your initial FF&E brief so we confirm stretcher bar clearance, compatible hardware quoting, and documentation scope transparently before any deposit is paid."
+        }
+      ],
+      "recommendedSkus": ["PA-A08", "PA-F06", "PA-L08", "PA-A03"],
+      "faqs": [
+        {
+          "q": "Can hand-painted impasto canvases handle humid coastal hotel environments?",
+          "a": "Yes, in climate-controlled coastal guestrooms, corridors, and lobbies. Our canvases are fully cured and stretched over kiln-dried solid wood bars, though they should not be installed in unventilated wet rooms, direct steam zones, or outdoor salt-spray areas."
+        },
+        {
+          "q": "Do your paintings ship with hotel anti-theft T-screw security hardware included?",
+          "a": "Standard gallery-wrapped canvases include rear metal hanging hooks. If your hospitality project requires commercial security T-screw brackets or French cleats, specify it in your artwork schedule so we quote compatible backing or hardware upfront."
+        },
+        {
+          "q": "How should hotel housekeeping teams clean heavy textured impasto paintings?",
+          "a": "Use a dry, clean, soft-bristle brush or light dry microfiber duster only. Never spray glass cleaner, bleach, or water onto oil or acrylic canvas surfaces."
+        }
+      ],
+      "relatedGuides": ["hotel-ffe-sizing", "wholesale-batch-qc", "custom-palette-diptych-recomposition"]
     }
   ],
   "referenceTool": {
