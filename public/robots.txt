@@ -1,4 +1,4 @@
-# Impasto Canvas robots.txt (Updated 2026-12-29)
+# Impasto Canvas robots.txt (Updated 2027-01-01)
 # Standard search & real-time AI citation crawlers explicitly allowed
 
 User-agent: *

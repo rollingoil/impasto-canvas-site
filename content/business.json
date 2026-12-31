@@ -2,7 +2,7 @@
   "siteName": "Impasto Canvas",
   "siteUrl": "https://impastocanvas.com",
   "tagline": "Studio Direct · Trade",
-  "updatedAt": "2026-12-29",
+  "updatedAt": "2027-01-01",
   "indexNowKey": "b430cb7ac183ca955030bb9affb19def",
   "analytics": {
     "ga4MeasurementId": "G-KQSNT5VCWV"
@@ -11,7 +11,8 @@
   "sameAs": [
     "https://www.youtube.com/@ImpastoCanvas",
     "https://www.facebook.com/impastocanvas/",
-    "https://www.pinterest.com/impastocanvas/"
+    "https://www.pinterest.com/impastocanvas/",
+    "https://www.behance.net/impastocanvas"
   ],
   "contact": {
     "publicEmail": "trade@impastocanvas.com",
